@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * INSERTs run in transactions, committed at the deadline, at the end of the
  * dump, or before the next CREATE TABLE (DDL would commit implicitly on
- * MySQL). Progress (the full cursor) is stored in a state table inside the
+ * MySQL). Progress (the full cursor) is stored in a StateStore table inside the
  * same transaction, so after a crash, even one between COMMIT and the caller
  * saving the cursor, the next step resumes from exactly what was committed,
  * without duplicating rows.
@@ -102,12 +102,9 @@ final class Importer {
 			'done'          => false,
 		);
 
-		$state = RowEscaper::identifier( self::state_table( $temp_prefix ) );
-
 		$target->open( $temp_prefix );
-		$target->execute( "DROP TABLE IF EXISTS {$state}" );
-		$target->execute( "CREATE TABLE {$state} (`id` int NOT NULL, `data` longtext NOT NULL, PRIMARY KEY (`id`)) ENGINE=InnoDB" );
-		$target->execute( "INSERT INTO {$state} (`id`, `data`) VALUES (1, " . RowEscaper::value( self::encode( $cursor ) ) . ')' );
+		StateStore::create( $target, self::state_table( $temp_prefix ) );
+		StateStore::write( $target, self::state_table( $temp_prefix ), StateStore::IMPORT, $cursor );
 
 		return $cursor;
 	}
@@ -412,20 +409,22 @@ final class Importer {
 	 * @param array           $cursor Import cursor.
 	 * @param TargetInterface $target Destination database.
 	 * @return array
-	 * @throws ImportException When the state table is gone.
+	 * @throws ImportException When the state table is gone or unreadable.
 	 * @phpstan-param Cursor $cursor
 	 * @phpstan-return Cursor
 	 */
 	private static function recover( array $cursor, TargetInterface $target ): array {
-		$data = $target->value( 'SELECT `data` FROM ' . RowEscaper::identifier( self::state_table( $cursor['temp_prefix'] ) ) . ' WHERE `id` = 1' );
+		try {
+			$state = StateStore::read( $target, self::state_table( $cursor['temp_prefix'] ), StateStore::IMPORT );
+		} catch ( ImportException $e ) {
+			$state = null;
+		}
 
-		if ( null === $data ) {
+		if ( null === $state ) {
 			throw new ImportException( 'The import’s temporary tables are gone. Start the import again.' );
 		}
 
-		$state = json_decode( $data, true );
-
-		if ( ! is_array( $state ) || ! isset( $state['offset'] ) || ! is_int( $state['offset'] ) ) {
+		if ( ! isset( $state['offset'] ) || ! is_int( $state['offset'] ) ) {
 			throw new ImportException( 'The import’s saved progress is unreadable. Start the import again.' );
 		}
 
@@ -434,7 +433,7 @@ final class Importer {
 		}
 
 		/**
-		 * The committed cursor, as encode() stored it.
+		 * The committed cursor, as save() stored it.
 		 *
 		 * @phpstan-var Cursor $state
 		 */
@@ -450,27 +449,7 @@ final class Importer {
 	 * @phpstan-param Cursor $cursor
 	 */
 	private static function save( array $cursor, TargetInterface $target ): void {
-		$target->execute(
-			'UPDATE ' . RowEscaper::identifier( self::state_table( $cursor['temp_prefix'] ) )
-			. ' SET `data` = ' . RowEscaper::value( self::encode( $cursor ) ) . ' WHERE `id` = 1'
-		);
-	}
-
-	/**
-	 * Encodes a cursor as JSON.
-	 *
-	 * @param array $cursor Import cursor.
-	 * @throws ImportException When the cursor cannot be encoded.
-	 * @phpstan-param Cursor $cursor
-	 */
-	private static function encode( array $cursor ): string {
-		$json = json_encode( $cursor, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- No WordPress dependency here; flags are explicit.
-
-		if ( false === $json ) {
-			throw new ImportException( 'Cannot save the import progress.' );
-		}
-
-		return $json;
+		StateStore::write( $target, self::state_table( $cursor['temp_prefix'] ), StateStore::IMPORT, $cursor );
 	}
 
 	/**

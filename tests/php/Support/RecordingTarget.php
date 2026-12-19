@@ -71,6 +71,17 @@ final class RecordingTarget implements TargetInterface {
 	}
 
 	/**
+	 * Records a query; returns no rows.
+	 *
+	 * @param string $sql Query.
+	 * @return list<array<string, string|null>>
+	 */
+	public function results( string $sql ): array {
+		$this->log[] = $sql;
+		return array();
+	}
+
+	/**
 	 * Records the start of a transaction.
 	 */
 	public function begin(): void {

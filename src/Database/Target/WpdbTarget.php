@@ -126,6 +126,35 @@ abstract class WpdbTarget implements TargetInterface {
 	}
 
 	/**
+	 * Runs a query and returns all rows, keyed by column name, values as strings.
+	 *
+	 * @param string $sql Query.
+	 * @return list<array<string, string|null>>
+	 * @throws ImportException When the query fails.
+	 */
+	public function results( string $sql ): array {
+		global $wpdb;
+
+		$suppress = $wpdb->suppress_errors( true );
+		$rows     = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Built by Zipline from escaped parts.
+		$error    = $wpdb->last_error;
+
+		$wpdb->flush();
+		$wpdb->suppress_errors( $suppress );
+
+		if ( '' !== $error || ! is_array( $rows ) ) {
+			throw new ImportException( sprintf( 'A query failed (%s): %s', self::summary( $sql ), self::clean_error( $error ) ) );
+		}
+
+		$list = array();
+		foreach ( $rows as $row ) {
+			$list[] = array_map( static fn( $value ): ?string => null === $value ? null : (string) $value, (array) $row );
+		}
+
+		return $list;
+	}
+
+	/**
 	 * Starts a transaction.
 	 */
 	public function begin(): void {

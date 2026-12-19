@@ -53,6 +53,15 @@ interface TargetInterface {
 	public function value( string $sql ): ?string;
 
 	/**
+	 * Runs a query and returns all rows, keyed by column name.
+	 *
+	 * @param string $sql Query.
+	 * @return list<array<string, string|null>>
+	 * @throws ImportException When the query fails.
+	 */
+	public function results( string $sql ): array;
+
+	/**
 	 * Starts a transaction.
 	 *
 	 * @throws ImportException When the transaction cannot start.

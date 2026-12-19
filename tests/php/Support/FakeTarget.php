@@ -28,6 +28,13 @@ final class FakeTarget implements TargetInterface {
 	public array $tables = array();
 
 	/**
+	 * Rows of state tables: table => id => data.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	public array $state = array();
+
+	/**
 	 * Committed CREATE TABLE statements by table.
 	 *
 	 * @var array<string, string>
@@ -58,7 +65,7 @@ final class FakeTarget implements TargetInterface {
 	/**
 	 * Snapshot taken at BEGIN, restored on ROLLBACK.
 	 *
-	 * @var array{0: array<string, list<string>>, 1: array<string, string>}|null
+	 * @var array{0: array<string, list<string>>, 1: array<string, string>, 2: array<string, array<int, string>>}|null
 	 */
 	private ?array $snapshot = null;
 
@@ -100,7 +107,7 @@ final class FakeTarget implements TargetInterface {
 		}
 
 		if ( 1 === preg_match( '/^DROP TABLE IF EXISTS `([^`]+)`$/', $sql, $m ) ) {
-			unset( $this->tables[ $m[1] ], $this->creates[ $m[1] ] );
+			unset( $this->tables[ $m[1] ], $this->creates[ $m[1] ], $this->state[ $m[1] ] );
 			return 0;
 		}
 
@@ -110,13 +117,16 @@ final class FakeTarget implements TargetInterface {
 			return 0;
 		}
 
-		if ( 1 === preg_match( '/^UPDATE `([^`]+)` SET `data` = (\'.*\') WHERE `id` = 1$/s', $sql, $m ) ) {
-			$this->tables[ $m[1] ] = array( SqlLiteral::decode( $m[2] ) );
+		if ( 1 === preg_match( '/^DELETE FROM `([^`]+)` WHERE `id` = (\d+)$/', $sql, $m ) ) {
+			unset( $this->state[ $m[1] ][ (int) $m[2] ] );
 			return 1;
 		}
 
-		if ( 1 === preg_match( '/^INSERT INTO `([^`]+)` \(`id`, `data`\) VALUES \(1, (\'.*\')\)$/s', $sql, $m ) ) {
-			$this->tables[ $m[1] ] = array( SqlLiteral::decode( $m[2] ) );
+		if ( 1 === preg_match( '/^INSERT INTO `([^`]+)` \(`id`, `data`\) VALUES \((\d+), (\'.*\')\)$/s', $sql, $m ) ) {
+			if ( ! isset( $this->tables[ $m[1] ] ) ) {
+				throw new ImportException( "No table {$m[1]}" );
+			}
+			$this->state[ $m[1] ][ (int) $m[2] ] = SqlLiteral::decode( $m[3] );
 			return 1;
 		}
 
@@ -138,11 +148,29 @@ final class FakeTarget implements TargetInterface {
 	 * @throws ImportException For queries it does not understand.
 	 */
 	public function value( string $sql ): ?string {
-		if ( 1 === preg_match( '/^SELECT `data` FROM `([^`]+)` WHERE `id` = 1$/', $sql, $m ) ) {
-			return $this->tables[ $m[1] ][0] ?? null;
+		if ( 1 === preg_match( '/^SELECT `data` FROM `([^`]+)` WHERE `id` = (\d+)$/', $sql, $m ) ) {
+			if ( ! isset( $this->tables[ $m[1] ] ) ) {
+				throw new ImportException( "No table {$m[1]}" );
+			}
+			return $this->state[ $m[1] ][ (int) $m[2] ] ?? null;
 		}
 
 		throw new ImportException( 'FakeTarget cannot answer: ' . $sql );
+	}
+
+	/**
+	 * Not supported by this double.
+	 *
+	 * @param string $sql Query.
+	 * @return list<array<string, string|null>>
+	 * @throws ImportException Always.
+	 */
+	public function results( string $sql ): array {
+		if ( '' !== $sql ) {
+			throw new ImportException( 'FakeTarget cannot answer: ' . $sql );
+		}
+
+		return array();
 	}
 
 	/**
@@ -150,7 +178,7 @@ final class FakeTarget implements TargetInterface {
 	 */
 	public function begin(): void {
 		$this->log[]    = 'START TRANSACTION';
-		$this->snapshot = array( $this->tables, $this->creates );
+		$this->snapshot = array( $this->tables, $this->creates, $this->state );
 	}
 
 	/**
@@ -168,8 +196,8 @@ final class FakeTarget implements TargetInterface {
 		$this->log[] = 'ROLLBACK';
 
 		if ( null !== $this->snapshot ) {
-			[ $this->tables, $this->creates ] = $this->snapshot;
-			$this->snapshot                   = null;
+			[ $this->tables, $this->creates, $this->state ] = $this->snapshot;
+			$this->snapshot                                 = null;
 		}
 	}
 
