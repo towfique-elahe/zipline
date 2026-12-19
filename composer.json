@@ -1,0 +1,60 @@
+{
+  "name": "towfiqueelahe/zipline",
+  "description": "Move your WordPress site to any host, fast and smooth, in just a few clicks.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://towfiqueelahe.com/zipline",
+  "authors": [
+    {
+      "name": "Towfique Elahe",
+      "homepage": "https://towfiqueelahe.com"
+    }
+  ],
+  "require": {
+    "php": ">=8.1"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpstan/extension-installer": "^1.4",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0 || ^13.0",
+    "szepeviktor/phpstan-wordpress": "^2.0",
+    "wp-coding-standards/wpcs": "^3.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "Zipline\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Zipline\\Tests\\": "tests/php/"
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "phpstan/extension-installer": true
+    }
+  },
+  "scripts": {
+    "lint": "phpcs",
+    "lint:fix": "phpcbf",
+    "phpstan": "phpstan analyse --memory-limit=1G",
+    "test": "phpunit",
+    "check": [
+      "@lint",
+      "@phpstan",
+      "@test"
+    ]
+  },
+  "scripts-descriptions": {
+    "lint": "Check PHP against WordPress coding standards and PHP 8.1+ compatibility.",
+    "lint:fix": "Fix what PHPCS can fix automatically.",
+    "phpstan": "Run PHPStan static analysis.",
+    "test": "Run the PHPUnit test suite.",
+    "check": "Run lint, PHPStan and tests."
+  }
+}

@@ -1,0 +1,24 @@
+parameters:
+	level: 6
+	phpVersion:
+		min: 80100
+		max: 80599
+	paths:
+		- zipline.php
+		- uninstall.php
+		- src
+		- tests/php
+	bootstrapFiles:
+		- tests/phpstan/bootstrap.php
+	tmpDir: .phpstan-cache
+	ignoreErrors:
+		# zipline.php and uninstall.php check PHP_VERSION so they can fail gracefully on servers
+		# older than PHP 8.1. PHPStan analyses for 8.1+ only, so it sees those checks as constant.
+		-
+			identifier: if.alwaysFalse
+			paths:
+				- zipline.php
+				- uninstall.php
+		-
+			identifier: booleanAnd.leftAlwaysTrue
+			path: zipline.php

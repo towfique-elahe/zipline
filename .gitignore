@@ -1,0 +1,20 @@
+# Dependencies
+/vendor/
+node_modules/
+
+# Tool caches
+/.phpunit.cache/
+/.phpcs-cache
+/.phpstan-cache/
+
+# Zipline archives created while testing
+*.zipline
+
+# Local and OS files
+.DS_Store
+Thumbs.db
+*.log
+.env
+/phpcs.xml
+/phpstan.neon
+/phpunit.xml

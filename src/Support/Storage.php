@@ -155,7 +155,10 @@ WEBCONFIG;
 		);
 
 		foreach ( $items as $item ) {
-			/** @var \SplFileInfo $item */
+			if ( ! $item instanceof \SplFileInfo ) {
+				continue;
+			}
+
 			if ( $item->isDir() && ! $item->isLink() ) {
 				rmdir( $item->getPathname() );
 			} else {
@@ -237,6 +240,6 @@ WEBCONFIG;
 			return true;
 		}
 
-		return false !== file_put_contents( $file, $contents ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writing inside Zipline's own storage folder.
+		return false !== file_put_contents( $file, $contents );
 	}
 }
