@@ -2,6 +2,9 @@
 /vendor/
 node_modules/
 
+# Admin app build output (built by `npm run build` in app/ and by the release script)
+/build/
+
 # Tool caches
 /.phpunit.cache/
 /.phpcs-cache
