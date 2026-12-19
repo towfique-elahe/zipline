@@ -82,6 +82,8 @@ The same information appears everywhere it is declared, so that WordPress, wordp
 
 ## 2. Environment-aware files (Studio and host plumbing never travel)
 
+Only the content folder travels (`wp-content`, plus plugins or uploads folders a site moved elsewhere). WordPress core comes from the destination's own install; the manifest records the source WordPress version so the import can warn about a mismatch.
+
 `Filesystem\Environment` detects files that belong to the environment, not the site, and never exports or overwrites them:
 
 | File / dir | Rule |
