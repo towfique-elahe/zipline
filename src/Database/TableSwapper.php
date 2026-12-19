@@ -118,22 +118,22 @@ final class TableSwapper {
 			return $swap;
 		}
 
-		$state_table = Importer::state_table( $swap['temp_prefix'] );
 		$target->open( $swap['temp_prefix'] );
 
 		$swap['rolled_back'] = true;
 
+		// Atomic on its own (one RENAME, or one transaction), so no progress record is needed.
 		if ( $target->engine()->is_sqlite() ) {
-			self::copy_swap( $swap, $target, $state_table, true );
+			self::copy_swap( $swap, $target, null, true );
 		} else {
 			self::rename( $target, self::rename_pairs( $swap['tables'], true ) );
-			StateStore::write( $target, $state_table, StateStore::SWAP, $swap );
 		}
 
-		// The imported tables are now back under their temporary names; remove them.
+		// The imported tables are now back under their temporary names; remove them and any leftovers.
 		foreach ( $swap['tables'] as $entry ) {
 			$target->execute( 'DROP TABLE IF EXISTS ' . RowEscaper::identifier( $entry['temp'] ) );
 		}
+		$target->execute( 'DROP TABLE IF EXISTS ' . RowEscaper::identifier( Importer::state_table( $swap['temp_prefix'] ) ) );
 
 		return $swap;
 	}
@@ -335,12 +335,12 @@ final class TableSwapper {
 	 *
 	 * @param array           $swap        Swap record, already marked with the outcome to store.
 	 * @param TargetInterface $target      Database.
-	 * @param string          $state_table StateStore table.
+	 * @param string|null     $state_table StateStore table to record the outcome in, or null.
 	 * @param bool            $rollback    Whether to undo the swap.
 	 * @throws ImportException When a statement fails; the transaction is rolled back.
 	 * @phpstan-param Swap $swap
 	 */
-	private static function copy_swap( array $swap, TargetInterface $target, string $state_table, bool $rollback ): void {
+	private static function copy_swap( array $swap, TargetInterface $target, ?string $state_table, bool $rollback ): void {
 		$target->begin();
 
 		try {
@@ -358,7 +358,9 @@ final class TableSwapper {
 				}
 			}
 
-			StateStore::write( $target, $state_table, StateStore::SWAP, $swap );
+			if ( null !== $state_table ) {
+				StateStore::write( $target, $state_table, StateStore::SWAP, $swap );
+			}
 			$target->commit();
 		} catch ( ImportException $e ) {
 			$target->rollback();

@@ -11,6 +11,7 @@ declare( strict_types=1 );
 namespace Zipline;
 
 use Zipline\Admin\AdminPage;
+use Zipline\Cli\Command;
 use Zipline\Rest\SiteController;
 use Zipline\Support\Storage;
 
@@ -27,6 +28,10 @@ final class Plugin {
 	public static function boot(): void {
 		add_action( 'init', array( self::class, 'load_textdomain' ) );
 		add_action( 'rest_api_init', array( self::class, 'register_routes' ) );
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_command( 'zipline', Command::class );
+		}
 
 		if ( is_admin() ) {
 			AdminPage::register();

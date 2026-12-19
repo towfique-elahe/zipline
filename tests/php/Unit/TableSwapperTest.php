@@ -126,7 +126,7 @@ final class TableSwapperTest extends TestCase {
 		$this->assertSame( 'http://live.test', $this->option( 'siteurl' ) );
 		$this->assertSame( array(), $this->target->tables_with_prefix( 'wp_newtable' ) );
 		$this->assertSame( array(), $this->target->tables_with_prefix( self::BACKUP ) );
-		$this->assertSame( array( self::STATE ), $this->target->tables_with_prefix( 'zlt_test01_' ) );
+		$this->assertSame( array(), $this->target->tables_with_prefix( 'zlt_test01_' ) );
 		$this->assertSame( $swap, TableSwapper::rollback( $swap, $this->target ), 'A second rollback does nothing.' );
 	}
 

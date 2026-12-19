@@ -10,6 +10,9 @@ parameters:
 		- tests/php
 	bootstrapFiles:
 		- tests/phpstan/bootstrap.php
+	scanFiles:
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-tools-stubs.php
 	tmpDir: .phpstan-cache
 	ignoreErrors:
 		# zipline.php and uninstall.php check PHP_VERSION so they can fail gracefully on servers

@@ -86,8 +86,9 @@ final class Exporter {
 	 * @param Engine $engine  The source engine, recorded in the header.
 	 * @param array  $options Extra tables to include beyond the site prefix (include), tables to
 	 *                        skip (exclude), tables to export without rows (structure_only), and
-	 *                        SQL conditions limiting which rows of a table are exported (where).
-	 * @phpstan-param array{include?: list<string>, exclude?: list<string>, structure_only?: list<string>, where?: array<string, string>} $options
+	 *                        SQL conditions limiting which rows of a table are exported (where),
+	 *                        and extra "-- Name: value" header lines (meta), such as the home URL.
+	 * @phpstan-param array{include?: list<string>, exclude?: list<string>, structure_only?: list<string>, where?: array<string, string>, meta?: array<string, string>} $options
 	 * @return array
 	 * @throws ExportException When the tables cannot be listed or the file cannot be written.
 	 * @phpstan-return Cursor
@@ -106,6 +107,12 @@ final class Exporter {
 			count( $tables ),
 			gmdate( 'c' )
 		);
+
+		foreach ( $options['meta'] ?? array() as $name => $value ) {
+			// Header lines are "-- Name: value"; keep both parts on one line.
+			$name    = trim( (string) preg_replace( '/[^A-Za-z ]+/', '', $name ) );
+			$header .= '' !== $name ? '-- ' . $name . ': ' . str_replace( array( "\r", "\n" ), ' ', $value ) . "\n" : '';
+		}
 
 		if ( false === file_put_contents( $path, $header ) ) {
 			throw new ExportException( sprintf( 'Cannot write the export file %s.', $path ) );
