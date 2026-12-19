@@ -13,7 +13,7 @@ CREATE TABLE `wp_custom` (
   FULLTEXT KEY `body` (`body`),
   KEY `parent_id` (`parent_id`),
   CONSTRAINT `wp_custom_parent` FOREIGN KEY (`parent_id`) REFERENCES `wp_custom` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT='Custom; table (it''s)' ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT='Custom; table (it''s)' ROW_FORMAT=DYNAMIC;
 -- warning: wp_custom: collation utf8mb4_0900_ai_ci is not available on MySQL 5.6.51; using utf8mb4_unicode_520_ci.
 -- warning: wp_custom.body: removed a default value, which MySQL 5.6.51 does not allow on TEXT columns.
 -- warning: wp_custom: the unique index on slug now compares only the first 191 characters, the most MySQL 5.6.51 allows.

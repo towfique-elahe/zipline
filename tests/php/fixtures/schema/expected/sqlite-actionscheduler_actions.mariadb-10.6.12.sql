@@ -25,4 +25,4 @@ CREATE TABLE `wp_actionscheduler_actions` (
   KEY `claim_id_status_priority_scheduled_date_gmt` (`claim_id`, `status`, `priority`, `scheduled_date_gmt`),
   KEY `status_last_attempt_gmt` (`status`, `last_attempt_gmt`),
   KEY `status_claim_id` (`status`, `claim_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci ROW_FORMAT=DYNAMIC;

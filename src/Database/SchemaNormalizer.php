@@ -17,8 +17,9 @@ defined( 'ABSPATH' ) || exit;
  * driver's SHOW CREATE TABLE) safe for a given target engine and version.
  *
  * For MySQL and MariaDB targets:
- * - table options are rebuilt from a whitelist: ENGINE=InnoDB, charset,
- *   collation, comment and ROW_FORMAT=DYNAMIC; AUTO_INCREMENT=, partitions,
+ * - table options are rebuilt from a whitelist: ENGINE=InnoDB, the
+ *   AUTO_INCREMENT counter (so IDs of deleted rows are not handed out again),
+ *   charset, collation, comment and ROW_FORMAT=DYNAMIC; partitions,
  *   tablespaces and similar server-specific options are dropped;
  * - collations the target lacks are mapped (utf8mb4_0900_* on MySQL 5.7 and
  *   MariaDB, utf8mb4_uca1400_* on MySQL and old MariaDB, utf8mb3_* names);
@@ -329,6 +330,10 @@ final class SchemaNormalizer {
 		$charset   = self::table_option( $options, '(?:DEFAULT\s+)?(?:CHARACTER\s+SET|CHARSET)' );
 		$collation = self::table_option( $options, '(?:DEFAULT\s+)?COLLATE' );
 		$output    = array( 'ENGINE=InnoDB' );
+
+		if ( 1 === preg_match( '/\bAUTO_INCREMENT\s*=\s*(\d+)/i', $options, $matches ) ) {
+			$output[] = 'AUTO_INCREMENT=' . $matches[1];
+		}
 
 		if ( null !== $engine && 'innodb' !== strtolower( $engine ) && ! $target->is_sqlite() ) {
 			$warnings[] = sprintf( '%s: converted from ENGINE=%s to InnoDB.', $table, $engine );

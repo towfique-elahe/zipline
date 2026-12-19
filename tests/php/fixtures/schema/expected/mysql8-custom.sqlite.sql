@@ -11,7 +11,7 @@ CREATE TABLE `wp_custom` (
   UNIQUE KEY `slug` (`slug`),
   KEY `title_slug` (`title`,`slug`(250)),
   KEY `parent_id` (`parent_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Custom; table (it''s)';
+) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Custom; table (it''s)';
 -- warning: wp_custom: dropped a FULLTEXT index, which SQLite does not support. Searches still work, just without that index.
 -- warning: wp_custom: dropped a foreign key, which the SQLite driver does not enforce.
 -- warning: wp_custom: removed table partitioning; the data is kept in one partition.

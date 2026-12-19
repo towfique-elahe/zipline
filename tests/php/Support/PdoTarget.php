@@ -38,17 +38,18 @@ final class PdoTarget implements TargetInterface {
 	/**
 	 * Creates the double.
 	 *
-	 * @param \PDO $pdo SQLite connection.
+	 * @param \PDO        $pdo    SQLite connection.
+	 * @param Engine|null $engine Engine to report; MySQL 8.0.36 by default.
 	 */
-	public function __construct( public readonly \PDO $pdo ) {
+	public function __construct( public readonly \PDO $pdo, private ?Engine $engine = null ) {
 		$pdo->setAttribute( \PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION );
 	}
 
 	/**
-	 * Reports MySQL 8 so generated SQL is MySQL-flavoured.
+	 * Engine to report (decides MySQL vs SQLite code paths).
 	 */
 	public function engine(): Engine {
-		return new Engine( Engine::MYSQL, '8.0.36' );
+		return $this->engine ?? new Engine( Engine::MYSQL, '8.0.36' );
 	}
 
 	/**
@@ -75,6 +76,10 @@ final class PdoTarget implements TargetInterface {
 		}
 
 		try {
+			if ( str_starts_with( $sql, 'RENAME TABLE ' ) ) {
+				return $this->rename( substr( $sql, 13 ) );
+			}
+
 			return (int) $this->pdo->exec( self::to_sqlite( $sql ) );
 		} catch ( \PDOException $e ) {
 			throw new ImportException( $e->getMessage() );
@@ -132,6 +137,20 @@ final class PdoTarget implements TargetInterface {
 					}
 				}
 				return $keys;
+			}
+
+			if ( 1 === preg_match( '/^SHOW CREATE TABLE `([^`]+)`$/', $sql, $m ) ) {
+				$create = $this->pdo->query( 'SELECT sql FROM sqlite_master WHERE type = \'table\' AND name = ' . $this->pdo->quote( $m[1] ) );
+				$create = $create ? $create->fetchColumn() : false;
+				if ( false === $create ) {
+					throw new ImportException( "No table {$m[1]}" );
+				}
+				return array(
+					array(
+						'Table'        => $m[1],
+						'Create Table' => (string) $create,
+					),
+				);
 			}
 
 			$statement = $this->pdo->query( self::to_sqlite( $sql ) );
@@ -237,6 +256,37 @@ final class PdoTarget implements TargetInterface {
 		}
 
 		return (string) preg_replace( '/\)\s*ENGINE=InnoDB.*$/s', ')', $out );
+	}
+
+	/**
+	 * Emulates MySQL's atomic multi-table RENAME with ALTER TABLE in one transaction.
+	 *
+	 * @param string $pairs "`a` TO `b`, `c` TO `d`".
+	 * @throws ImportException When a rename fails.
+	 */
+	private function rename( string $pairs ): int {
+		preg_match_all( '/`([^`]+)` TO `([^`]+)`/', $pairs, $matches, PREG_SET_ORDER );
+		$own = ! $this->pdo->inTransaction();
+
+		if ( $own ) {
+			$this->pdo->beginTransaction();
+		}
+
+		try {
+			foreach ( $matches as $match ) {
+				$this->pdo->exec( 'ALTER TABLE "' . $match[1] . '" RENAME TO "' . $match[2] . '"' );
+			}
+			if ( $own ) {
+				$this->pdo->commit();
+			}
+		} catch ( \PDOException $e ) {
+			if ( $own ) {
+				$this->pdo->rollBack();
+			}
+			throw new ImportException( $e->getMessage() );
+		}
+
+		return 0;
 	}
 
 	/**

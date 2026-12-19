@@ -68,7 +68,7 @@ The same information appears everywhere it is declared, so that WordPress, wordp
   - `MySqlTarget` runs the statements natively. It sets a session `sql_mode` without STRICT, `NO_ZERO_DATE` or `NO_ZERO_IN_DATE`, because SQLite sources often contain `0000-00-00 00:00:00`. It also sets `FOREIGN_KEY_CHECKS=0` and `NAMES utf8mb4`, and sizes its batches to `max_allowed_packet`.
   - `SqliteTarget` sends the same MySQL SQL through `$wpdb`, and the driver translates it. Batches are wrapped in `START TRANSACTION … COMMIT` for speed.
 - **`SchemaNormalizer`** rewrites each `CREATE TABLE` so it is safe on the target:
-  - It removes `AUTO_INCREMENT=` and `DEFINER`.
+  - It keeps the `AUTO_INCREMENT=` counter, so IDs of deleted rows are not reused. (`DEFINER` only appears on views and triggers, which v1 skips.)
   - It sets `ENGINE=InnoDB` and `ROW_FORMAT=DYNAMIC`.
   - It maps collations by target version. For example, `utf8mb4_0900_ai_ci` becomes `utf8mb4_unicode_520_ci` on MariaDB or MySQL 5.7.
   - It adds `(191)` prefix lengths to indexes that would be too long on old row formats.
@@ -108,7 +108,7 @@ The same information appears everywhere it is declared, so that WordPress, wordp
 1. The import runs into a temporary prefix (`zlt_<rand>_`), so the live site keeps working during the import.
 2. Search-replace and the row-count checks run on the temporary tables.
 3. Zipline's own options and the connection key are copied in from the destination.
-4. **Swap:** the live tables become a `zlb_` backup prefix and the temporary tables become live. On MySQL this is one `RENAME TABLE a TO b, c TO d…`. On SQLite it is `ALTER TABLE … RENAME` inside a transaction. The backup tables are kept until the user removes them, which gives a one-click rollback.
+4. **Swap:** the live tables become a `zlb_` backup prefix and the temporary tables become live. On MySQL this is one `RENAME TABLE a TO b, c TO d…`. On SQLite, where the driver cannot rename tables, each table is recreated under its new name and its rows copied, all in one transaction. The backup tables are kept until the user removes them, which gives a one-click rollback.
 5. Swapping replaces the users table and logs the user out. To keep going, the remaining job ticks authenticate with a **job-scoped token** stored in the job file, not with the cookie. Job state lives on disk, not in the database, so it survives the swap.
 6. Post-processing:
    - Flush rewrite rules and object cache (including a persistent cache such as Redis, if one is present).

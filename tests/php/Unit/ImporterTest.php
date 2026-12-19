@@ -125,9 +125,9 @@ final class ImporterTest extends TestCase {
 			$cursor['rows']
 		);
 
-		// Normalized for MariaDB: collation mapped, AUTO_INCREMENT dropped, MyISAM converted.
+		// Normalized for MariaDB: collation mapped, AUTO_INCREMENT counter kept, MyISAM converted.
 		$this->assertStringContainsString( 'COLLATE=utf8mb4_unicode_520_ci', $this->target->creates['zlt_test01_options'] );
-		$this->assertStringNotContainsString( 'AUTO_INCREMENT=', $this->target->creates['zlt_test01_options'] );
+		$this->assertStringContainsString( 'AUTO_INCREMENT=31 ', $this->target->creates['zlt_test01_options'] );
 		$this->assertStringContainsString( 'ENGINE=InnoDB', $this->target->creates['zlt_test01__custom_log'] );
 
 		// Nothing outside the temporary prefix was touched, and foreign statements never ran.
