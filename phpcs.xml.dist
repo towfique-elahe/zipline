@@ -94,4 +94,11 @@
 	<rule ref="WordPress.WP.AlternativeFunctions">
 		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
+	<!-- Test doubles stand in for $wpdb with PDO SQLite and swap the global. -->
+	<rule ref="WordPress.DB.RestrictedClasses">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
 </ruleset>
