@@ -75,11 +75,23 @@
 		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
 
+	<!--
+		Exception messages are data, not output: the REST layer JSON-encodes them,
+		the admin app renders them as text, and WP-CLI prints them to a terminal.
+		Escaping HTML when throwing would corrupt them in logs and the CLI.
+	-->
+	<rule ref="WordPress.Security.EscapeOutput.ExceptionNotEscaped">
+		<exclude-pattern>/src/*</exclude-pattern>
+	</rule>
+
 	<!-- Tests are not shipped and run outside WordPress, so they may define WordPress's own constants. -->
 	<rule ref="WordPress.Security.EscapeOutput">
 		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.AlternativeFunctions">
 		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
 </ruleset>
