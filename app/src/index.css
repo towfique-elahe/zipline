@@ -127,4 +127,27 @@
   html {
     @apply font-sans;
   }
+
+  /*
+   * wp-admin's common.css styles bare elements. Preflight already undoes most
+   * of it; these cover what it leaves: heading colour, paragraph size, code chips.
+   */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: inherit;
+  }
+  p {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  code,
+  kbd {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
 }

@@ -4,6 +4,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { useRoute } from "@/lib/router"
 import { ComingSoon } from "@/screens/coming-soon"
+import { Overview } from "@/screens/overview"
 
 // wp-admin's own title, e.g. "Zipline ‹ My Site — WordPress".
 const BASE_TITLE = document.title
@@ -31,7 +32,11 @@ export function App() {
             <p className="text-sm text-muted-foreground">{route.description}</p>
           </header>
 
-          <ComingSoon route={route} />
+          {route.id === "overview" ? (
+            <Overview />
+          ) : (
+            <ComingSoon route={route} />
+          )}
         </div>
       </main>
     </SidebarProvider>
