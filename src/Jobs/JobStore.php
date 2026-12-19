@@ -1,0 +1,206 @@
+<?php
+/**
+ * Saves and loads jobs as files in Zipline's storage folder.
+ *
+ * @package Zipline
+ * @author  Towfique Elahe <https://towfiqueelahe.com>
+ */
+
+declare( strict_types=1 );
+
+namespace Zipline\Jobs;
+
+use Zipline\Support\Storage;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * One folder per job: jobs/<id>/job.json, plus the job's own working files
+ * (file list, SQL dump, log). Writes are atomic (temporary file, then rename),
+ * so a crash never leaves half a job.json behind.
+ */
+final class JobStore {
+
+	/**
+	 * Folder holding job folders.
+	 *
+	 * @var string
+	 */
+	private string $root;
+
+	/**
+	 * Creates the store.
+	 *
+	 * @param string|null $root Folder for job folders (default: the storage folder's jobs/).
+	 */
+	public function __construct( ?string $root = null ) {
+		$this->root = rtrim( $root ?? Storage::path( 'jobs' ), '/' );
+	}
+
+	/**
+	 * Creates and saves a new job, unless another job is still active.
+	 *
+	 * @param string               $type    Job type.
+	 * @param string[]             $steps   Step names.
+	 * @phpstan-param list<string> $steps
+	 * @param array<string, mixed> $options Options.
+	 * @return array{0: Job, 1: string} The job and its access token.
+	 * @throws JobException When another job is active or the job cannot be saved.
+	 */
+	public function create( string $type, array $steps, array $options = array() ): array {
+		$active = $this->active();
+
+		if ( null !== $active ) {
+			throw new JobException( sprintf( 'Another %s is still in progress (%s). Finish or cancel it first.', $active->type(), $active->id() ) );
+		}
+
+		[ $job, $token ] = Job::create( $type, $steps, $options );
+
+		if ( ! is_dir( $this->dir( $job->id() ) ) && ! mkdir( $this->dir( $job->id() ), 0755, true ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Private storage folder.
+			throw new JobException( 'Cannot create the job folder.' );
+		}
+
+		$this->save( $job );
+
+		return array( $job, $token );
+	}
+
+	/**
+	 * Loads a job.
+	 *
+	 * @param string $id Job ID.
+	 * @throws JobException When the ID is invalid or the job does not exist.
+	 */
+	public function load( string $id ): Job {
+		$file = $this->file( $id );
+		$json = is_file( $file ) ? file_get_contents( $file ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file.
+		$data = false === $json ? null : json_decode( $json, true );
+
+		if ( ! is_array( $data ) || ! isset( $data['id'], $data['steps'], $data['status'] ) ) {
+			throw new JobException( sprintf( 'Job %s does not exist.', $id ) );
+		}
+
+		/**
+		 * Saved job fields.
+		 *
+		 * @phpstan-var array{id: string, type: string, status: string, steps: list<string>, step: int, options: array<string, mixed>, state: array<string, mixed>, progress: float, message: string, error: string|null, attempts: int, token_hash: string, created: int, updated: int, finished: int|null} $data
+		 */
+		return new Job( $data );
+	}
+
+	/**
+	 * Saves a job atomically.
+	 *
+	 * @param Job $job Job.
+	 * @throws JobException When the job cannot be written.
+	 */
+	public function save( Job $job ): void {
+		$job->touch();
+
+		$file = $this->file( $job->id() );
+		$tmp  = $file . '.tmp';
+		$json = json_encode( $job->to_array(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Explicit flags.
+
+		if ( false === $json || false === file_put_contents( $tmp, $json ) || ! rename( $tmp, $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic replace.
+			throw new JobException( 'Cannot save the job. The disk may be full.' );
+		}
+	}
+
+	/**
+	 * All jobs, newest first.
+	 *
+	 * @return list<Job>
+	 */
+	public function all(): array {
+		$jobs = array();
+
+		foreach ( (array) glob( $this->root . '/*/job.json' ) as $file ) {
+			try {
+				$jobs[] = $this->load( basename( dirname( (string) $file ) ) );
+			} catch ( JobException $e ) {
+				continue;
+			}
+		}
+
+		usort(
+			$jobs,
+			static function ( Job $a, Job $b ): int {
+				$by_time = $b->to_array()['created'] <=> $a->to_array()['created'];
+
+				return 0 !== $by_time ? $by_time : strcmp( $b->id(), $a->id() );
+			}
+		);
+
+		return $jobs;
+	}
+
+	/**
+	 * The job that is queued or running, if any.
+	 */
+	public function active(): ?Job {
+		foreach ( $this->all() as $job ) {
+			if ( ! $job->is_finished() ) {
+				return $job;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Deletes a job and its working files.
+	 *
+	 * @param string $id Job ID.
+	 * @throws JobException When the ID is invalid.
+	 */
+	public function delete( string $id ): void {
+		$dir = $this->dir( $id );
+
+		if ( ! is_dir( $dir ) ) {
+			return;
+		}
+
+		$items = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS ), \RecursiveIteratorIterator::CHILD_FIRST );
+		foreach ( $items as $item ) {
+			if ( $item instanceof \SplFileInfo ) {
+				$item->isDir() && ! $item->isLink() ? rmdir( $item->getPathname() ) : unlink( $item->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.WP.AlternativeFunctions.unlink_unlink -- Private storage folder; also used without WordPress loaded.
+			}
+		}
+		rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Private storage folder.
+	}
+
+	/**
+	 * A job's working folder.
+	 *
+	 * @param string $id Job ID.
+	 * @throws JobException When the ID is not a valid job ID.
+	 */
+	public function dir( string $id ): string {
+		if ( 1 !== preg_match( Job::ID_PATTERN, $id ) ) {
+			throw new JobException( 'Invalid job ID.' );
+		}
+
+		return $this->root . '/' . $id;
+	}
+
+	/**
+	 * A file in a job's working folder.
+	 *
+	 * @param string $id   Job ID.
+	 * @param string $name File name.
+	 * @throws JobException When the ID is invalid.
+	 */
+	public function path( string $id, string $name ): string {
+		return $this->dir( $id ) . '/' . basename( $name );
+	}
+
+	/**
+	 * Path of a job's job.json.
+	 *
+	 * @param string $id Job ID.
+	 * @throws JobException When the ID is invalid.
+	 */
+	private function file( string $id ): string {
+		return $this->dir( $id ) . '/job.json';
+	}
+}
