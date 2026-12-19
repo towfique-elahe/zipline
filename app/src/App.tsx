@@ -1,21 +1,40 @@
-import { Button } from "@/components/ui/button"
+import { useEffect } from "react"
 
-// Placeholder until the app shell lands (task 0.5).
+import { AppSidebar } from "@/components/app-sidebar"
+import { SidebarProvider } from "@/components/ui/sidebar"
+import { useRoute } from "@/lib/router"
+import { ComingSoon } from "@/screens/coming-soon"
+
+// wp-admin's own title, e.g. "Zipline ‹ My Site — WordPress".
+const BASE_TITLE = document.title
+
+/**
+ * The app shell: dark navigation panel on the left, and a soft canvas on the
+ * right where each screen's white cards sit. Sized to the space wp-admin
+ * leaves below its toolbar.
+ */
 export function App() {
+  const route = useRoute()
+
+  useEffect(() => {
+    document.title = `${route.title} ‹ ${BASE_TITLE}`
+  }, [route])
+
   return (
-    <div className="flex min-h-svh items-start p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-3 text-sm">
-        <h1 className="font-heading text-2xl font-medium">Zipline</h1>
-        <p className="text-muted-foreground">
-          Move your WordPress site to any host, fast and smooth, in just a few
-          clicks.
-        </p>
-        <div className="flex gap-2">
-          <Button>Export</Button>
-          <Button variant="secondary">Import</Button>
+    <SidebarProvider className="min-h-0 gap-3 bg-background p-3 max-md:flex-col md:h-[calc(100svh-var(--wp-admin--admin-bar--height,0px))]">
+      <AppSidebar active={route} />
+
+      <main className="min-w-0 flex-1 overflow-y-auto rounded-3xl bg-muted p-4 md:p-8">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6">
+          <header className="flex flex-col gap-1">
+            <h1 className="font-heading text-2xl font-medium">{route.title}</h1>
+            <p className="text-sm text-muted-foreground">{route.description}</p>
+          </header>
+
+          <ComingSoon route={route} />
         </div>
-      </div>
-    </div>
+      </main>
+    </SidebarProvider>
   )
 }
 

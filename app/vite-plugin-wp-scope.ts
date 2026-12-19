@@ -14,7 +14,8 @@
  *   popovers and other overlays).
  * - `:root`, `:host`, `html` and `body` become the scope elements themselves,
  *   so theme variables and base styles land on the app root.
- * - `.dark` becomes `<scope>.dark`; the theme provider puts the class there.
+ * - `.dark` matches the scope itself (set by the theme provider) and any
+ *   descendant, so a section can be inverted with a `dark` class.
  * - Cascade layers are unwrapped. The scope's ID gives Zipline's rules enough
  *   specificity to win over wp-admin's element and class selectors, while
  *   Tailwind's own order (theme, base, components, utilities) is kept.
@@ -61,8 +62,10 @@ function isNestedRule(node: Rule): boolean {
 export function scopeSelector(selector: string, scope: string): string {
   const trimmed = selector.trim()
 
+  // Theme variables for `.dark` apply on the scope element itself (set by the
+  // theme provider) and on any inverted section inside it, like the sidebar.
   if (trimmed === ".dark") {
-    return `${scope}.dark`
+    return `${scope}.dark, ${scope} .dark`
   }
 
   if (ROOT_SELECTOR.test(trimmed)) {

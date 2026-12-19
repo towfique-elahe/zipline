@@ -23,7 +23,7 @@ test("maps document-level selectors onto the scope itself", () => {
   assert.equal(scopeSelector(":host", S), S)
   assert.equal(scopeSelector("html", S), S)
   assert.equal(scopeSelector("body", S), S)
-  assert.equal(scopeSelector(".dark", S), `${S}.dark`)
+  assert.equal(scopeSelector(".dark", S), `${S}.dark, ${S} .dark`)
 })
 
 test("does not mistake longer names for root selectors", () => {

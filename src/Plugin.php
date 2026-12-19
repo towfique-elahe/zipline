@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace Zipline;
 
+use Zipline\Admin\AdminPage;
 use Zipline\Support\Storage;
 
 defined( 'ABSPATH' ) || exit;
@@ -24,7 +25,11 @@ final class Plugin {
 	 */
 	public static function boot(): void {
 		add_action( 'init', array( self::class, 'load_textdomain' ) );
-		add_action( 'admin_notices', array( self::class, 'storage_notice' ) );
+
+		if ( is_admin() ) {
+			AdminPage::register();
+			add_action( 'admin_notices', array( self::class, 'storage_notice' ) );
+		}
 	}
 
 	/**
