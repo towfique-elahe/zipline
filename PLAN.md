@@ -190,10 +190,14 @@ A Studio site usually sits behind NAT, so **the local side always starts the tra
     - reused nonces (401); nonces are kept as files per 5-minute window, so they survive the table swap
   - Rate limits: 10 failed attempts lock an address out for 5 minutes (429 with `Retry-After`). Unsigned requests, and any request to a site without a key, are not counted. A key may make 3,000 requests a minute.
   - The answer to a signed request is signed too (over the request's nonce, the status and the body), so the client can trust it over plain HTTP. Answers to signed requests are `no-store`.
-- **Remote endpoints:**
-  - `POST /zipline/v1/remote/handshake` returns engine, versions, prefix, free disk, maximum chunk size and the Zipline version.
-  - `POST /remote/upload?offset=` takes a chunk with a sha256. Chunk size adapts to `upload_max_filesize` and `post_max_size`, and the receiver reports its offset so an interrupted upload can resume.
-  - `POST /remote/import`, `POST /remote/export`, `GET /remote/download?offset=`, `GET /remote/jobs/{id}`, and `POST /remote/jobs/{id}/tick`.
+- **Remote endpoints** (done in 4.2, `Rest\RemoteController`). Every route needs a signed request, and every answer is signed.
+  - `POST /remote/handshake` returns the protocol and Zipline versions, site addresses, WordPress, PHP and database engine versions, table prefix, multisite, free disk, upload and download chunk sizes, PHP limits, the server's clock and any job in progress.
+  - Push: `POST /remote/uploads` `{name, size}`, `GET /remote/uploads/{id}` (offset, to resume), and `POST /remote/uploads/{id}?offset=` (one chunk as the raw body, with its SHA-256). Then `DELETE /remote/uploads/{id}` abandons an upload. Chunks are sized under `post_max_size` and memory, as for browser uploads.
+  - Pull: `GET /remote/archives/{name}` (size), `GET /remote/archives/{name}/chunk?offset=&length=` (raw bytes, at most 8 MB or an eighth of `memory_limit`, signed like JSON answers), and `DELETE /remote/archives/{name}`. An archive an export is still writing gets 409.
+  - Jobs: `POST /remote/jobs` `{type: export|import, options}`, then `GET /remote/jobs/{id}`, `POST …/tick`, `POST …/cancel`, `POST …/undo` and `GET …/log`. These behave as `/jobs` does, with the same answers.
+    - Jobs started this way are marked `origin: remote`. The site's administrators see them in their history; the other site sees only those.
+    - Job tokens are never returned: the key already authorizes the other site, and over plain HTTP a token could be read on the way.
+    - The connection key survives the import's table swap, so the other site keeps ticking after it.
 - **Fallback:** if the handshake fails (firewall, Basic Auth or WAF), the UI offers "Download archive instead" to use the file workflow.
 
 ## 8. Internal REST API (for the admin UI)

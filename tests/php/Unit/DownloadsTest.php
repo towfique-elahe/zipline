@@ -126,6 +126,9 @@ final class DownloadsTest extends TestCase {
 
 		[ $job ] = $store->create( 'import', array( 'validate' ), array( 'archive' => $used ) );
 
+		$this->assertSame( $job->id(), Archives::in_use( $used, $store )?->id() );
+		$this->assertNull( Archives::in_use( $free, $store ) );
+
 		try {
 			Archives::delete( $used, $store );
 			$this->fail( 'Deleted an archive in use.' );

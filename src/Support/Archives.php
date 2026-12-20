@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace Zipline\Support;
 
+use Zipline\Jobs\Job;
 use Zipline\Jobs\JobStore;
 use Zipline\Jobs\Steps\Preflight;
 
@@ -68,6 +69,18 @@ final class Archives {
 	}
 
 	/**
+	 * The job in progress that is reading or writing an archive, if any.
+	 *
+	 * @param string        $path  Full path, as find() returns it.
+	 * @param JobStore|null $store Jobs (default: the storage folder's).
+	 */
+	public static function in_use( string $path, ?JobStore $store = null ): ?Job {
+		$active = ( $store ?? new JobStore() )->active();
+
+		return null !== $active && in_array( $path, array( $active->option( 'archive' ), $active->state( Preflight::NAME )['archive'] ?? null ), true ) ? $active : null;
+	}
+
+	/**
 	 * Deletes an archive, unless a job in progress is reading or writing it.
 	 *
 	 * @param string        $path  Full path, as find() returns it.
@@ -76,9 +89,9 @@ final class Archives {
 	 * @throws \RuntimeException When it cannot be deleted.
 	 */
 	public static function delete( string $path, ?JobStore $store = null ): void {
-		$active = ( $store ?? new JobStore() )->active();
+		$active = self::in_use( $path, $store );
 
-		if ( null !== $active && in_array( $path, array( $active->option( 'archive' ), $active->state( Preflight::NAME )['archive'] ?? null ), true ) ) {
+		if ( null !== $active ) {
 			throw new ArchiveInUseException( $active->id() );
 		}
 

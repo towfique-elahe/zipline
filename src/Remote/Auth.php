@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace Zipline\Remote;
 
+use Zipline\Rest\UploadsController;
 use Zipline\Support\Storage;
 
 defined( 'ABSPATH' ) || exit;
@@ -79,6 +80,19 @@ final class Auth {
 	 * @return true|\WP_Error
 	 */
 	private static function verify( \WP_REST_Request $request ) {
+		// PHP throws away a body larger than post_max_size and carries on
+		// with none. Say so, rather than calling it a changed body.
+		if ( '' === $request->get_body() && (int) $request->get_header( 'content_length' ) > 0 ) {
+			return new \WP_Error(
+				'zipline_remote_too_large',
+				__( 'The request was larger than this server accepts. Send smaller pieces.', 'zipline' ),
+				array(
+					'status'    => 413,
+					'chunkSize' => UploadsController::chunk_size(),
+				)
+			);
+		}
+
 		$headers = array();
 
 		foreach ( $request->get_headers() as $name => $values ) {
@@ -149,7 +163,8 @@ final class Auth {
 	 * Sends the answer to a verified request with its signature.
 	 *
 	 * Does what WP_REST_Server::serve_request() would (JSON-encode the data,
-	 * no body for 204) so the exact bytes sent are the bytes signed.
+	 * no body for 204) so the exact bytes sent are the bytes signed. A
+	 * RawBody is sent as is.
 	 *
 	 * @param bool              $served  Whether the request was already served.
 	 * @param \WP_HTTP_Response $result  Response.
@@ -166,8 +181,17 @@ final class Auth {
 		self::$verified = null;
 
 		$status = $result->get_status();
-		$data   = $server->response_to_data( $result, false );
-		$body   = 204 === $status || null === $data ? '' : wp_json_encode( $data );
+		$raw    = $result->get_data();
+
+		if ( $raw instanceof RawBody ) {
+			$body = $raw->bytes;
+			$server->send_header( 'Content-Type', $raw->type );
+			$server->send_header( 'Content-Length', (string) strlen( $body ) );
+			$server->send_header( 'X-Content-Type-Options', 'nosniff' );
+		} else {
+			$data = $server->response_to_data( $result, false );
+			$body = 204 === $status || null === $data ? '' : wp_json_encode( $data );
+		}
 
 		if ( false === $body ) {
 			return false;
@@ -175,7 +199,7 @@ final class Auth {
 
 		$server->send_header( Signer::HEADER_SIGNATURE, $verified['signer']->response_signature( $verified['nonce'], $status, $body ) );
 
-		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON response, as WP_REST_Server sends it.
+		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON as WP_REST_Server sends it, or archive bytes.
 
 		return true;
 	}

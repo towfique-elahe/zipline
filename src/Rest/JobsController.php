@@ -79,9 +79,13 @@ final class JobsController extends \WP_REST_Controller {
 	/**
 	 * Sets the namespace and route base.
 	 *
-	 * @param JobStore|null $store Job storage (default: the storage folder's jobs/).
+	 * @param JobStore|null $store  Job storage (default: the storage folder's jobs/).
+	 * @param string|null   $origin Who starts jobs through this controller: null for
+	 *                              this site's administrators, who see every job;
+	 *                              'remote' for another site (RemoteController), whose
+	 *                              jobs are tagged so and who sees only those.
 	 */
-	public function __construct( ?JobStore $store = null ) {
+	public function __construct( ?JobStore $store = null, private readonly ?string $origin = null ) {
 		$this->namespace = 'zipline/v1';
 		$this->rest_base = 'jobs';
 		$this->store     = $store;
@@ -392,6 +396,10 @@ final class JobsController extends \WP_REST_Controller {
 			return self::error( 'zipline_storage', __( 'Zipline cannot create its storage folder. Make sure wp-content is writable.', 'zipline' ), 500 );
 		}
 
+		if ( null !== $this->origin ) {
+			$options['origin'] = $this->origin;
+		}
+
 		try {
 			[ $job, $token ] = $this->store()->create( $type, Pipelines::steps_for( $type ), $options );
 		} catch ( JobException $e ) {
@@ -591,6 +599,11 @@ final class JobsController extends \WP_REST_Controller {
 						'in'      => array( 'type' => 'integer' ),
 					),
 				),
+				'origin'   => array(
+					'type'        => 'string',
+					'enum'        => array( 'local', 'remote' ),
+					'description' => __( 'Who started the job: this site, or another site over a connection key.', 'zipline' ),
+				),
 				'result'   => array(
 					'type'        => 'object',
 					'description' => __( 'What the job has produced: the archive of an export; the source, warnings and swap state of an import.', 'zipline' ),
@@ -737,10 +750,16 @@ final class JobsController extends \WP_REST_Controller {
 	 */
 	private function job( $request ) {
 		try {
-			return $this->store()->load( (string) $request['id'] );
+			$job = $this->store()->load( (string) $request['id'] );
 		} catch ( JobException $e ) {
+			$job = null;
+		}
+
+		if ( null === $job || ( null !== $this->origin && $this->origin !== $job->option( 'origin' ) ) ) {
 			return self::error( 'zipline_job_not_found', __( 'This job does not exist.', 'zipline' ), 404 );
 		}
+
+		return $job;
 	}
 
 	/**
@@ -750,7 +769,10 @@ final class JobsController extends \WP_REST_Controller {
 	 * @return array<string, mixed>
 	 */
 	private static function present( Job $job ): array {
-		return $job->summary() + array( 'result' => (object) Pipelines::result( $job ) );
+		return $job->summary() + array(
+			'origin' => 'remote' === $job->option( 'origin' ) ? 'remote' : 'local',
+			'result' => (object) Pipelines::result( $job ),
+		);
 	}
 
 	/**
