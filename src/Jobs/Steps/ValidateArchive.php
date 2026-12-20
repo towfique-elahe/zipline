@@ -14,6 +14,7 @@ use Zipline\Archive\Format;
 use Zipline\Archive\Manifest;
 use Zipline\Archive\Reader;
 use Zipline\Database\EngineDetector;
+use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Bytes;
@@ -48,24 +49,24 @@ final class ValidateArchive extends AbstractStep {
 	 * @param Job    $job      Job.
 	 * @param float  $deadline Deadline.
 	 * @param Logger $log      Log.
-	 * @throws \RuntimeException When the archive cannot be imported here.
+	 * @throws FatalStepException When the archive cannot be imported here.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
 		$archive = (string) $job->option( 'archive', '' );
 
 		if ( '' === $archive || ! is_readable( $archive ) ) {
-			throw new \RuntimeException( 'The archive to import cannot be found.' );
+			throw new FatalStepException( 'The archive to import cannot be found.' );
 		}
 
 		if ( is_multisite() ) {
-			throw new \RuntimeException( 'Zipline 1.0 imports into single sites only; this is a multisite network.' );
+			throw new FatalStepException( 'Zipline 1.0 imports into single sites only; this is a multisite network.' );
 		}
 
 		$reader   = new Reader( $archive );
 		$manifest = $reader->manifest();
 
 		if ( ! is_array( $manifest->get( 'site' ) ) || ! is_string( $manifest->get( 'site.home' ) ) ) {
-			throw new \RuntimeException( 'This archive does not describe a site. It may come from an older Zipline build.' );
+			throw new FatalStepException( 'This archive does not describe a site. It may come from an older Zipline build.' );
 		}
 
 		$database = null;
@@ -82,13 +83,13 @@ final class ValidateArchive extends AbstractStep {
 		}
 
 		if ( null === $database ) {
-			throw new \RuntimeException( 'The archive has no database.' );
+			throw new FatalStepException( 'The archive has no database.' );
 		}
 
 		$free = function_exists( 'disk_free_space' ) ? @disk_free_space( Storage::path() ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
 
 		if ( false !== $free && $free < $bytes ) {
-			throw new \RuntimeException( sprintf( 'The site’s files need %s, but only %s of disk space is free here.', Bytes::format( $bytes ), Bytes::format( (int) $free ) ) );
+			throw new FatalStepException( sprintf( 'The site’s files need %s, but only %s of disk space is free here.', Bytes::format( $bytes ), Bytes::format( (int) $free ) ) );
 		}
 
 		$warnings = self::warnings( $manifest );
@@ -128,13 +129,13 @@ final class ValidateArchive extends AbstractStep {
 	 *
 	 * @param Job $job Job.
 	 * @return array<string, mixed>
-	 * @throws \RuntimeException When validation has not run.
+	 * @throws FatalStepException When validation has not run.
 	 */
 	public static function manifest( Job $job ): array {
 		$state = $job->state( self::NAME );
 
 		if ( null === $state || ! is_array( $state['manifest'] ?? null ) ) {
-			throw new \RuntimeException( 'The archive has not been validated for this job.' );
+			throw new FatalStepException( 'The archive has not been validated for this job.' );
 		}
 
 		return $state['manifest'];

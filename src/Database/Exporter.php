@@ -10,6 +10,8 @@ declare( strict_types=1 );
 
 namespace Zipline\Database;
 
+use Zipline\Support\Limits;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -146,12 +148,13 @@ final class Exporter {
 	 *
 	 * @param array $cursor   Cursor from start() or the previous step().
 	 * @param float $deadline microtime(true) value at which to stop starting new batches.
+	 * @param float $pace     Share of the usual batch size to read (see Job::pace()).
 	 * @return array
 	 * @throws ExportException When a query fails or the file cannot be written.
 	 * @phpstan-param Cursor $cursor
 	 * @phpstan-return Cursor
 	 */
-	public static function step( array $cursor, float $deadline ): array {
+	public static function step( array $cursor, float $deadline, float $pace = 1.0 ): array {
 		if ( $cursor['done'] ) {
 			return $cursor;
 		}
@@ -169,9 +172,9 @@ final class Exporter {
 			}
 
 			do {
-				$cursor          = self::advance( $handle, $cursor );
+				$cursor          = self::advance( $handle, $cursor, $pace );
 				$cursor['bytes'] = self::commit( $handle );
-			} while ( ! $cursor['done'] && microtime( true ) < $deadline );
+			} while ( ! $cursor['done'] && Limits::within( $deadline ) );
 		} finally {
 			fclose( $handle );
 		}
@@ -200,11 +203,12 @@ final class Exporter {
 	 *
 	 * @param resource $handle Export file, positioned at its end.
 	 * @param array    $cursor Export cursor.
+	 * @param float    $pace   Share of the usual batch size to read.
 	 * @return array
 	 * @phpstan-param Cursor $cursor
 	 * @phpstan-return Cursor
 	 */
-	private static function advance( $handle, array $cursor ): array {
+	private static function advance( $handle, array $cursor, float $pace ): array {
 		if ( $cursor['index'] >= count( $cursor['tables'] ) ) {
 			self::write(
 				$handle,
@@ -236,7 +240,7 @@ final class Exporter {
 			return $cursor;
 		}
 
-		return self::export_batch( $handle, $table, $cursor );
+		return self::export_batch( $handle, $table, $cursor, $pace );
 	}
 
 	/**
@@ -245,17 +249,18 @@ final class Exporter {
 	 * @param resource $handle Export file.
 	 * @param string   $table  Table name.
 	 * @param array    $cursor Export cursor.
+	 * @param float    $pace   Share of the usual batch size to read.
 	 * @return array
 	 * @throws ExportException When reading the rows fails.
 	 * @phpstan-param Cursor $cursor
 	 * @phpstan-return Cursor
 	 */
-	private static function export_batch( $handle, string $table, array $cursor ): array {
+	private static function export_batch( $handle, string $table, array $cursor, float $pace ): array {
 		global $wpdb;
 
 		$columns = $cursor['columns'];
 		$key     = $cursor['key'];
-		$limit   = $cursor['batch'];
+		$limit   = max( 1, (int) floor( $cursor['batch'] * min( 1.0, $pace ) ) );
 
 		if ( array() === $columns ) {
 			return self::next_table( $cursor );

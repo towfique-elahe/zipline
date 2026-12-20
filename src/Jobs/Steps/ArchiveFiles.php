@@ -13,9 +13,11 @@ namespace Zipline\Jobs\Steps;
 use Zipline\Archive\Format;
 use Zipline\Archive\Writer;
 use Zipline\Filesystem\PathMap;
+use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Bytes;
+use Zipline\Support\Limits;
 use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -45,7 +47,7 @@ final class ArchiveFiles extends AbstractStep {
 	 * @param Job    $job      Job.
 	 * @param float  $deadline Deadline.
 	 * @param Logger $log      Log.
-	 * @throws \RuntimeException When the file list or dump is missing.
+	 * @throws FatalStepException When the file list or dump is missing.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
 		$archive = (string) $this->preflight( $job )['archive'];
@@ -71,13 +73,17 @@ final class ArchiveFiles extends AbstractStep {
 		}
 
 		try {
+			$worked = false;
+
 			if ( 'files' === $state['phase'] ) {
-				$state = $this->add_files( $writer, $state, $roots, $this->work_file( $job, ScanFiles::LIST_FILE ), $deadline );
+				$before = (int) $state['offset'];
+				$state  = $this->add_files( $writer, $state, $roots, $this->work_file( $job, ScanFiles::LIST_FILE ), $deadline );
+				$worked = (int) $state['offset'] !== $before;
 			}
 
-			if ( 'database' === $state['phase'] && microtime( true ) < $deadline ) {
+			if ( 'database' === $state['phase'] && ( ! $worked || Limits::within( $deadline ) ) ) {
 				if ( ! is_file( $dump ) ) {
-					throw new \RuntimeException( 'The database dump is missing.' );
+					throw new FatalStepException( 'The database dump is missing.' );
 				}
 
 				do {
@@ -85,7 +91,7 @@ final class ArchiveFiles extends AbstractStep {
 					$state['bytes'] += $result['next'] - (int) $state['from'];
 					$state['from']   = $result['done'] ? 0 : $result['next'];
 					$state['offset'] = $writer->offset();
-				} while ( ! $result['done'] && microtime( true ) < $deadline );
+				} while ( ! $result['done'] && Limits::within( $deadline ) );
 
 				if ( $result['done'] ) {
 					$state['phase'] = 'done';
@@ -133,14 +139,14 @@ final class ArchiveFiles extends AbstractStep {
 	 * @param string               $list_file File list path.
 	 * @param float                $deadline Deadline.
 	 * @return array<string, mixed>
-	 * @throws \RuntimeException When the file list cannot be read.
+	 * @throws FatalStepException When the file list cannot be read.
 	 * @phpstan-param list<array{path: string, as: string}> $roots
 	 */
 	private function add_files( Writer $writer, array $state, array $roots, string $list_file, float $deadline ): array {
 		$handle = is_file( $list_file ) ? fopen( $list_file, 'rb' ) : false;
 
 		if ( false === $handle ) {
-			throw new \RuntimeException( 'The file list is missing.' );
+			throw new FatalStepException( 'The file list is missing.' );
 		}
 
 		$map = new PathMap( $roots );
@@ -148,7 +154,12 @@ final class ArchiveFiles extends AbstractStep {
 		try {
 			fseek( $handle, (int) $state['list_offset'] );
 
-			while ( microtime( true ) < $deadline ) {
+			// One file part always goes in, so every slice makes progress.
+			$first = true;
+
+			while ( $first || Limits::within( $deadline ) ) {
+				$first = false;
+
 				$line_start = (int) ftell( $handle );
 				$line       = fgets( $handle );
 
@@ -192,7 +203,7 @@ final class ArchiveFiles extends AbstractStep {
 					$state['bytes'] += $result['next'] - $from;
 					$state['from']   = $result['done'] ? 0 : $result['next'];
 					$state['offset'] = $writer->offset();
-				} while ( ! $result['done'] && microtime( true ) < $deadline );
+				} while ( ! $result['done'] && Limits::within( $deadline ) );
 
 				if ( $result['done'] ) {
 					++$state['files'];

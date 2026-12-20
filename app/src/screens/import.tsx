@@ -979,6 +979,7 @@ function ImportJob({ id, onBack }: { id: string; onBack: () => void }) {
           job={job}
           title={`Importing ${source}`}
           connection={runner.connection}
+          retryAt={runner.retryAt}
           onCancel={swapped ? undefined : runner.cancel}
           onRetry={runner.retry}
           cancelLabel="Cancel import"

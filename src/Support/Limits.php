@@ -18,7 +18,8 @@ defined( 'ABSPATH' ) || exit;
  * Shared hosts commonly stop PHP after 30 seconds. A slice stops starting
  * new work after at most 20 seconds, or half of max_execution_time when that
  * is lower, counted from the start of the request. That leaves room for the
- * unit of work in progress and for saving the job.
+ * unit of work in progress and for saving the job. Memory is checked after
+ * every unit of work: a slice stops early past 70% of memory_limit.
  */
 final class Limits {
 
@@ -28,6 +29,12 @@ final class Limits {
 	 * Share of memory_limit after which a slice stops early.
 	 */
 	public const MEMORY_SHARE = 0.7;
+
+	/**
+	 * Seconds PHP may run past a slice's deadline before it is stopped, when
+	 * the host lets Zipline extend the time limit.
+	 */
+	public const GRACE_SECONDS = 60;
 
 	/**
 	 * When the current slice should stop starting new work.
@@ -41,6 +48,41 @@ final class Limits {
 		$budget  = $limit > 0 ? min( self::MAX_SLICE_SECONDS, $limit / 2 ) : self::MAX_SLICE_SECONDS;
 
 		return $started + $budget;
+	}
+
+	/**
+	 * Gives the unit of work in progress room to finish past the deadline.
+	 *
+	 * Call it after deadline(), which reads the original max_execution_time.
+	 * set_time_limit() restarts PHP's clock (this never lowers the limit),
+	 * so a slice that ends a little late (one slow query, one large file) is
+	 * not killed halfway. Hosts that forbid it, and proxies with their own
+	 * timeouts, still apply: the runner's crash recovery covers those.
+	 *
+	 * @return bool Whether PHP accepted the new limit.
+	 */
+	public static function extend_time_limit(): bool {
+		$limit = (int) ini_get( 'max_execution_time' );
+
+		if ( 0 === $limit || ! function_exists( 'set_time_limit' ) ) {
+			return 0 === $limit;
+		}
+
+		return @set_time_limit( max( $limit, (int) self::MAX_SLICE_SECONDS + self::GRACE_SECONDS ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; then the old limit stays.
+	}
+
+	/**
+	 * Whether a loop may start another unit of work: the deadline has not
+	 * passed and memory use is below MEMORY_SHARE of memory_limit.
+	 *
+	 * Loops check this after each unit, never before the first, so every
+	 * slice makes progress even when memory is already high.
+	 *
+	 * @param float $deadline microtime(true) value after which no new unit starts.
+	 * @phpstan-impure
+	 */
+	public static function within( float $deadline ): bool {
+		return microtime( true ) < $deadline && ! self::memory_exhausted();
 	}
 
 	/**

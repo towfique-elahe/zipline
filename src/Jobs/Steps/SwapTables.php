@@ -14,6 +14,7 @@ use Zipline\Database\Importer;
 use Zipline\Database\TableSwapper;
 use Zipline\Database\Target\Targets;
 use Zipline\Jobs\EndsRequest;
+use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Logger;
@@ -47,13 +48,13 @@ final class SwapTables extends AbstractStep implements EndsRequest {
 	 * @param Job    $job      Job.
 	 * @param float  $deadline Deadline.
 	 * @param Logger $log      Log.
-	 * @throws \RuntimeException When the import has not run.
+	 * @throws FatalStepException When the import has not run.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
 		$import = $job->state( ImportDatabase::NAME );
 
 		if ( null === $import ) {
-			throw new \RuntimeException( 'The database has not been imported for this job.' );
+			throw new FatalStepException( 'The database has not been imported for this job.' );
 		}
 
 		/**

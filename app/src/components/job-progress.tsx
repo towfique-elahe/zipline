@@ -4,6 +4,7 @@ import {
   CheckIcon,
   CircleIcon,
   InfoIcon,
+  RotateCwIcon,
   WifiOffIcon,
   XIcon,
 } from "lucide-react"
@@ -35,6 +36,7 @@ import { Spinner } from "@/components/ui/spinner"
 import type { Connection } from "@/hooks/use-job-runner"
 import { formatDuration, formatTimeLeft } from "@/lib/format"
 import {
+  retryNotice,
   secondsLeft,
   stepLabel,
   stepStates,
@@ -75,6 +77,8 @@ const STATUS: Record<
 const CONNECTION: Record<Exclude<Connection, "ok">, string> = {
   waiting:
     "Another tab or request is working on this job. Following along until it finishes.",
+  stalled:
+    "The request working on this job hasn’t saved any progress for over 3 minutes and may be stuck. Zipline takes over as soon as the server ends it. If this lasts, ask your host to restart PHP.",
   retrying: "The last request didn’t get through. Trying again shortly…",
   lost: "Zipline lost contact with the server. Nothing is lost: the job continues from where it stopped.",
 }
@@ -87,6 +91,7 @@ export function JobProgress({
   job,
   title,
   connection,
+  retryAt = null,
   onCancel,
   onRetry,
   cancelLabel = "Cancel",
@@ -95,6 +100,8 @@ export function JobProgress({
   job: Job
   title: string
   connection: Connection
+  /** When the pause before retrying a failed step ends (ms), if pausing. */
+  retryAt?: number | null
   onCancel?: () => Promise<void>
   onRetry?: () => void
   cancelLabel?: string
@@ -173,10 +180,22 @@ export function JobProgress({
           ))}
         </ol>
 
+        {job.retry && !finished && (
+          <p
+            className="flex items-start gap-2 text-sm text-muted-foreground"
+            aria-live="polite"
+          >
+            <RotateCwIcon className="mt-0.5 size-4 shrink-0" />
+            {retryNotice(job.retry, retryAt, now)}
+          </p>
+        )}
+
         {connection !== "ok" && !finished && (
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
             {connection === "waiting" ? (
               <InfoIcon className="mt-0.5 size-4 shrink-0" />
+            ) : connection === "stalled" ? (
+              <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
             ) : (
               <WifiOffIcon className="mt-0.5 size-4 shrink-0" />
             )}

@@ -13,6 +13,7 @@ namespace Zipline\Jobs\Steps;
 use Zipline\Database\Importer;
 use Zipline\Database\PrefixRewriter;
 use Zipline\Database\Target\Targets;
+use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Replace\ReplacePairs;
@@ -45,7 +46,7 @@ final class RewriteData extends AbstractStep {
 	 * @param Job    $job      Job.
 	 * @param float  $deadline Deadline.
 	 * @param Logger $log      Log.
-	 * @throws \RuntimeException When the import has not run.
+	 * @throws FatalStepException When the import has not run.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
 		$target = Targets::current();
@@ -53,7 +54,7 @@ final class RewriteData extends AbstractStep {
 		$state  = $job->state( self::NAME );
 
 		if ( null === $import ) {
-			throw new \RuntimeException( 'The database has not been imported for this job.' );
+			throw new FatalStepException( 'The database has not been imported for this job.' );
 		}
 
 		/**
@@ -83,7 +84,7 @@ final class RewriteData extends AbstractStep {
 		 * @phpstan-var ReplaceCursor $replace
 		 */
 		$replace          = $state['replace'];
-		$replace          = TableReplacer::step( $replace, $target, $deadline );
+		$replace          = TableReplacer::step( $replace, $target, $deadline, $job->pace() );
 		$state['replace'] = $replace;
 		$job->set_state( self::NAME, $state );
 

@@ -42,6 +42,12 @@ final class Job {
 	public const TOKEN_GRACE = 3600;
 
 	/**
+	 * Smallest pace: each failure halves the pace, down to 1/16 of normal
+	 * slice time and batch size.
+	 */
+	public const MIN_PACE = 0.0625;
+
+	/**
 	 * Creates a job from saved fields.
 	 *
 	 * @param array $data Fields, as to_array() returns them.
@@ -60,7 +66,10 @@ final class Job {
 	 *     token_hash: string,
 	 *     created: int,
 	 *     updated: int,
-	 *     finished: int|null
+	 *     finished: int|null,
+	 *     slice?: array{step: string, started: int}|null,
+	 *     pace?: float,
+	 *     retry_at?: float|null
 	 * } $data
 	 */
 	public function __construct( private array $data ) {}
@@ -237,6 +246,7 @@ final class Job {
 		$this->data['progress'] = min( 1.0, ( $done + max( 0.0, min( 1.0, $step_progress ) ) ) / $count );
 		$this->data['message']  = $message;
 		$this->data['attempts'] = 0;
+		$this->data['retry_at'] = null;
 	}
 
 	/**
@@ -245,6 +255,7 @@ final class Job {
 	public function advance(): void {
 		++$this->data['step'];
 		$this->data['attempts'] = 0;
+		$this->data['retry_at'] = null;
 
 		if ( $this->data['step'] >= count( $this->data['steps'] ) ) {
 			$this->data['status']   = self::DONE;
@@ -256,16 +267,72 @@ final class Job {
 	}
 
 	/**
-	 * Counts a failed attempt of the current step.
+	 * Counts a failed attempt of the current step, halves the pace, and
+	 * schedules the next attempt.
 	 *
 	 * @param string $message Error.
+	 * @param float  $delay   Seconds to wait before the next attempt.
 	 * @return int Failed attempts in a row.
 	 */
-	public function record_failure( string $message ): int {
+	public function record_failure( string $message, float $delay = 0.0 ): int {
 		++$this->data['attempts'];
-		$this->data['message'] = $message;
+		$this->data['message']  = $message;
+		$this->data['pace']     = max( self::MIN_PACE, $this->pace() / 2 );
+		$this->data['retry_at'] = $delay > 0 ? microtime( true ) + $delay : null;
 
 		return $this->data['attempts'];
+	}
+
+	/**
+	 * Share of the normal slice time and batch size to use: 1 until a step
+	 * fails or its request is killed, then halved each time. It does not grow
+	 * back: whatever stopped the server once (a time limit, a memory limit,
+	 * one huge row) is likely to stop it again.
+	 */
+	public function pace(): float {
+		return (float) ( $this->data['pace'] ?? 1.0 );
+	}
+
+	/**
+	 * Seconds to wait before retrying the current step (0 when it may run now).
+	 *
+	 * @param float|null $now Current time (default: microtime(true)).
+	 */
+	public function retry_in( ?float $now = null ): float {
+		$at = $this->data['retry_at'] ?? null;
+
+		return null === $at ? 0.0 : max( 0.0, (float) $at - ( $now ?? microtime( true ) ) );
+	}
+
+	/**
+	 * Notes that a slice of the current step is starting. Saved before the
+	 * step runs and cleared after, so a request that dies in between (killed
+	 * at a time limit, out of memory, the server restarting) leaves the mark
+	 * behind for the next request to find.
+	 */
+	public function begin_slice(): void {
+		$step = $this->current_step();
+
+		$this->data['slice'] = null === $step ? null : array(
+			'step'    => $step,
+			'started' => time(),
+		);
+	}
+
+	/**
+	 * Notes that the slice in progress has ended.
+	 */
+	public function end_slice(): void {
+		$this->data['slice'] = null;
+	}
+
+	/**
+	 * The step whose slice was in progress when its request died, if one did.
+	 */
+	public function interrupted(): ?string {
+		$slice = $this->data['slice'] ?? null;
+
+		return is_array( $slice ) ? $slice['step'] : null;
 	}
 
 	/**
@@ -278,6 +345,8 @@ final class Job {
 		$this->data['error']    = $message;
 		$this->data['message']  = $message;
 		$this->data['finished'] = time();
+		$this->data['slice']    = null;
+		$this->data['retry_at'] = null;
 	}
 
 	/**
@@ -287,6 +356,8 @@ final class Job {
 		$this->data['status']   = self::CANCELLED;
 		$this->data['message']  = 'Cancelled.';
 		$this->data['finished'] = time();
+		$this->data['slice']    = null;
+		$this->data['retry_at'] = null;
 	}
 
 	/**
@@ -344,6 +415,16 @@ final class Job {
 	 * @return array<string, mixed>
 	 */
 	public function summary(): array {
+		$retry = null;
+
+		if ( ! $this->is_finished() && $this->data['attempts'] > 0 ) {
+			$retry = array(
+				'attempt' => $this->data['attempts'],
+				'of'      => Runner::MAX_ATTEMPTS,
+				'in'      => (int) ceil( $this->retry_in() ),
+			);
+		}
+
 		return array(
 			'id'       => $this->data['id'],
 			'type'     => $this->data['type'],
@@ -356,6 +437,7 @@ final class Job {
 			'created'  => $this->data['created'],
 			'updated'  => $this->data['updated'],
 			'finished' => $this->data['finished'],
+			'retry'    => $retry,
 		);
 	}
 }

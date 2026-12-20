@@ -72,7 +72,7 @@ final class DumpDatabase extends AbstractStep {
 		 *
 		 * @phpstan-var ExportCursor $cursor
 		 */
-		$cursor = Exporter::step( $cursor, $deadline );
+		$cursor = Exporter::step( $cursor, $deadline, $job->pace() );
 		$job->set_state( self::NAME, $cursor );
 
 		if ( ! $cursor['done'] ) {

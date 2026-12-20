@@ -33,6 +33,12 @@ export type Job = {
   created: number
   updated: number
   finished: number | null
+  /**
+   * Set while the current step waits to be tried again after it failed (or
+   * its request was killed): the attempt that failed, the most allowed, and
+   * seconds until the next. Each retry runs at a slower pace.
+   */
+  retry: { attempt: number; of: number; in: number } | null
   result: Partial<ExportResult & ImportResult>
 }
 
@@ -124,14 +130,22 @@ export function getJob(id: string): Promise<Job> {
 }
 
 /**
+ * A tick that has not answered after this long is taken for lost. The
+ * server works for 20 seconds at most and lets PHP run a minute past that,
+ * so only a request the server stopped answering takes longer.
+ */
+export const TICK_TIMEOUT_MS = 90_000
+
+/**
  * Works on the job for one slice: up to `seconds`, or the server's own limit
- * (about 20 seconds) when that is lower.
+ * (about 20 seconds) when that is lower. Gives up after TICK_TIMEOUT_MS.
  */
 export function tickJob(id: string, seconds?: number): Promise<Job> {
   return apiFetch<Job>(`jobs/${id}/tick`, {
     method: "POST",
     params: seconds ? { seconds: String(seconds) } : undefined,
     jobToken: jobToken(id),
+    signal: AbortSignal.timeout(TICK_TIMEOUT_MS),
   })
 }
 

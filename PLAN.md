@@ -143,7 +143,14 @@ Only the content folder travels (`wp-content`, plus plugins or uploads folders a
 - **One `Job`** per export, import, push or pull. Its state is a JSON file in a protected storage folder: `wp-content/zipline-<random>/` containing `.htaccess` deny, `index.php` and `web.config`.
 - **`Runner`** runs steps in time-boxed slices. Each slice stops at about 20s or about 70% of `memory_limit`, whichever comes first, and records a cursor (table plus last primary key, a file-list offset, or a byte offset).
 - **The browser drives the job.** The React UI calls `POST /jobs/{id}/tick` in a loop, so there is no dependency on WP-Cron or loopback requests. WP-CLI runs the same steps in a single loop without time limits.
-- **A lock file** prevents two jobs from running at once. A failed tick is retried with backoff. Jobs can be cancelled and resumed after a page reload.
+- **A lock file** prevents two jobs from running at once. Jobs can be cancelled and resumed after a page reload.
+- **Recovery:** each slice is marked in the job file before it runs, so the next tick knows when a request died. A shutdown hook, plus WordPress's fatal-error message filter, records PHP's fatal error to name the cause (out of memory, time limit).
+  - A thrown error or a dead request is retried up to 5 times, after 2, 4, 8 and 16 s.
+  - Each failure halves the job's pace: shorter slices and smaller row batches, down to 1/16.
+  - Errors that retrying cannot fix (`FatalStepException`) fail the job at once.
+  - The final error says what stopped PHP and how to get past it.
+- **Guards:** memory is checked after every unit of work. PHP's time limit is extended (never lowered) to give the last unit room. `SAVEQUERIES` logs are dropped between slices.
+- **Browser:** the browser waits out the retry pause with a countdown and gives up on a tick after 90 s. It says the job may be stuck when another request holds it for 3 minutes without saving.
 - **Export steps:**
   1. preflight (disk, versions, size estimate)
   2. scan files (a resumable SPL iterator that writes the list to a file)

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace Zipline\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\JobBusyException;
@@ -21,6 +22,7 @@ use Zipline\Jobs\StepInterface;
 use Zipline\Support\Limits;
 use Zipline\Tests\Support\CountingStep;
 use Zipline\Tests\Support\EndingStep;
+use Zipline\Tests\Support\FatalStep;
 
 /**
  * Job, JobStore, Runner, Lock, Limits and Logger.
@@ -149,7 +151,8 @@ final class JobsTest extends TestCase {
 	}
 
 	/**
-	 * A failing step is retried; after three failures in a row the job fails and steps clean up.
+	 * A failing step is retried at a slower pace; after five failures in a row
+	 * the job fails and steps clean up.
 	 */
 	public function test_retries_then_fails(): void {
 		$flaky  = new CountingStep( 'flaky', 1, 1, 2 );
@@ -158,7 +161,10 @@ final class JobsTest extends TestCase {
 
 		$this->assertSame( Job::RUNNING, $runner->tick( $ok->id() )->status() );
 		$this->assertSame( 1, $this->store->load( $ok->id() )->attempts() );
+		$this->assertSame( 0.5, $this->store->load( $ok->id() )->pace() );
 		$this->assertSame( Job::DONE, $runner->run( $ok->id() )->status() );
+		$this->assertSame( 0.25, $this->store->load( $ok->id() )->pace(), 'The pace stays low after the step recovers.' );
+		$this->assertStringContainsString( 'flaky failed (attempt 1 of 5): flaky boom 1. Trying again with smaller batches.', implode( "\n", $runner->log( $ok->id() )->tail() ) );
 
 		$first   = new CountingStep( 'first', 1 );
 		$broken  = new CountingStep( 'broken', 1, 1, 99 );
@@ -167,10 +173,190 @@ final class JobsTest extends TestCase {
 		$job     = $runner->run( $job->id() );
 
 		$this->assertSame( Job::FAILED, $job->status() );
-		$this->assertSame( 'broken boom 3', $job->error() );
+		$this->assertSame( 'broken boom 5', $job->error() );
+		$this->assertSame( Job::MIN_PACE, $job->pace() );
+		$this->assertNull( $job->summary()['retry'], 'A failed job waits for nothing.' );
 		$this->assertSame( 1, $first->cleanups );
 		$this->assertSame( 1, $broken->cleanups );
-		$this->assertStringContainsString( 'broken failed (attempt 3 of 3)', implode( "\n", $runner->log( $job->id() )->tail() ) );
+		$this->assertStringContainsString( 'ERROR    broken failed (attempt 5 of 5)', implode( "\n", $runner->log( $job->id() )->tail() ) );
+	}
+
+	/**
+	 * After a failure the job waits before trying again, twice as long each
+	 * time; ticks in between do no work, and run() waits it out.
+	 */
+	public function test_backs_off_between_attempts(): void {
+		$flaky   = new CountingStep( 'flaky', 1, 1, 2 );
+		[ $job ] = $this->store->create( 'export', array( 'flaky' ) );
+		$slow    = $this->runner( array( $flaky ), 20.0 );
+
+		$job = $slow->tick( $job->id() );
+		$this->assertSame(
+			array(
+				'attempt' => 1,
+				'of'      => Runner::MAX_ATTEMPTS,
+				'in'      => 20,
+			),
+			$job->summary()['retry']
+		);
+		$this->assertStringContainsString( 'Trying again in 20 s with smaller batches.', implode( "\n", $slow->log( $job->id() )->tail() ) );
+
+		$job = $slow->tick( $job->id() );
+		$this->assertSame( 1, $job->attempts(), 'A tick during the pause does not run the step.' );
+		$this->assertSame( 1, $job->state( 'flaky' )['failures'] ?? null );
+
+		$this->store->delete( $job->id() );
+		[ $fast ] = $this->store->create( 'import', array( 'flaky' ) );
+		$started  = microtime( true );
+		$fast     = $this->runner( array( new CountingStep( 'flaky', 1, 1, 2 ) ), 0.1 )->run( $fast->id() );
+
+		$this->assertSame( Job::DONE, $fast->status() );
+		$this->assertGreaterThanOrEqual( 0.3, microtime( true ) - $started, 'Waited 0.1 s, then 0.2 s.' );
+		$this->assertNull( $fast->summary()['retry'] );
+	}
+
+	/**
+	 * A FatalStepException fails the job at once: retrying cannot help.
+	 */
+	public function test_fatal_step_errors_are_not_retried(): void {
+		$fatal   = new FatalStep( 'validate' );
+		$runner  = $this->runner( array( $fatal ) );
+		[ $job ] = $this->store->create( 'import', array( 'validate' ) );
+
+		$job = $runner->tick( $job->id() );
+
+		$this->assertSame( Job::FAILED, $job->status() );
+		$this->assertSame( 'The archive has no database.', $job->error() );
+		$this->assertSame( 1, $fatal->runs );
+		$this->assertSame( 1, $fatal->cleanups );
+	}
+
+	/**
+	 * A slice whose request died (its mark is still in the job file) counts
+	 * as a failed attempt; the job slows down and carries on.
+	 */
+	public function test_recovers_from_a_request_that_died(): void {
+		$runner  = $this->runner( array( new CountingStep( 'database', 3 ) ) );
+		[ $job ] = $this->store->create( 'export', array( 'database' ) );
+
+		$job->start();
+		$job->begin_slice();
+		$this->store->save( $job );
+
+		$job = $runner->tick( $job->id(), 0.0 );
+		$log = implode( "\n", $runner->log( $job->id() )->tail() );
+
+		$this->assertNull( $job->interrupted() );
+		$this->assertSame( 0.5, $job->pace() );
+		$this->assertStringContainsString( 'WARNING  database was interrupted (attempt 1 of 5): The server stopped the request before the step could save its progress', $log );
+		$this->assertSame( Job::DONE, $runner->run( $job->id() )->status() );
+	}
+
+	/**
+	 * When requests keep dying, the job fails with advice for the host.
+	 */
+	public function test_fails_after_repeated_crashes(): void {
+		$step    = new CountingStep( 'archive', 3 );
+		$runner  = $this->runner( array( $step ), 60.0 );
+		[ $job ] = $this->store->create( 'export', array( 'archive' ) );
+
+		for ( $i = 0; $i < Runner::MAX_ATTEMPTS; $i++ ) {
+			$job = $this->store->load( $job->id() );
+			$job->start();
+			$job->begin_slice();
+			$this->store->save( $job );
+			file_put_contents( $this->store->path( $job->id(), 'crash.txt' ), 'Allowed memory size of 134217728 bytes exhausted (tried to allocate 20480 bytes)' );
+
+			$job = $runner->tick( $job->id(), 0.0 );
+		}
+
+		$this->assertSame( Job::FAILED, $job->status() );
+		$this->assertSame( 1, $step->cleanups );
+		$this->assertStringStartsWith( 'The server stopped Zipline’s requests 5 times in a row during the archive step, even with smaller batches. PHP ran out of memory (memory_limit is 128M). Ask your host', (string) $job->error() );
+		$this->assertFileDoesNotExist( $this->store->path( $job->id(), 'crash.txt' ) );
+	}
+
+	/**
+	 * Real crashes, in a PHP process of their own: running out of memory,
+	 * hitting the time limit, and being killed outright. The next tick
+	 * explains each one and finishes the job.
+	 *
+	 * @param string $mode   How the worker dies.
+	 * @param string $reason What the log should say.
+	 */
+	#[DataProvider( 'crashes' )]
+	public function test_real_crashes( string $mode, string $reason ): void {
+		[ $job ] = $this->store->create( 'export', array( 'hog' ) );
+		$command = array( PHP_BINARY, '-d', 'memory_limit=32M', dirname( __DIR__ ) . '/Support/crash-worker.php', $this->dir, $job->id(), $mode );
+		$process = proc_open(
+			$command,
+			array(
+				1 => array( 'pipe', 'w' ),
+				2 => array( 'pipe', 'w' ),
+			),
+			$pipes
+		);
+		$this->assertIsResource( $process );
+
+		if ( 'sleep' === $mode ) {
+			// Kill it once its slice has started (the mark is saved).
+			$waited = 0;
+			while ( $waited++ < 100 && null === $this->store->load( $job->id() )->interrupted() ) {
+				usleep( 50000 );
+			}
+			proc_terminate( $process, 9 );
+		}
+
+		stream_get_contents( $pipes[1] );
+		stream_get_contents( $pipes[2] );
+		$this->assertNotSame( 0, proc_close( $process ), 'The worker died.' );
+		$this->assertSame( 'hog', $this->store->load( $job->id() )->interrupted() );
+
+		$runner = $this->runner( array( new CountingStep( 'hog', 1 ) ) );
+		$job    = $runner->run( $job->id() );
+
+		$this->assertSame( Job::DONE, $job->status() );
+		$this->assertStringContainsString( 'hog was interrupted (attempt 1 of 5): ' . $reason, implode( "\n", $runner->log( $job->id() )->tail() ) );
+	}
+
+	/**
+	 * Ways to die, and how the log explains them.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public static function crashes(): array {
+		return array(
+			'out of memory' => array( 'memory', 'PHP ran out of memory (memory_limit is 32M).' ),
+			'time limit'    => array( 'time', 'PHP’s time limit stopped the request (max_execution_time is 1 second' ),
+			'killed'        => array( 'sleep', 'The server stopped the request before the step could save its progress' ),
+		);
+	}
+
+	/**
+	 * PHP's fatal errors, explained.
+	 */
+	public function test_crash_reasons(): void {
+		$this->assertSame( 'PHP ran out of memory (memory_limit is 256M).', Runner::crash_reason( 'Allowed memory size of 268435456 bytes exhausted (tried to allocate 65536 bytes)' ) );
+		$this->assertSame( 'PHP’s time limit stopped the request (max_execution_time is 30 seconds).', Runner::crash_reason( 'Maximum execution time of 30 seconds exceeded' ) );
+		$this->assertSame( 'PHP stopped with an error: Call to undefined function foo().', Runner::crash_reason( "Call to undefined function foo()\nStack trace: …" ) );
+		$this->assertStringStartsWith( 'The server stopped the request', Runner::crash_reason( '' ) );
+	}
+
+	/**
+	 * Old job files (without pace, retry or slice fields) load and run.
+	 */
+	public function test_loads_jobs_saved_by_older_versions(): void {
+		[ $job ] = $this->store->create( 'export', array( 'scan' ) );
+		$file    = $this->store->dir( $job->id() ) . '/job.json';
+		$data    = json_decode( (string) file_get_contents( $file ), true );
+		unset( $data['pace'], $data['retry_at'], $data['slice'] );
+		file_put_contents( $file, (string) json_encode( $data ) );
+
+		$job = $this->store->load( $job->id() );
+		$this->assertSame( 1.0, $job->pace() );
+		$this->assertSame( 0.0, $job->retry_in() );
+		$this->assertNull( $job->interrupted() );
+		$this->assertSame( Job::DONE, $this->runner( array( new CountingStep( 'scan', 2 ) ) )->run( $job->id() )->status() );
 	}
 
 	/**
@@ -238,6 +424,10 @@ final class JobsTest extends TestCase {
 	 * Slices stop at 20 seconds, or half of max_execution_time when lower; memory stops them at 70%.
 	 */
 	public function test_limits(): void {
+		$this->assertTrue( Limits::within( microtime( true ) + 10 ) );
+		$this->assertFalse( Limits::within( microtime( true ) - 1 ) );
+		$this->assertTrue( Limits::extend_time_limit(), 'The CLI has no time limit to extend.' );
+
 		$this->assertSame( 1020.0, Limits::deadline( 1000.0, '0' ) );
 		$this->assertSame( 1020.0, Limits::deadline( 1000.0, '300' ) );
 		$this->assertSame( 1015.0, Limits::deadline( 1000.0, '30' ) );
@@ -252,15 +442,16 @@ final class JobsTest extends TestCase {
 	/**
 	 * A runner over the given steps, sharing one lock file.
 	 *
-	 * @param StepInterface[] $steps Steps.
+	 * @param StepInterface[] $steps   Steps.
+	 * @param float           $backoff Pause before the first retry (none by default, to keep tests fast).
 	 * @phpstan-param list<StepInterface> $steps
 	 */
-	private function runner( array $steps ): Runner {
+	private function runner( array $steps, float $backoff = 0.0 ): Runner {
 		$by_name = array();
 		foreach ( $steps as $step ) {
 			$by_name[ $step->name() ] = $step;
 		}
 
-		return new Runner( $this->store, $by_name, new Lock( $this->dir . '/.lock' ) );
+		return new Runner( $this->store, $by_name, new Lock( $this->dir . '/.lock' ), $backoff );
 	}
 }

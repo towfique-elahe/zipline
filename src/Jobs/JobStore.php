@@ -83,7 +83,7 @@ final class JobStore {
 		/**
 		 * Saved job fields.
 		 *
-		 * @phpstan-var array{id: string, type: string, status: string, steps: list<string>, step: int, options: array<string, mixed>, state: array<string, mixed>, progress: float, message: string, error: string|null, attempts: int, token_hash: string, created: int, updated: int, finished: int|null} $data
+		 * @phpstan-var array{id: string, type: string, status: string, steps: list<string>, step: int, options: array<string, mixed>, state: array<string, mixed>, progress: float, message: string, error: string|null, attempts: int, token_hash: string, created: int, updated: int, finished: int|null, slice?: array{step: string, started: int}|null, pace?: float, retry_at?: float|null} $data
 		 */
 		return new Job( $data );
 	}

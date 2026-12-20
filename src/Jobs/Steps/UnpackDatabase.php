@@ -12,9 +12,11 @@ namespace Zipline\Jobs\Steps;
 
 use Zipline\Archive\Format;
 use Zipline\Archive\Reader;
+use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Bytes;
+use Zipline\Support\Limits;
 use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -43,7 +45,7 @@ final class UnpackDatabase extends AbstractStep {
 	 * @param Job    $job      Job.
 	 * @param float  $deadline Deadline.
 	 * @param Logger $log      Log.
-	 * @throws \RuntimeException When validation has not run.
+	 * @throws FatalStepException When validation has not run.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
 		$validated = (array) $job->state( ValidateArchive::NAME );
@@ -57,7 +59,7 @@ final class UnpackDatabase extends AbstractStep {
 
 		foreach ( $reader->entries( (int) $state['offset'] ) as $entry ) {
 			if ( Format::DATABASE_PATH !== $entry->path ) {
-				throw new \RuntimeException( 'The archive’s database is not where its index says.' );
+				throw new FatalStepException( 'The archive’s database is not where its index says.' );
 			}
 
 			$reader->extract( $entry, $dump );
@@ -69,7 +71,7 @@ final class UnpackDatabase extends AbstractStep {
 				break;
 			}
 
-			if ( microtime( true ) >= $deadline ) {
+			if ( ! Limits::within( $deadline ) ) {
 				break;
 			}
 		}

@@ -16,6 +16,7 @@ use Zipline\Filesystem\PathMap;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Bytes;
+use Zipline\Support\Limits;
 use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -64,12 +65,15 @@ final class ExtractFiles extends AbstractStep {
 		$protected = Environment::protected_paths( Environment::current() );
 
 		$state['done'] = true;
+		$first         = true;
 
 		foreach ( $reader->entries( (int) $state['offset'] ) as $entry ) {
-			if ( microtime( true ) >= $deadline ) {
+			if ( ! $first && ! Limits::within( $deadline ) ) {
 				$state['done'] = false;
 				break;
 			}
+
+			$first = false;
 
 			$state['offset'] = $entry->end_offset();
 

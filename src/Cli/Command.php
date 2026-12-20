@@ -786,7 +786,13 @@ final class Command {
 
 			$seen    = count( $entries );
 			$waiting = false;
-			$line    = $job->is_finished() ? '' : sprintf( '[%d/%d] %s', $job->step_index() + 1, count( $job->steps() ), $job->message() );
+
+			// After a failed attempt, the message is the error the log just printed.
+			if ( $job->attempts() > 0 ) {
+				return;
+			}
+
+			$line = $job->is_finished() ? '' : sprintf( '[%d/%d] %s', $job->step_index() + 1, count( $job->steps() ), $job->message() );
 
 			if ( '' !== $line && $line !== $last && '' !== $job->message() ) {
 				\WP_CLI::log( $line );
@@ -801,6 +807,10 @@ final class Command {
 				$waiting = true;
 			}
 		};
+
+		if ( function_exists( 'wp_raise_memory_limit' ) ) {
+			wp_raise_memory_limit( 'zipline' );
+		}
 
 		try {
 			return $runner->run( $job->id(), $print, $busy );

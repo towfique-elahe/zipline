@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace Zipline\Jobs\Steps;
 
+use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\JobStore;
 use Zipline\Jobs\StepInterface;
@@ -52,13 +53,13 @@ abstract class AbstractStep implements StepInterface {
 	 *
 	 * @param Job $job Job.
 	 * @return array<string, mixed>
-	 * @throws \RuntimeException When preflight has not run.
+	 * @throws FatalStepException When preflight has not run.
 	 */
 	protected function preflight( Job $job ): array {
 		$state = $job->state( Preflight::NAME );
 
 		if ( null === $state ) {
-			throw new \RuntimeException( 'The preflight check has not run for this job.' );
+			throw new FatalStepException( 'The preflight check has not run for this job.' );
 		}
 
 		return $state;

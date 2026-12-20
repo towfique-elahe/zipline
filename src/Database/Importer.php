@@ -11,6 +11,7 @@ declare( strict_types=1 );
 namespace Zipline\Database;
 
 use Zipline\Database\Target\TargetInterface;
+use Zipline\Support\Limits;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -173,7 +174,7 @@ final class Importer {
 					$cursor['offset'] = $reader->offset();
 				}
 
-				if ( microtime( true ) >= $deadline ) {
+				if ( ! Limits::within( $deadline ) ) {
 					break;
 				}
 			}

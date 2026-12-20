@@ -15,6 +15,7 @@ use Zipline\Database\Importer;
 use Zipline\Database\RowEscaper;
 use Zipline\Database\StateStore;
 use Zipline\Database\Target\TargetInterface;
+use Zipline\Support\Limits;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -138,12 +139,13 @@ final class TableReplacer {
 	 * @param array           $cursor   Cursor from start() or a previous step().
 	 * @param TargetInterface $target   Database.
 	 * @param float           $deadline microtime(true) value after which no new batch starts.
+	 * @param float           $pace     Share of the usual batch size to read (see Job::pace()).
 	 * @return array
 	 * @throws ImportException When a query fails.
 	 * @phpstan-param Cursor $cursor
 	 * @phpstan-return Cursor
 	 */
-	public static function step( array $cursor, TargetInterface $target, float $deadline ): array {
+	public static function step( array $cursor, TargetInterface $target, float $deadline, float $pace = 1.0 ): array {
 		$target->open( $cursor['table_prefix'] );
 
 		$committed = StateStore::read( $target, $cursor['state_table'], StateStore::REPLACE );
@@ -159,9 +161,9 @@ final class TableReplacer {
 		$replacer = new SerializedReplacer( $cursor['pairs'] );
 
 		while ( ! $cursor['done'] ) {
-			$cursor = self::advance( $cursor, $target, $replacer );
+			$cursor = self::advance( $cursor, $target, $replacer, $pace );
 
-			if ( microtime( true ) >= $deadline ) {
+			if ( ! Limits::within( $deadline ) ) {
 				break;
 			}
 		}
@@ -187,12 +189,13 @@ final class TableReplacer {
 	 * @param array              $cursor   Cursor.
 	 * @param TargetInterface    $target   Database.
 	 * @param SerializedReplacer $replacer Replacer.
+	 * @param float              $pace     Share of the usual batch size to read.
 	 * @return array
 	 * @throws ImportException When a query fails.
 	 * @phpstan-param Cursor $cursor
 	 * @phpstan-return Cursor
 	 */
-	private static function advance( array $cursor, TargetInterface $target, SerializedReplacer $replacer ): array {
+	private static function advance( array $cursor, TargetInterface $target, SerializedReplacer $replacer, float $pace ): array {
 		if ( $cursor['index'] >= count( $cursor['tables'] ) ) {
 			$cursor['done'] = true;
 			StateStore::write( $target, $cursor['state_table'], StateStore::REPLACE, $cursor );
@@ -214,7 +217,7 @@ final class TableReplacer {
 			return $cursor;
 		}
 
-		return self::batch( $table, $cursor, $target, $replacer );
+		return self::batch( $table, $cursor, $target, $replacer, $pace );
 	}
 
 	/**
@@ -224,15 +227,16 @@ final class TableReplacer {
 	 * @param array              $cursor   Cursor.
 	 * @param TargetInterface    $target   Database.
 	 * @param SerializedReplacer $replacer Replacer.
+	 * @param float              $pace     Share of the usual batch size to read.
 	 * @return array
 	 * @throws ImportException When a query fails.
 	 * @phpstan-param Cursor $cursor
 	 * @phpstan-return Cursor
 	 */
-	private static function batch( string $table, array $cursor, TargetInterface $target, SerializedReplacer $replacer ): array {
+	private static function batch( string $table, array $cursor, TargetInterface $target, SerializedReplacer $replacer, float $pace ): array {
 		$key     = $cursor['key'];
 		$columns = $cursor['columns'];
-		$limit   = $cursor['batch'];
+		$limit   = max( 1, (int) floor( $cursor['batch'] * min( 1.0, $pace ) ) );
 		$select  = array_map( array( RowEscaper::class, 'identifier' ), array_merge( $key, $columns ) );
 		$sql     = 'SELECT ' . implode( ', ', $select ) . ' FROM ' . RowEscaper::identifier( $table );
 

@@ -18,12 +18,20 @@ const SLICE_SECONDS = 5
 const MAX_FAILURES = 6
 
 /**
+ * How long another request may hold the job without saving progress before
+ * the screen says it may be stuck. A healthy request saves every 20 seconds
+ * at most.
+ */
+const STALL_MS = 3 * 60_000
+
+/**
  * - ok: ticking normally
  * - waiting: another tab or request is working on the job; checking back
+ * - stalled: that other request has not saved progress for STALL_MS
  * - retrying: a tick failed (network, timeout, server error); retrying soon
  * - lost: too many failures in a row; the user decides when to go on
  */
-export type Connection = "ok" | "waiting" | "retrying" | "lost"
+export type Connection = "ok" | "waiting" | "stalled" | "retrying" | "lost"
 
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, ms))
@@ -33,8 +41,10 @@ const sleep = (ms: number) =>
  * state and log up to date.
  *
  * Every tick saves the job on the server, so nothing is lost when a request
- * dies: a failed tick is simply tried again, with growing pauses. Closing the
- * page pauses the job; opening the screen again resumes it.
+ * dies: a failed tick is simply tried again, with growing pauses. When a step
+ * itself failed, the server says how long to wait (job.retry) and the next
+ * tick waits that long. Closing the page pauses the job; opening the screen
+ * again resumes it.
  *
  * Give the component that uses this a `key` of the job ID, so a new job
  * starts with fresh state.
@@ -45,6 +55,8 @@ export function useJobRunner(id: string) {
   const [connection, setConnection] = useState<Connection>("ok")
   const [lastError, setLastError] = useState<Error | null>(null)
   const [fatal, setFatal] = useState<Error | null>(null)
+  /** When the server's pause before retrying a failed step ends (ms). */
+  const [retryAt, setRetryAt] = useState<number | null>(null)
   const [run, setRun] = useState(0)
 
   useEffect(() => {
@@ -58,6 +70,14 @@ export function useJobRunner(id: string) {
     const loop = async () => {
       let failures = 0
       let current: Job | null = null
+      // When the job last saved progress, by this browser's clock.
+      let saved = { updated: -1, at: Date.now() }
+
+      const seen = (latest: Job) => {
+        if (latest.updated !== saved.updated) {
+          saved = { updated: latest.updated, at: Date.now() }
+        }
+      }
 
       while (active) {
         try {
@@ -71,6 +91,7 @@ export function useJobRunner(id: string) {
           }
 
           failures = 0
+          seen(current)
           setJob(current)
           setConnection("ok")
           setLastError(null)
@@ -79,16 +100,37 @@ export function useJobRunner(id: string) {
           if (isFinished(current)) {
             return
           }
+
+          // A step failed: wait as long as the server asks before the retry.
+          const pause = (current.retry?.in ?? 0) * 1000
+
+          if (pause > 0) {
+            setRetryAt(Date.now() + pause)
+            await sleep(pause)
+            setRetryAt(null)
+          }
         } catch (error) {
           if (!active) {
             return
           }
 
           if (error instanceof ApiError && error.code === "zipline_job_busy") {
-            setConnection("waiting")
-            getJob(id)
-              .then((latest) => active && setJob(latest))
-              .catch(() => undefined)
+            try {
+              const latest = await getJob(id)
+
+              if (!active) {
+                return
+              }
+
+              seen(latest)
+              setJob(latest)
+            } catch {
+              // Checking is best effort; the next round tries again.
+            }
+
+            setConnection(
+              Date.now() - saved.at > STALL_MS ? "stalled" : "waiting"
+            )
             await sleep(2000)
             continue
           }
@@ -159,5 +201,15 @@ export function useJobRunner(id: string) {
     }
   }, [id])
 
-  return { job, log, connection, lastError, fatal, running, retry, cancel }
+  return {
+    job,
+    log,
+    connection,
+    retryAt,
+    lastError,
+    fatal,
+    running,
+    retry,
+    cancel,
+  }
 }

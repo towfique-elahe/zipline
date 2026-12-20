@@ -10,6 +10,8 @@ declare( strict_types=1 );
 
 namespace Zipline\Filesystem;
 
+use Zipline\Support\Limits;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -187,7 +189,7 @@ final class Scanner {
 
 				fflush( $handle );
 				$cursor['committed'] = (int) ftell( $handle );
-			} while ( microtime( true ) < $deadline );
+			} while ( Limits::within( $deadline ) );
 
 			$cursor['done'] = $cursor['done'] || array() === $cursor['stack'];
 		} finally {

@@ -381,6 +381,8 @@ final class JobsController extends \WP_REST_Controller {
 				$deadline = min( $deadline, microtime( true ) + (int) $request['seconds'] );
 			}
 
+			Limits::extend_time_limit();
+
 			$job = Pipelines::runner( $this->store() )->tick( $job->id(), $deadline );
 		} catch ( JobBusyException $e ) {
 			$response = rest_convert_error_to_response(
@@ -516,6 +518,15 @@ final class JobsController extends \WP_REST_Controller {
 				'created'  => array( 'type' => 'integer' ),
 				'updated'  => array( 'type' => 'integer' ),
 				'finished' => $time,
+				'retry'    => array(
+					'type'        => array( 'object', 'null' ),
+					'description' => __( 'Set while the current step waits to be tried again after failing: the attempt that failed, the most allowed, and seconds until the next.', 'zipline' ),
+					'properties'  => array(
+						'attempt' => array( 'type' => 'integer' ),
+						'of'      => array( 'type' => 'integer' ),
+						'in'      => array( 'type' => 'integer' ),
+					),
+				),
 				'result'   => array(
 					'type'        => 'object',
 					'description' => __( 'What the job has produced: the archive of an export; the source, warnings and swap state of an import.', 'zipline' ),

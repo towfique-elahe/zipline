@@ -3,6 +3,7 @@ import { test } from "node:test"
 
 import { formatBytes, formatDuration, formatTimeLeft } from "./format.ts"
 import {
+  retryNotice,
   secondsLeft,
   stepLabel,
   stepStates,
@@ -79,6 +80,23 @@ test("labels steps for people", () => {
   assert.equal(stepLabel("archive"), "Pack files")
   assert.equal(stepLabel("swap"), "Switch to the new database")
   assert.equal(stepLabel("something-new"), "something-new")
+})
+
+test("explains a step that will be retried", () => {
+  const retry = { attempt: 2, of: 5 }
+
+  assert.equal(
+    retryNotice(retry, 1_000_008_400, 1_000_000),
+    "That step didn’t finish. Trying again in 9 s, at a slower pace (attempt 3 of 5)."
+  )
+  assert.equal(
+    retryNotice(retry, null, 1_000_000),
+    "That step didn’t finish. Trying again at a slower pace (attempt 3 of 5)…"
+  )
+  assert.equal(
+    retryNotice(retry, 999_000, 1_000_000),
+    "That step didn’t finish. Trying again at a slower pace (attempt 3 of 5)…"
+  )
 })
 
 test("formats durations and time left", () => {

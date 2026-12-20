@@ -12,6 +12,7 @@ namespace Zipline\Jobs\Steps;
 
 use Zipline\Database\EngineDetector;
 use Zipline\Filesystem\Exclusions;
+use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Bytes;
@@ -62,17 +63,17 @@ final class Preflight extends AbstractStep {
 	 * @param Job    $job      Job.
 	 * @param float  $deadline Deadline.
 	 * @param Logger $log      Log.
-	 * @throws \RuntimeException When the site cannot be exported.
+	 * @throws FatalStepException When the site cannot be exported.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
 		global $wpdb, $wp_version;
 
 		if ( is_multisite() ) {
-			throw new \RuntimeException( 'Zipline 1.0 moves single sites only; this is a multisite network.' );
+			throw new FatalStepException( 'Zipline 1.0 moves single sites only; this is a multisite network.' );
 		}
 
 		if ( ! Storage::ensure() ) {
-			throw new \RuntimeException( 'Zipline cannot create its storage folder. Check that wp-content is writable.' );
+			throw new FatalStepException( 'Zipline cannot create its storage folder. Check that wp-content is writable.' );
 		}
 
 		$engine   = EngineDetector::detect();
@@ -83,7 +84,7 @@ final class Preflight extends AbstractStep {
 		$free     = function_exists( 'disk_free_space' ) ? @disk_free_space( Storage::path() ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
 
 		if ( false !== $free && $free < self::MIN_FREE_BYTES ) {
-			throw new \RuntimeException( sprintf( 'Only %s of disk space is free. Free up space and try again.', Bytes::format( (int) $free ) ) );
+			throw new FatalStepException( sprintf( 'Only %s of disk space is free. Free up space and try again.', Bytes::format( (int) $free ) ) );
 		}
 
 		if ( false !== $free && $free < $estimate ) {

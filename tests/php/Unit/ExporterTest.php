@@ -196,6 +196,22 @@ final class ExporterTest extends TestCase {
 	}
 
 	/**
+	 * A slower pace (after a crash) reads fewer rows per query and exports the same rows.
+	 */
+	public function test_pace_shrinks_batches(): void {
+		$this->export_all();
+		$expected = $this->parse_dump()['rows'];
+
+		$seen    = count( $this->wpdb->queries );
+		$cursor  = Exporter::step( Exporter::start( $this->path, $this->engine ), microtime( true ) + 60, 0.25 );
+		$options = array_values( array_filter( array_slice( $this->wpdb->queries, $seen ), static fn( string $q ): bool => str_contains( $q, 'FROM `wp_options`' ) && str_starts_with( $q, 'SELECT' ) ) );
+
+		$this->assertTrue( $cursor['done'] );
+		$this->assertStringEndsWith( 'LIMIT 25', $options[0], 'A quarter of the first batch of 100.' );
+		$this->assertSame( $expected, $this->parse_dump()['rows'] );
+	}
+
+	/**
 	 * A failed query raises an error; retrying the same cursor completes the export unchanged.
 	 */
 	public function test_retry_after_database_error(): void {

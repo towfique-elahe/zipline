@@ -98,3 +98,22 @@ export function stepStates(job: {
             : "active",
   }))
 }
+
+/**
+ * What happens after a step failed: the server tries it again at a slower
+ * pace, after a pause, a few times before giving up.
+ */
+export function retryNotice(
+  retry: { attempt: number; of: number },
+  /** When the pause ends (ms), or null when not pausing. */
+  retryAt: number | null,
+  /** Current time (seconds). */
+  now: number
+): string {
+  const next = `attempt ${retry.attempt + 1} of ${retry.of}`
+  const wait = retryAt === null ? 0 : Math.ceil(retryAt / 1000 - now)
+
+  return wait > 0
+    ? `That step didn’t finish. Trying again in ${wait} s, at a slower pace (${next}).`
+    : `That step didn’t finish. Trying again at a slower pace (${next})…`
+}

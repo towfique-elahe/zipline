@@ -12,6 +12,7 @@ namespace Zipline\Jobs\Steps;
 
 use Zipline\Database\RowEscaper;
 use Zipline\Database\Target\Targets;
+use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Logger;
@@ -40,7 +41,7 @@ final class VerifyData extends AbstractStep {
 	 * @param Job    $job      Job.
 	 * @param float  $deadline Deadline.
 	 * @param Logger $log      Log.
-	 * @throws \RuntimeException When rows are missing.
+	 * @throws FatalStepException When rows are missing.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
 		$target   = Targets::current();
@@ -63,7 +64,7 @@ final class VerifyData extends AbstractStep {
 		$missing = array_diff( array_keys( $expected ), array_keys( (array) ( $import['tables'] ?? array() ) ) );
 
 		if ( array() !== $wrong || array() !== $missing ) {
-			throw new \RuntimeException( 'The imported database does not match the archive: ' . implode( ', ', array_merge( $wrong, array_map( static fn( $t ): string => $t . ' (missing)', $missing ) ) ) . '. Nothing on this site was changed.' );
+			throw new FatalStepException( 'The imported database does not match the archive: ' . implode( ', ', array_merge( $wrong, array_map( static fn( $t ): string => $t . ' (missing)', $missing ) ) ) . '. Nothing on this site was changed.' );
 		}
 
 		$job->set_state( self::NAME, array( 'rows' => $rows ) );

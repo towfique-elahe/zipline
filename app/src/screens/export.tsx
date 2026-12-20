@@ -573,6 +573,7 @@ function ExportJob({
           job={job}
           title={`Exporting ${site.name || new URL(site.url).host}`}
           connection={runner.connection}
+          retryAt={runner.retryAt}
           onCancel={runner.cancel}
           onRetry={runner.retry}
           cancelLabel="Cancel export"
