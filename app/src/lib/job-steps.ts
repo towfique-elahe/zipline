@@ -26,6 +26,8 @@ export const STEPS: Record<string, StepInfo> = {
   files: { label: "Write files", weight: 45 },
   swap: { label: "Switch to the new database", weight: 5 },
   finish: { label: "Clean up", weight: 5 },
+  // Check (a dry-run import, from the command line).
+  discard: { label: "Discard the trial import", weight: 2 },
 }
 
 export function stepLabel(name: string): string {

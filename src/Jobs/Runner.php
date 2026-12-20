@@ -108,22 +108,42 @@ final class Runner {
 
 	/**
 	 * Ticks until the job finishes (for WP-CLI, which has no request timeout).
+	 * When another request holds the lock (the admin screen driving the same
+	 * job), waits for it instead of giving up.
 	 *
 	 * @param string        $id          Job ID.
 	 * @param callable|null $on_progress Called with the job after every tick.
+	 * @param callable|null $on_busy     Called each time it has to wait for the lock.
 	 * @phpstan-param (callable(Job): void)|null $on_progress
+	 * @phpstan-param (callable(): void)|null $on_busy
 	 * @throws JobException When the job cannot be loaded or saved.
 	 */
-	public function run( string $id, ?callable $on_progress = null ): Job {
-		do {
-			$job = $this->tick( $id, microtime( true ) + Limits::MAX_SLICE_SECONDS );
+	public function run( string $id, ?callable $on_progress = null, ?callable $on_busy = null ): Job {
+		while ( true ) {
+			try {
+				$job = $this->tick( $id, microtime( true ) + Limits::MAX_SLICE_SECONDS );
+			} catch ( JobBusyException $e ) {
+				if ( null !== $on_busy ) {
+					$on_busy();
+				}
+				sleep( 1 );
+				continue;
+			}
+
+			// The admin screen starts a new request here; one process must at
+			// least forget what it cached about the old database.
+			if ( $this->end_request && function_exists( 'wp_cache_flush' ) ) {
+				wp_cache_flush();
+			}
 
 			if ( null !== $on_progress ) {
 				$on_progress( $job );
 			}
-		} while ( ! $job->is_finished() );
 
-		return $job;
+			if ( $job->is_finished() ) {
+				return $job;
+			}
+		}
 	}
 
 	/**

@@ -11,6 +11,7 @@ declare( strict_types=1 );
 namespace Zipline\Jobs;
 
 use Zipline\Jobs\Steps\ArchiveFiles;
+use Zipline\Jobs\Steps\DiscardImport;
 use Zipline\Jobs\Steps\DumpDatabase;
 use Zipline\Jobs\Steps\ExtractFiles;
 use Zipline\Jobs\Steps\FinishImport;
@@ -37,6 +38,12 @@ final class Pipelines {
 	public const IMPORT = 'import';
 
 	/**
+	 * A dry-run import: everything up to the row-count check, in temporary
+	 * tables, then thrown away. Files are not written.
+	 */
+	public const CHECK = 'check';
+
+	/**
 	 * Step names for a job type.
 	 *
 	 * @param string $type Job type.
@@ -47,6 +54,7 @@ final class Pipelines {
 		return match ( $type ) {
 			self::EXPORT => array( Preflight::NAME, ScanFiles::NAME, DumpDatabase::NAME, ArchiveFiles::NAME, WriteManifest::NAME ),
 			self::IMPORT => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME ),
+			self::CHECK  => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, DiscardImport::NAME ),
 			default      => throw new JobException( sprintf( 'Unknown job type "%s".', $type ) ),
 		};
 	}
@@ -71,7 +79,7 @@ final class Pipelines {
 			);
 		}
 
-		if ( self::IMPORT === $job->type() ) {
+		if ( self::IMPORT === $job->type() || self::CHECK === $job->type() ) {
 			$validate = $job->state( ValidateArchive::NAME ) ?? array();
 			$manifest = is_array( $validate['manifest'] ?? null ) ? $validate['manifest'] : array();
 			$site     = is_array( $manifest['site'] ?? null ) ? $manifest['site'] : array();
@@ -114,6 +122,7 @@ final class Pipelines {
 			new ExtractFiles( $store ),
 			new SwapTables( $store ),
 			new FinishImport( $store ),
+			new DiscardImport( $store ),
 		);
 
 		foreach ( $all as $step ) {

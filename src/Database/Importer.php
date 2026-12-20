@@ -209,11 +209,32 @@ final class Importer {
 	 * @phpstan-param Cursor $cursor
 	 */
 	public static function discard( array $cursor, TargetInterface $target ): void {
-		$target->open( $cursor['temp_prefix'] );
+		self::discard_prefix( $cursor['temp_prefix'], $target );
+	}
 
-		foreach ( $target->tables_with_prefix( $cursor['temp_prefix'] ) as $table ) {
-			$target->execute( 'DROP TABLE IF EXISTS ' . RowEscaper::identifier( $table ) );
+	/**
+	 * Drops every table with a temporary prefix: what discard() does when
+	 * the cursor was lost, such as after a crash before it was first saved.
+	 *
+	 * @param string          $temp_prefix Temporary prefix such as zlt_ab12cd_.
+	 * @param TargetInterface $target      Destination database.
+	 * @return int Tables dropped.
+	 * @throws ImportException When the prefix is not a temporary prefix, or a table cannot be dropped.
+	 */
+	public static function discard_prefix( string $temp_prefix, TargetInterface $target ): int {
+		if ( 1 !== preg_match( self::TEMP_PREFIX_PATTERN, $temp_prefix ) ) {
+			throw new ImportException( sprintf( 'Invalid temporary prefix %s.', $temp_prefix ) );
 		}
+
+		$target->open( $temp_prefix );
+		$dropped = 0;
+
+		foreach ( $target->tables_with_prefix( $temp_prefix ) as $table ) {
+			$target->execute( 'DROP TABLE IF EXISTS ' . RowEscaper::identifier( $table ) );
+			++$dropped;
+		}
+
+		return $dropped;
 	}
 
 	/**

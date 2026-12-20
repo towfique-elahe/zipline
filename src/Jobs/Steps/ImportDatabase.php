@@ -48,6 +48,13 @@ final class ImportDatabase extends AbstractStep {
 		$cursor = $job->state( self::NAME );
 
 		if ( null === $cursor ) {
+			// A run killed before its first save left tables under this
+			// job's prefix but no cursor: start those over.
+			$leftover = Importer::discard_prefix( self::temp_prefix( $job ), $target );
+			if ( $leftover > 0 ) {
+				$log->info( sprintf( 'Removed %d tables left by an interrupted run; starting the database import over.', $leftover ) );
+			}
+
 			$manifest = ValidateArchive::manifest( $job );
 			$cursor   = Importer::start(
 				$this->work_file( $job, UnpackDatabase::DUMP_FILE ),
@@ -55,6 +62,7 @@ final class ImportDatabase extends AbstractStep {
 				array(
 					'dest_prefix'   => $wpdb->base_prefix,
 					'source_prefix' => (string) ( $manifest['site']['table_prefix'] ?? '' ),
+					'temp_prefix'   => self::temp_prefix( $job ),
 				)
 			);
 		}
@@ -85,18 +93,23 @@ final class ImportDatabase extends AbstractStep {
 	 * @param Logger $log Log.
 	 */
 	public function cleanup( Job $job, Logger $log ): void {
-		$cursor = $job->state( self::NAME );
-
-		if ( null === $cursor || null !== $job->state( SwapTables::NAME ) ) {
+		if ( null !== $job->state( SwapTables::NAME ) ) {
 			return;
 		}
 
-		/**
-		 * Importer cursor.
-		 *
-		 * @phpstan-var ImportCursor $cursor
-		 */
-		Importer::discard( $cursor, Targets::current() );
-		$log->info( 'Removed the temporary tables.' );
+		// By prefix, not cursor: a run killed before saving its cursor left tables too.
+		if ( Importer::discard_prefix( self::temp_prefix( $job ), Targets::current() ) > 0 ) {
+			$log->info( 'Removed the temporary tables.' );
+		}
+	}
+
+	/**
+	 * The job's temporary table prefix. It comes from the job ID, so a run
+	 * that dies before saving anything can still be found and cleaned up.
+	 *
+	 * @param Job $job Job.
+	 */
+	public static function temp_prefix( Job $job ): string {
+		return 'zlt_' . substr( hash( 'sha256', $job->id() ), 0, 6 ) . '_';
 	}
 }

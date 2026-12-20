@@ -2,7 +2,7 @@ import { apiFetch, apiUrl } from "@/lib/api"
 import { config } from "@/lib/config"
 
 /** Job types and statuses, as src/Jobs/Pipelines.php and Job.php define them. */
-export type JobType = "export" | "import"
+export type JobType = "export" | "import" | "check"
 export type JobStatus = "queued" | "running" | "done" | "failed" | "cancelled"
 
 export type ExportResult = {

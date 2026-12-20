@@ -273,6 +273,25 @@ final class ImporterTest extends TestCase {
 	}
 
 	/**
+	 * A crash before the cursor was saved leaves tables but no cursor; they
+	 * can still be dropped by prefix, and nothing else is touched.
+	 */
+	public function test_discard_by_prefix(): void {
+		$this->import_all();
+		$this->target->tables['wp_options'] = array();
+
+		$dropped = Importer::discard_prefix( self::TEMP, $this->target );
+
+		$this->assertGreaterThan( 1, $dropped );
+		$this->assertSame( array(), $this->target->tables_with_prefix( self::TEMP ) );
+		$this->assertArrayHasKey( 'wp_options', $this->target->tables );
+		$this->assertSame( 0, Importer::discard_prefix( self::TEMP, $this->target ), 'Nothing left the second time.' );
+
+		$this->expectException( ImportException::class );
+		Importer::discard_prefix( 'wp_', $this->target );
+	}
+
+	/**
 	 * Steps after the state table is gone explain what happened.
 	 */
 	public function test_missing_state_table(): void {

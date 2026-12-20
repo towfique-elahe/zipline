@@ -189,7 +189,13 @@ A Studio site usually sits behind NAT, so **the local side always starts the tra
 
 ## 9. WP-CLI
 
-`wp zipline export|import|push|pull|archives|connection`. In Studio these run as `studio wp zipline …`. The commands run the same Runner steps with no time limit. They are the most reliable path for very large sites and drive the integration tests.
+In Studio these run as `studio wp zipline …`. The commands run the same job steps as the admin screen, with no time limit, printing the job's log as it goes. They are the most reliable path for very large sites and drive the integration tests.
+
+- `wp zipline export [<file>] [--skip-media] [--skip-inactive-plugins] [--skip-inactive-themes] [--skip-spam] [--skip-revisions] [--skip-transients] [--exclude-paths=<patterns>]` writes a .zipline archive; `--db-only` writes a .sql dump instead.
+- `wp zipline import <file> [--dry-run] [--replace-guids] [--yes]` shows the review (from/to, contents, rewrites, warnings), asks to confirm, then imports. `--dry-run` runs a *check* job: import, rewrite and count in temporary tables, then discard; no files are written. `--db-only` imports a .sql dump.
+- `wp zipline jobs`, `resume [<job>]` and `cancel [<job>]` follow up on jobs, including one interrupted by Ctrl+C, a lost SSH session or a closed admin tab.
+- `wp zipline rollback [<backup>]` and `backups [--delete=<backup>]` manage the database backups imports keep.
+- Push, pull and connection commands arrive in M4.6.
 
 ## 10. Admin UI: React plus shadcn, preset `b6sUj34d9`
 

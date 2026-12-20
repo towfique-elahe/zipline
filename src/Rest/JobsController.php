@@ -494,7 +494,7 @@ final class JobsController extends \WP_REST_Controller {
 				'id'       => $string + array( 'description' => __( 'Job ID.', 'zipline' ) ),
 				'type'     => array(
 					'type' => 'string',
-					'enum' => array( Pipelines::EXPORT, Pipelines::IMPORT ),
+					'enum' => array( Pipelines::EXPORT, Pipelines::IMPORT, Pipelines::CHECK ),
 				),
 				'status'   => array(
 					'type' => 'string',
