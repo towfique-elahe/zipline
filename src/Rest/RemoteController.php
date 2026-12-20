@@ -274,7 +274,7 @@ final class RemoteController extends \WP_REST_Controller {
 					'name'    => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 					'home'    => home_url(),
 					'siteurl' => site_url(),
-					'api'     => untrailingslashit( rest_url( 'zipline/v1' ) ),
+					'api'     => SiteKey::api(),
 				),
 				'wordpress' => (string) $wp_version,
 				'php'       => PHP_VERSION,

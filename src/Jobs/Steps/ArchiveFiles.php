@@ -117,7 +117,9 @@ final class ArchiveFiles extends AbstractStep {
 	}
 
 	/**
-	 * Deletes the unfinished archive.
+	 * Deletes the archive if it was never finished. A finished archive is
+	 * kept even when a later step fails (sending it in a push, say), so it
+	 * can still be downloaded and imported by hand.
 	 *
 	 * @param Job    $job Job.
 	 * @param Logger $log Log.
@@ -125,7 +127,7 @@ final class ArchiveFiles extends AbstractStep {
 	public function cleanup( Job $job, Logger $log ): void {
 		$preflight = $job->state( Preflight::NAME );
 
-		if ( null !== $preflight && $job->status() !== Job::DONE ) {
+		if ( null !== $preflight && null === $job->state( WriteManifest::NAME ) ) {
 			self::remove( (string) $preflight['archive'] );
 		}
 	}

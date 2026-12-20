@@ -35,4 +35,16 @@ final class RemoteException extends \RuntimeException {
 	) {
 		parent::__construct( $message );
 	}
+
+	/**
+	 * Whether trying the same request again later may work: the other site
+	 * could not be reached, had a server error, was busy, or asked to slow
+	 * down. Refusals (a wrong key, a bad request, a full disk) are final.
+	 */
+	public function retryable(): bool {
+		return 0 === $this->status
+			|| ( $this->status >= 500 && 507 !== $this->status )
+			|| in_array( $this->status, array( 408, 429 ), true )
+			|| in_array( $this->error, array( 'zipline_job_busy', 'zipline_upload_busy' ), true );
+	}
 }

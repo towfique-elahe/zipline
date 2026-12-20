@@ -16,6 +16,7 @@ use Zipline\Rest\ArchivesController;
 use Zipline\Remote\Auth;
 use Zipline\Rest\BackupsController;
 use Zipline\Rest\ConnectionKeyController;
+use Zipline\Rest\ConnectionsController;
 use Zipline\Rest\SettingsController;
 use Zipline\Rest\JobsController;
 use Zipline\Rest\RemoteController;
@@ -60,6 +61,7 @@ final class Plugin {
 		( new SettingsController() )->register_routes();
 		( new ConnectionKeyController() )->register_routes();
 		( new RemoteController() )->register_routes();
+		( new ConnectionsController() )->register_routes();
 	}
 
 	/**

@@ -33,3 +33,102 @@ if ( ! function_exists( 'wp_delete_file' ) ) {
 		}
 	}
 }
+
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	/**
+	 * Core's wp_parse_url, for PHP 8 where parse_url needs no help.
+	 *
+	 * @param string $url       URL.
+	 * @param int    $component Component, or -1 for all.
+	 * @return mixed
+	 */
+	function wp_parse_url( $url, $component = -1 ) {
+		return parse_url( $url, $component ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+	}
+}
+
+if ( ! function_exists( 'wp_strip_all_tags' ) ) {
+	/**
+	 * Core's wp_strip_all_tags, without removing script and style contents.
+	 *
+	 * @param string $text Text.
+	 */
+	function wp_strip_all_tags( $text ): string {
+		return trim( strip_tags( (string) $text ) );
+	}
+}
+
+/*
+ * Options, kept in memory for the test run ($GLOBALS['zipline_test_options']).
+ */
+if ( ! function_exists( 'get_option' ) ) {
+	/**
+	 * Core's get_option, from memory.
+	 *
+	 * @param string $name     Option name.
+	 * @param mixed  $fallback Value when missing.
+	 * @return mixed
+	 */
+	function get_option( $name, $fallback = false ) {
+		return $GLOBALS['zipline_test_options'][ $name ] ?? $fallback;
+	}
+}
+
+if ( ! function_exists( 'update_option' ) ) {
+	/**
+	 * Core's update_option, in memory.
+	 *
+	 * @param string $name     Option name.
+	 * @param mixed  $value    Value.
+	 * @param mixed  $autoload Ignored.
+	 */
+	function update_option( $name, $value, $autoload = null ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Same signature as core.
+		$GLOBALS['zipline_test_options'][ $name ] = $value;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'delete_option' ) ) {
+	/**
+	 * Core's delete_option, in memory.
+	 *
+	 * @param string $name Option name.
+	 */
+	function delete_option( $name ): bool {
+		unset( $GLOBALS['zipline_test_options'][ $name ] );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'home_url' ) ) {
+	/**
+	 * This test site's address.
+	 *
+	 * @param string $path Path.
+	 */
+	function home_url( $path = '' ): string {
+		return 'https://local.test' . ( '' === $path ? '' : '/' . ltrim( $path, '/' ) );
+	}
+}
+
+if ( ! function_exists( 'untrailingslashit' ) ) {
+	/**
+	 * Core's untrailingslashit.
+	 *
+	 * @param string $value Text.
+	 */
+	function untrailingslashit( $value ): string {
+		return rtrim( (string) $value, '/\\' );
+	}
+}
+
+if ( ! function_exists( 'trailingslashit' ) ) {
+	/**
+	 * Core's trailingslashit.
+	 *
+	 * @param string $value Text.
+	 */
+	function trailingslashit( $value ): string {
+		return untrailingslashit( $value ) . '/';
+	}
+}

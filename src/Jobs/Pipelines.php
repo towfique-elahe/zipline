@@ -11,12 +11,15 @@ declare( strict_types=1 );
 namespace Zipline\Jobs;
 
 use Zipline\Jobs\Steps\ArchiveFiles;
+use Zipline\Jobs\Steps\ConnectRemote;
 use Zipline\Jobs\Steps\DiscardImport;
 use Zipline\Jobs\Steps\DumpDatabase;
 use Zipline\Jobs\Steps\ExtractFiles;
 use Zipline\Jobs\Steps\FinishImport;
+use Zipline\Jobs\Steps\FinishPush;
 use Zipline\Jobs\Steps\ImportDatabase;
 use Zipline\Jobs\Steps\Preflight;
+use Zipline\Jobs\Steps\RemoteImport;
 use Zipline\Jobs\Steps\FinishRollback;
 use Zipline\Jobs\Steps\RestoreDatabase;
 use Zipline\Jobs\Steps\RestoreFiles;
@@ -24,6 +27,7 @@ use Zipline\Jobs\Steps\RewriteData;
 use Zipline\Jobs\Steps\ScanFiles;
 use Zipline\Jobs\Steps\SwapTables;
 use Zipline\Jobs\Steps\UnpackDatabase;
+use Zipline\Jobs\Steps\UploadArchive;
 use Zipline\Jobs\Steps\ValidateArchive;
 use Zipline\Jobs\Steps\VerifyData;
 use Zipline\Jobs\Steps\WriteManifest;
@@ -53,6 +57,13 @@ final class Pipelines {
 	public const ROLLBACK = 'rollback';
 
 	/**
+	 * Sends this site to another one over a connection (option "connection")
+	 * and has it imported there: checks the other site first, exports, sends
+	 * the archive, follows the remote import, then tidies up.
+	 */
+	public const PUSH = 'push';
+
+	/**
 	 * Step names for a job type.
 	 *
 	 * @param string $type Job type.
@@ -65,6 +76,7 @@ final class Pipelines {
 			self::IMPORT   => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME ),
 			self::CHECK    => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, DiscardImport::NAME ),
 			self::ROLLBACK => array( RestoreFiles::NAME, RestoreDatabase::NAME, FinishRollback::NAME ),
+			self::PUSH     => array( ConnectRemote::NAME, Preflight::NAME, ScanFiles::NAME, DumpDatabase::NAME, ArchiveFiles::NAME, WriteManifest::NAME, UploadArchive::NAME, RemoteImport::NAME, FinishPush::NAME ),
 			default        => throw new JobException( sprintf( 'Unknown job type "%s".', $type ) ),
 		};
 	}
@@ -86,6 +98,35 @@ final class Pipelines {
 					'name' => basename( (string) ( $manifest['archive'] ?? '' ) ),
 					'size' => (int) ( $manifest['size'] ?? 0 ),
 				),
+			);
+		}
+
+		if ( self::PUSH === $job->type() ) {
+			$connect  = $job->state( ConnectRemote::NAME ) ?? array();
+			$manifest = $job->state( WriteManifest::NAME );
+			$remote   = $job->state( RemoteImport::NAME ) ?? array();
+			$imported = is_array( $remote['result'] ?? null ) ? $remote['result'] : array();
+			$finish   = $job->state( FinishPush::NAME );
+			$local    = null === $manifest ? '' : (string) ( $manifest['archive'] ?? '' );
+
+			return array(
+				'connection' => (string) $job->option( 'connection', '' ),
+				'remote'     => isset( $connect['home'] ) ? array(
+					'home'   => (string) $connect['home'],
+					'name'   => (string) ( $connect['name'] ?? '' ),
+					'engine' => (string) ( $connect['engine'] ?? '' ),
+				) : null,
+				// The local archive, while it exists: after a failed push it can be downloaded instead.
+				'archive'    => '' !== $local && is_file( $local ) ? array(
+					'name' => basename( $local ),
+					'size' => (int) ( $manifest['size'] ?? 0 ),
+				) : null,
+				'sent'       => (int) ( $job->state( UploadArchive::NAME )['offset'] ?? 0 ),
+				'remoteJob'  => isset( $remote['job'] ) ? (string) $remote['job'] : null,
+				'swapped'    => ! empty( $imported['swapped'] ),
+				'backup'     => isset( $imported['backup'] ) ? (string) $imported['backup'] : null,
+				'warnings'   => array_values( array_map( 'strval', (array) ( $imported['warnings'] ?? array() ) ) ),
+				'done'       => null !== $finish,
 			);
 		}
 
@@ -150,6 +191,10 @@ final class Pipelines {
 			new RestoreFiles( $store ),
 			new RestoreDatabase( $store ),
 			new FinishRollback( $store ),
+			new ConnectRemote( $store ),
+			new UploadArchive( $store ),
+			new RemoteImport( $store ),
+			new FinishPush( $store ),
 		);
 
 		foreach ( $all as $step ) {

@@ -17,6 +17,7 @@ use Zipline\Jobs\JobException;
 use Zipline\Jobs\JobStore;
 use Zipline\Jobs\Pipelines;
 use Zipline\Jobs\Steps\SwapTables;
+use Zipline\Remote\Connections;
 use Zipline\Support\Archives;
 use Zipline\Support\Backups;
 use Zipline\Support\Limits;
@@ -32,7 +33,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Routes:
  * - GET    /jobs                 list jobs, newest first (administrators)
- * - POST   /jobs                 start an export, import or rollback (administrators)
+ * - POST   /jobs                 start an export, import, rollback or push (administrators)
  * - GET    /jobs/{id}            one job (administrator or job token)
  * - DELETE /jobs/{id}            delete a stopped job's working files (administrators)
  * - POST   /jobs/{id}/tick       work on the job for one slice, optionally ?seconds=N (administrator or job token)
@@ -124,7 +125,7 @@ final class JobsController extends \WP_REST_Controller {
 						'type'    => array(
 							'description' => __( 'What the job does.', 'zipline' ),
 							'type'        => 'string',
-							'enum'        => array( Pipelines::EXPORT, Pipelines::IMPORT, Pipelines::ROLLBACK ),
+							'enum'        => array( Pipelines::EXPORT, Pipelines::IMPORT, Pipelines::ROLLBACK, Pipelines::PUSH ),
 							'required'    => true,
 						),
 						'options' => array(
@@ -332,6 +333,8 @@ final class JobsController extends \WP_REST_Controller {
 
 		if ( Pipelines::IMPORT === $type ) {
 			$options = self::import_options( $options );
+		} elseif ( Pipelines::PUSH === $type ) {
+			$options = self::push_options( $options );
 		} elseif ( Pipelines::ROLLBACK === $type ) {
 			$options = self::rollback_options( $options );
 		} else {
@@ -657,7 +660,7 @@ final class JobsController extends \WP_REST_Controller {
 			);
 		}
 
-		return array(
+		$export = array(
 			'type'                 => 'object',
 			'additionalProperties' => false,
 			'properties'           => array(
@@ -678,6 +681,22 @@ final class JobsController extends \WP_REST_Controller {
 				'skip_transients'       => $flag,
 			),
 		);
+
+		if ( Pipelines::PUSH === $type ) {
+			$export['required']   = array( 'connection', 'confirm' );
+			$export['properties'] = array(
+				'connection'    => array(
+					'type'        => 'string',
+					'pattern'     => trim( Connections::ID_PATTERN, '/' ),
+					'description' => __( 'The connection to push to, from GET /connections.', 'zipline' ),
+				),
+				'confirm'       => $flag + array( 'description' => __( 'Must be true: the push replaces the other site’s database and overwrites its files.', 'zipline' ) ),
+				'replace_guids' => $flag,
+				'keep_archive'  => $flag + array( 'description' => __( 'Keep the archive on this site after the push.', 'zipline' ) ),
+			) + $export['properties'];
+		}
+
+		return $export;
 	}
 
 	/**
@@ -696,6 +715,30 @@ final class JobsController extends \WP_REST_Controller {
 		$clean['exclude'] = array_values( array_unique( array_filter( array_map( 'trim', array_map( 'strval', (array) ( $options['exclude'] ?? array() ) ) ) ) ) );
 
 		return $clean;
+	}
+
+	/**
+	 * Push options as the steps read them.
+	 *
+	 * @param array<string, mixed> $options Validated options.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	private static function push_options( array $options ) {
+		if ( true !== ( $options['confirm'] ?? false ) ) {
+			return self::error( 'zipline_confirm_required', __( 'A push replaces the other site’s database and overwrites its files. Confirm it to continue.', 'zipline' ), 400 );
+		}
+
+		$connection = (string) ( $options['connection'] ?? '' );
+
+		if ( null === Connections::get( $connection ) ) {
+			return self::error( 'zipline_connection_not_found', __( 'That connection does not exist. Add the other site on the Connections screen first.', 'zipline' ), 404 );
+		}
+
+		return self::export_options( $options ) + array(
+			'connection'    => $connection,
+			'replace_guids' => ! empty( $options['replace_guids'] ),
+			'keep_archive'  => ! empty( $options['keep_archive'] ),
+		);
 	}
 
 	/**

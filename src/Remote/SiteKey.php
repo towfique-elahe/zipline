@@ -53,12 +53,24 @@ final class SiteKey {
 	 */
 	public static function create( int $lifetime = 0, ?int $now = null ): ConnectionKey {
 		$now = $now ?? time();
-		$key = ConnectionKey::generate( untrailingslashit( rest_url( 'zipline/v1' ) ), $lifetime > 0 ? $now + $lifetime : null, $now );
+		$key = ConnectionKey::generate( self::api(), $lifetime > 0 ? $now + $lifetime : null, $now );
 
 		Storage::ensure();
 		update_option( self::OPTION, $key->to_array(), false );
 
 		return $key;
+	}
+
+	/**
+	 * This site's Zipline API address, as keys carry it: the index.php
+	 * ?rest_route= form, never /wp-json/. That form works whatever the
+	 * permalink settings, which matters because an import replaces them with
+	 * the source site's: a push to a site with pretty permalinks from a
+	 * Studio site with plain ones would otherwise lose its address halfway.
+	 * (index.php rather than /, as core does: nginx will not redirect a POST.)
+	 */
+	public static function api(): string {
+		return trailingslashit( home_url() ) . 'index.php?rest_route=/zipline/v1';
 	}
 
 	/**

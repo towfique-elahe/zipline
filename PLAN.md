@@ -178,6 +178,15 @@ Only the content folder travels (`wp-content`, plus plugins or uploads folders a
 
 A Studio site usually sits behind NAT, so **the local side always starts the transfer**:
 - **Push:** the local site exports, uploads the archive in chunks to the server, and tells the server to import.
+  - Done in 4.3: job type `push` (`POST /jobs` `{type: push, options: {connection, confirm, …export options, replace_guids, keep_archive}}`). Steps:
+    - `connect` runs first, before any exporting. It handshakes and refuses: this site itself, a multisite, no storage, or a site busy with a job.
+    - Then the export steps.
+    - `upload` sends signed chunks and saves the offset after each. A 409 offset resumes; a 422 resends; a 413 halves the chunk; an expired upload starts over (or is found complete if only the last answer was lost).
+    - `remote_import` starts the import there and drives it with remote ticks that end inside this tick's deadline, mirroring its progress. A lost "start" answer is recovered by recognising the other site's import of this archive.
+    - `finish_push` deletes the archive on the other site, and locally unless `keep_archive`.
+  - Lost contact is waited out inside the step (2, 4, 8… up to 30 s, or Retry-After) for up to 10 minutes before the job fails. Final refusals fail at once, with messages written for this side.
+  - On failure or cancel, the half-sent upload is removed there and a running remote import is cancelled. The finished local archive is kept, so it can still be downloaded and imported by hand.
+  - Keys carry the `index.php?rest_route=` address, and the client turns `/wp-json/` addresses into it. An import replaces the destination's permalink settings with the source's (a fresh Studio site has plain ones), and `/wp-json/` would stop working halfway through the push.
 - **Pull:** the local site tells the server to export, downloads the chunks, and imports them locally.
 - **Connection key:** the destination generates it as `zipline1_` + base64url JSON of its API address, key id, a 32-byte secret and the expiry, shown in a card with a copy button. It can be replaced and revoked, and it can expire after 1 hour, 1 day, 7 days or 30 days.
   - Done in 4.1: `GET/POST/DELETE /connection-key` (administrators). The key is shown only in the answer that creates it. One key at a time, in `zipline_remote_key` (not autoloaded).
@@ -215,7 +224,7 @@ A Studio site usually sits behind NAT, so **the local side always starts the tra
   - **Resumable downloads:** a single `Range` gets 206 or 416, so an interrupted multi-GB download carries on with `curl -C -` or `wget -c`.
   - **Deleting:** `DELETE /archives/{name}` refuses (409) an archive the job in progress reads or writes.
   - **CLI:** `wp zipline archives [list|link|delete|revoke-links]`.
-- `GET/POST/DELETE /connections` (M4).
+- `GET/POST /connections` and `GET/DELETE /connections/{id}` (done in 4.3). `POST` takes a pasted key, checks it with a handshake and saves it; a key for a site already connected replaces its key. `GET /connections/{id}` handshakes again. Keys are stored in `zipline_connections` (never exported) and never sent back.
 - `GET/POST /settings` and `POST /settings/revoke-links`. Settings live in the `zipline_settings` option, which survives import swaps like every `zipline_*` option, and each one takes effect:
   - `slice_seconds` (5–20) caps each tick from the admin screen.
   - `upload_chunk_mb` (0 = automatic) caps upload chunks.
