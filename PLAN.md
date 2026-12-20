@@ -188,6 +188,13 @@ A Studio site usually sits behind NAT, so **the local side always starts the tra
   - On failure or cancel, the half-sent upload is removed there and a running remote import is cancelled. The finished local archive is kept, so it can still be downloaded and imported by hand.
   - Keys carry the `index.php?rest_route=` address, and the client turns `/wp-json/` addresses into it. An import replaces the destination's permalink settings with the source's (a fresh Studio site has plain ones), and `/wp-json/` would stop working halfway through the push.
 - **Pull:** the local site tells the server to export, downloads the chunks, and imports them locally.
+  - Done in 4.4: job type `pull`, with the same options as push. The export options apply on the other site, and the import options here. Steps:
+    - `connect`.
+    - `remote_export` starts the export there with this job's export choices and drives it. A lost "start" answer is recovered by recognising a connected site's export begun since this job started.
+    - `download` fetches signed chunks into `uploads/pull-<host>-<time>.zipline.part`, cut back to the saved offset on resume. The whole archive must read back before it is renamed, and the copy there is then deleted. It refuses if free disk is under the archive's size, and warns under 3×.
+    - Then every import step, then `finish_pull`, which deletes the local archive unless `keep_archive`.
+  - Driven with the job token after the swap, like an import. `POST /jobs/{id}/undo` undoes a pull as it does an import.
+  - Cancelling cancels the remote export, or deletes the half-downloaded file and the archive there.
 - **Connection key:** the destination generates it as `zipline1_` + base64url JSON of its API address, key id, a 32-byte secret and the expiry, shown in a card with a copy button. It can be replaced and revoked, and it can expire after 1 hour, 1 day, 7 days or 30 days.
   - Done in 4.1: `GET/POST/DELETE /connection-key` (administrators). The key is shown only in the answer that creates it. One key at a time, in `zipline_remote_key` (not autoloaded).
   - Exports never include `zipline_remote_key`, `zipline_connections` or `zipline_link_secret`, so an archive carries no secrets. An import keeps the destination's own key, so a connection survives a push.

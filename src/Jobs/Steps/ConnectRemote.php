@@ -1,6 +1,6 @@
 <?php
 /**
- * Push step: make sure the other site can take this one.
+ * Push and pull step: make sure the other site can take part.
  *
  * @package Zipline
  * @author  Towfique Elahe <https://towfiqueelahe.com>
@@ -22,7 +22,8 @@ defined( 'ABSPATH' ) || exit;
  * Runs first, before minutes of exporting: a handshake that proves the key
  * works and the clocks agree, then the checks that would otherwise only
  * fail at the end. The other site must not be this site, must be a single
- * site, must be able to store an archive, and must not be busy with a job.
+ * site, must be able to store an archive (it receives one in a push and
+ * writes one in a pull), and must not be busy with a job.
  */
 final class ConnectRemote extends RemoteStep {
 
@@ -53,7 +54,7 @@ final class ConnectRemote extends RemoteStep {
 		$busy   = $hello['job'] ?? null;
 
 		if ( untrailingslashit( $home ) === untrailingslashit( home_url() ) ) {
-			throw new FatalStepException( 'This connection points at this site itself. Paste the key of the site you want to push to.' );
+			throw new FatalStepException( 'This connection points at this site itself. Add the key of the other site.' );
 		}
 
 		if ( ! empty( $hello['multisite'] ) ) {
@@ -77,14 +78,15 @@ final class ConnectRemote extends RemoteStep {
 		$job->set_state(
 			self::NAME,
 			array(
-				'home'          => $home,
-				'name'          => (string) ( $site['name'] ?? '' ),
-				'engine'        => (string) ( $engine['label'] ?? '' ),
-				'zipline'       => (string) ( $hello['zipline'] ?? '' ),
-				'upload_chunk'  => max( 65536, (int) ( $limits['upload_chunk'] ?? 1048576 ) ),
-				'slice_seconds' => max( 1, (int) ( $limits['slice_seconds'] ?? 15 ) ),
-				'free'          => isset( $hello['storage']['free'] ) ? (int) $hello['storage']['free'] : null,
-				'offset'        => $client->offset(),
+				'home'           => $home,
+				'name'           => (string) ( $site['name'] ?? '' ),
+				'engine'         => (string) ( $engine['label'] ?? '' ),
+				'zipline'        => (string) ( $hello['zipline'] ?? '' ),
+				'upload_chunk'   => max( 65536, (int) ( $limits['upload_chunk'] ?? 1048576 ) ),
+				'download_chunk' => max( 65536, (int) ( $limits['download_chunk'] ?? 1048576 ) ),
+				'slice_seconds'  => max( 1, (int) ( $limits['slice_seconds'] ?? 15 ) ),
+				'free'           => isset( $hello['storage']['free'] ) ? (int) $hello['storage']['free'] : null,
+				'offset'         => $client->offset(),
 			)
 		);
 

@@ -46,6 +46,11 @@ abstract class RemoteStep extends AbstractStep {
 	public const WAIT = 'remote_wait';
 
 	/**
+	 * Seconds kept free at the end of this tick around a remote tick.
+	 */
+	private const MARGIN = 3;
+
+	/**
 	 * Creates the step.
 	 *
 	 * @param JobStore      $store     Job storage.
@@ -142,6 +147,77 @@ abstract class RemoteStep extends AbstractStep {
 	 */
 	protected static function keep_clock( Job $job, Client $client ): void {
 		$job->set_state( 'remote_clock', array( 'offset' => $client->offset() ) );
+	}
+
+	/**
+	 * Drives a job on the other site, one remote tick at a time, until it
+	 * stops or this tick's deadline. Each remote tick is asked to end in time
+	 * for this tick to end by its own deadline; at least one is made. The
+	 * remote job's status, progress, message, result and error are saved in
+	 * the step's state after every tick, and returned.
+	 *
+	 * @param Job    $job      Job.
+	 * @param Client $client   Client.
+	 * @param string $key      Step state key.
+	 * @param string $id       Remote job id.
+	 * @param float  $deadline This tick's deadline.
+	 * @return array{job: string, status: string, progress: float, message: string, result: array<string, mixed>, error: string}
+	 * @throws RemoteException When the other site cannot be reached or refuses.
+	 */
+	protected function follow( Job $job, Client $client, string $key, string $id, float $deadline ): array {
+		$slice = max( 1, (int) ( $job->state( ConnectRemote::NAME )['slice_seconds'] ?? 15 ) );
+		$state = null;
+
+		do {
+			$seconds = max( 1, min( $slice, (int) floor( $deadline - microtime( true ) ) - self::MARGIN ) );
+
+			try {
+				$remote = $client->call( 'POST', '/remote/jobs/' . $id . '/tick', array( 'seconds' => $seconds ), null, $seconds + 120 );
+			} catch ( RemoteException $e ) {
+				if ( 'zipline_job_busy' !== $e->error ) {
+					throw $e;
+				}
+
+				// Still working on an earlier tick (one this side stopped waiting for).
+				$remote = $client->call( 'GET', '/remote/jobs/' . $id );
+				sleep( 1 );
+			}
+
+			$state = array(
+				'job'      => $id,
+				'status'   => (string) ( $remote['status'] ?? '' ),
+				'progress' => (float) ( $remote['progress'] ?? 0 ),
+				'message'  => (string) ( $remote['message'] ?? '' ),
+				'result'   => is_array( $remote['result'] ?? null ) ? $remote['result'] : array(),
+				'error'    => is_string( $remote['error'] ?? null ) ? $remote['error'] : '',
+			);
+			$job->set_state( $key, $state );
+		} while ( ! in_array( $state['status'], array( 'done', 'failed', 'cancelled' ), true ) && $deadline - microtime( true ) >= 1 + self::MARGIN );
+
+		return $state;
+	}
+
+	/**
+	 * Cancels the other site's job when this one stops before it ends.
+	 *
+	 * @param Job    $job  Job.
+	 * @param string $key  Step state key holding the remote job.
+	 * @param string $what What the remote job does, for the log ("import").
+	 * @param Logger $log  Log.
+	 */
+	protected function cancel_remote( Job $job, string $key, string $what, Logger $log ): void {
+		$state = $job->state( $key );
+
+		if ( null === $state || ! is_string( $state['job'] ?? null ) || in_array( $state['status'] ?? '', array( 'done', 'failed', 'cancelled' ), true ) ) {
+			return;
+		}
+
+		try {
+			$this->client( $job )->call( 'POST', '/remote/jobs/' . $state['job'] . '/cancel', array(), null, 30 );
+			$log->info( sprintf( 'Asked %s to cancel its %s.', self::remote_name( $job ), $what ) );
+		} catch ( \Throwable $e ) {
+			$log->warning( sprintf( 'Could not cancel the %s on %s: %s Cancel it there.', $what, self::remote_name( $job ), $e->getMessage() ) );
+		}
 	}
 
 	/**

@@ -13,12 +13,15 @@ namespace Zipline\Jobs;
 use Zipline\Jobs\Steps\ArchiveFiles;
 use Zipline\Jobs\Steps\ConnectRemote;
 use Zipline\Jobs\Steps\DiscardImport;
+use Zipline\Jobs\Steps\DownloadArchive;
 use Zipline\Jobs\Steps\DumpDatabase;
 use Zipline\Jobs\Steps\ExtractFiles;
 use Zipline\Jobs\Steps\FinishImport;
+use Zipline\Jobs\Steps\FinishPull;
 use Zipline\Jobs\Steps\FinishPush;
 use Zipline\Jobs\Steps\ImportDatabase;
 use Zipline\Jobs\Steps\Preflight;
+use Zipline\Jobs\Steps\RemoteExport;
 use Zipline\Jobs\Steps\RemoteImport;
 use Zipline\Jobs\Steps\FinishRollback;
 use Zipline\Jobs\Steps\RestoreDatabase;
@@ -64,6 +67,13 @@ final class Pipelines {
 	public const PUSH = 'push';
 
 	/**
+	 * Brings another site here over a connection (option "connection"):
+	 * checks it, has it export itself, downloads the archive (to option
+	 * "archive"), then imports it like an uploaded one.
+	 */
+	public const PULL = 'pull';
+
+	/**
 	 * Step names for a job type.
 	 *
 	 * @param string $type Job type.
@@ -76,6 +86,7 @@ final class Pipelines {
 			self::IMPORT   => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME ),
 			self::CHECK    => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, DiscardImport::NAME ),
 			self::ROLLBACK => array( RestoreFiles::NAME, RestoreDatabase::NAME, FinishRollback::NAME ),
+			self::PULL     => array( ConnectRemote::NAME, RemoteExport::NAME, DownloadArchive::NAME, ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME, FinishPull::NAME ),
 			self::PUSH     => array( ConnectRemote::NAME, Preflight::NAME, ScanFiles::NAME, DumpDatabase::NAME, ArchiveFiles::NAME, WriteManifest::NAME, UploadArchive::NAME, RemoteImport::NAME, FinishPush::NAME ),
 			default        => throw new JobException( sprintf( 'Unknown job type "%s".', $type ) ),
 		};
@@ -131,6 +142,48 @@ final class Pipelines {
 		}
 
 		if ( self::IMPORT === $job->type() || self::CHECK === $job->type() ) {
+			return self::import_result( $job );
+		}
+
+		if ( self::PULL === $job->type() ) {
+			$connect  = $job->state( ConnectRemote::NAME ) ?? array();
+			$download = $job->state( DownloadArchive::NAME ) ?? array();
+
+			return array(
+				'connection' => (string) $job->option( 'connection', '' ),
+				'remote'     => isset( $connect['home'] ) ? array(
+					'home'   => (string) $connect['home'],
+					'name'   => (string) ( $connect['name'] ?? '' ),
+					'engine' => (string) ( $connect['engine'] ?? '' ),
+				) : null,
+				'remoteJob'  => isset( $job->state( RemoteExport::NAME )['job'] ) ? (string) $job->state( RemoteExport::NAME )['job'] : null,
+				'downloaded' => (int) ( $download['offset'] ?? 0 ),
+				'size'       => RemoteExport::archive( $job )['size'] ?? null,
+				'kept'       => ! empty( $job->state( FinishPull::NAME )['kept'] ),
+			) + self::import_result( $job );
+		}
+
+		if ( self::ROLLBACK === $job->type() ) {
+			$files = $job->state( RestoreFiles::NAME ) ?? array();
+
+			return array(
+				'backup'   => (string) $job->option( 'backup', '' ),
+				'restored' => (int) ( $files['restored'] ?? 0 ),
+				'removed'  => (int) ( $files['removed'] ?? 0 ),
+				'database' => null !== $job->state( RestoreDatabase::NAME ),
+			);
+		}
+
+		return array();
+	}
+
+	/**
+	 * What an import (or the import part of a pull) has done so far.
+	 *
+	 * @param Job $job Job.
+	 * @return array<string, mixed>
+	 */
+	private static function import_result( Job $job ): array {
 			$validate = $job->state( ValidateArchive::NAME ) ?? array();
 			$manifest = is_array( $validate['manifest'] ?? null ) ? $validate['manifest'] : array();
 			$site     = is_array( $manifest['site'] ?? null ) ? $manifest['site'] : array();
@@ -148,20 +201,6 @@ final class Pipelines {
 				'replaced' => (int) ( $written['replaced'] ?? 0 ),
 				'added'    => (int) ( $written['added'] ?? 0 ),
 			);
-		}
-
-		if ( self::ROLLBACK === $job->type() ) {
-			$files = $job->state( RestoreFiles::NAME ) ?? array();
-
-			return array(
-				'backup'   => (string) $job->option( 'backup', '' ),
-				'restored' => (int) ( $files['restored'] ?? 0 ),
-				'removed'  => (int) ( $files['removed'] ?? 0 ),
-				'database' => null !== $job->state( RestoreDatabase::NAME ),
-			);
-		}
-
-		return array();
 	}
 
 	/**
@@ -195,6 +234,9 @@ final class Pipelines {
 			new UploadArchive( $store ),
 			new RemoteImport( $store ),
 			new FinishPush( $store ),
+			new RemoteExport( $store ),
+			new DownloadArchive( $store ),
+			new FinishPull( $store ),
 		);
 
 		foreach ( $all as $step ) {

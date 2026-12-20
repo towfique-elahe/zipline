@@ -20,10 +20,8 @@ use Zipline\Support\Logger;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Starts an import job on the other site and drives it, one remote tick at
- * a time, from inside this job's ticks: each remote tick is asked to stop in
- * time for this tick to end by its own deadline. The other site's progress
- * and messages are shown here as they come.
+ * Starts an import job on the other site and drives it (RemoteStep::follow),
+ * showing the other site's progress and messages here as they come.
  *
  * If the answer that started the remote job was lost, the next try finds
  * the other site busy with an import of this very archive, and follows that
@@ -32,11 +30,6 @@ defined( 'ABSPATH' ) || exit;
 final class RemoteImport extends RemoteStep {
 
 	public const NAME = 'remote_import';
-
-	/**
-	 * Seconds kept free at the end of this tick around a remote tick.
-	 */
-	private const MARGIN = 3;
 
 	/**
 	 * Step name.
@@ -51,71 +44,22 @@ final class RemoteImport extends RemoteStep {
 	 * @param Job    $job      Job.
 	 * @param float  $deadline Deadline.
 	 * @param Logger $log      Log.
-	 * @throws RemoteException When the other site cannot be reached or refuses.
-	 * @throws FatalStepException When the remote import fails.
+	 * @throws FatalStepException When the remote import fails; a RemoteException from the other site passes through.
 	 */
 	protected function work( Job $job, float $deadline, Logger $log ): StepResult {
 		$client  = $this->client( $job );
-		$state   = ( $job->state( self::NAME ) ?? array() ) + array(
-			'status'   => '',
-			'progress' => 0.0,
-			'message'  => '',
-			'result'   => array(),
-		);
-		$connect = $job->state( ConnectRemote::NAME ) ?? array();
+		$state   = $job->state( self::NAME ) ?? array();
 		$archive = (string) ( $job->state( UploadArchive::NAME )['archive'] ?? '' );
-		$slice   = max( 1, (int) ( $connect['slice_seconds'] ?? 15 ) );
-		$remote  = null;
 
 		try {
 			if ( ! is_string( $state['job'] ?? null ) ) {
 				$remote = $this->start( $client, $archive, (bool) $job->option( 'replace_guids', false ) );
-				$state  = array(
-					'job'      => (string) ( $remote['id'] ?? '' ),
-					'status'   => (string) ( $remote['status'] ?? 'queued' ),
-					'progress' => 0.0,
-					'message'  => '',
-					'result'   => array(),
-				);
+				$state  = array( 'job' => (string) ( $remote['id'] ?? '' ) );
 				$job->set_state( self::NAME, $state );
 				$log->info( sprintf( 'Import started on %s (job %s).', self::remote_name( $job ), $state['job'] ) );
 			}
 
-			while ( true ) {
-				$left = (int) floor( $deadline - microtime( true ) ) - self::MARGIN;
-
-				if ( null !== $remote && $left < 1 ) {
-					break;
-				}
-
-				$seconds = max( 1, min( $slice, $left ) );
-
-				try {
-					$remote = $client->call( 'POST', '/remote/jobs/' . $state['job'] . '/tick', array( 'seconds' => $seconds ), null, $seconds + 120 );
-				} catch ( RemoteException $e ) {
-					if ( 'zipline_job_busy' !== $e->error ) {
-						throw $e;
-					}
-
-					// Still working on the last tick (an earlier request timed out on our side).
-					$remote = $client->call( 'GET', '/remote/jobs/' . $state['job'] );
-					sleep( 1 );
-				}
-
-				$state = array(
-					'job'      => $state['job'],
-					'status'   => (string) ( $remote['status'] ?? '' ),
-					'progress' => (float) ( $remote['progress'] ?? 0 ),
-					'message'  => (string) ( $remote['message'] ?? '' ),
-					'result'   => is_array( $remote['result'] ?? null ) ? $remote['result'] : array(),
-					'error'    => is_string( $remote['error'] ?? null ) ? $remote['error'] : '',
-				);
-				$job->set_state( self::NAME, $state );
-
-				if ( in_array( $state['status'], array( 'done', 'failed', 'cancelled' ), true ) ) {
-					break;
-				}
-			}
+			$state = $this->follow( $job, $client, self::NAME, $state['job'], $deadline );
 		} finally {
 			self::keep_clock( $job, $client );
 		}
@@ -127,7 +71,7 @@ final class RemoteImport extends RemoteStep {
 		}
 
 		if ( in_array( $state['status'], array( 'failed', 'cancelled' ), true ) ) {
-			$error   = (string) ( $state['error'] ?? '' );
+			$error   = $state['error'];
 			$swapped = ! empty( $state['result']['swapped'] );
 
 			throw new FatalStepException(
@@ -160,18 +104,7 @@ final class RemoteImport extends RemoteStep {
 	 * @param Logger $log Log.
 	 */
 	public function cleanup( Job $job, Logger $log ): void {
-		$state = $job->state( self::NAME );
-
-		if ( null === $state || ! is_string( $state['job'] ?? null ) || in_array( $state['status'] ?? '', array( 'done', 'failed', 'cancelled' ), true ) ) {
-			return;
-		}
-
-		try {
-			$this->client( $job )->call( 'POST', '/remote/jobs/' . $state['job'] . '/cancel', array(), null, 30 );
-			$log->info( sprintf( 'Asked %s to cancel its import.', self::remote_name( $job ) ) );
-		} catch ( \Throwable $e ) {
-			$log->warning( sprintf( 'Could not cancel the import on %s: %s Cancel it there.', self::remote_name( $job ), $e->getMessage() ) );
-		}
+		$this->cancel_remote( $job, self::NAME, 'import', $log );
 	}
 
 	/**

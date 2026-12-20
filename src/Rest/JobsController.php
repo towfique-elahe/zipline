@@ -33,7 +33,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Routes:
  * - GET    /jobs                 list jobs, newest first (administrators)
- * - POST   /jobs                 start an export, import, rollback or push (administrators)
+ * - POST   /jobs                 start an export, import, rollback, push or pull (administrators)
  * - GET    /jobs/{id}            one job (administrator or job token)
  * - DELETE /jobs/{id}            delete a stopped job's working files (administrators)
  * - POST   /jobs/{id}/tick       work on the job for one slice, optionally ?seconds=N (administrator or job token)
@@ -125,7 +125,7 @@ final class JobsController extends \WP_REST_Controller {
 						'type'    => array(
 							'description' => __( 'What the job does.', 'zipline' ),
 							'type'        => 'string',
-							'enum'        => array( Pipelines::EXPORT, Pipelines::IMPORT, Pipelines::ROLLBACK, Pipelines::PUSH ),
+							'enum'        => array( Pipelines::EXPORT, Pipelines::IMPORT, Pipelines::ROLLBACK, Pipelines::PUSH, Pipelines::PULL ),
 							'required'    => true,
 						),
 						'options' => array(
@@ -333,8 +333,8 @@ final class JobsController extends \WP_REST_Controller {
 
 		if ( Pipelines::IMPORT === $type ) {
 			$options = self::import_options( $options );
-		} elseif ( Pipelines::PUSH === $type ) {
-			$options = self::push_options( $options );
+		} elseif ( Pipelines::PUSH === $type || Pipelines::PULL === $type ) {
+			$options = self::remote_options( $type, $options );
 		} elseif ( Pipelines::ROLLBACK === $type ) {
 			$options = self::rollback_options( $options );
 		} else {
@@ -361,8 +361,8 @@ final class JobsController extends \WP_REST_Controller {
 
 		$swap = $job->state( SwapTables::NAME );
 
-		if ( Pipelines::IMPORT !== $job->type() || Job::DONE !== $job->status() || null === $swap ) {
-			return self::error( 'zipline_undo_unavailable', __( 'Only a finished import can be undone.', 'zipline' ), 409 );
+		if ( ! in_array( $job->type(), array( Pipelines::IMPORT, Pipelines::PULL ), true ) || Job::DONE !== $job->status() || null === $swap ) {
+			return self::error( 'zipline_undo_unavailable', __( 'Only a finished import or pull can be undone.', 'zipline' ), 409 );
 		}
 
 		$options = self::rollback_options(
@@ -682,17 +682,17 @@ final class JobsController extends \WP_REST_Controller {
 			),
 		);
 
-		if ( Pipelines::PUSH === $type ) {
+		if ( Pipelines::PUSH === $type || Pipelines::PULL === $type ) {
 			$export['required']   = array( 'connection', 'confirm' );
 			$export['properties'] = array(
 				'connection'    => array(
 					'type'        => 'string',
 					'pattern'     => trim( Connections::ID_PATTERN, '/' ),
-					'description' => __( 'The connection to push to, from GET /connections.', 'zipline' ),
+					'description' => __( 'The other site, from GET /connections.', 'zipline' ),
 				),
-				'confirm'       => $flag + array( 'description' => __( 'Must be true: the push replaces the other site’s database and overwrites its files.', 'zipline' ) ),
+				'confirm'       => $flag + array( 'description' => __( 'Must be true: a push replaces the other site’s database and files; a pull replaces this site’s.', 'zipline' ) ),
 				'replace_guids' => $flag,
-				'keep_archive'  => $flag + array( 'description' => __( 'Keep the archive on this site after the push.', 'zipline' ) ),
+				'keep_archive'  => $flag + array( 'description' => __( 'Keep the archive on this site afterwards.', 'zipline' ) ),
 			) + $export['properties'];
 		}
 
@@ -718,27 +718,39 @@ final class JobsController extends \WP_REST_Controller {
 	}
 
 	/**
-	 * Push options as the steps read them.
+	 * Push or pull options as the steps read them. A pull also gets the
+	 * path its download goes to, which the import steps then read.
 	 *
+	 * @param string               $type    Pipelines::PUSH or Pipelines::PULL.
 	 * @param array<string, mixed> $options Validated options.
 	 * @return array<string, mixed>|\WP_Error
 	 */
-	private static function push_options( array $options ) {
+	private static function remote_options( string $type, array $options ) {
 		if ( true !== ( $options['confirm'] ?? false ) ) {
-			return self::error( 'zipline_confirm_required', __( 'A push replaces the other site’s database and overwrites its files. Confirm it to continue.', 'zipline' ), 400 );
+			return Pipelines::PULL === $type
+				? self::error( 'zipline_confirm_required', __( 'A pull replaces this site’s database and overwrites its files. Confirm it to continue.', 'zipline' ), 400 )
+				: self::error( 'zipline_confirm_required', __( 'A push replaces the other site’s database and overwrites its files. Confirm it to continue.', 'zipline' ), 400 );
 		}
 
 		$connection = (string) ( $options['connection'] ?? '' );
+		$found      = Connections::get( $connection );
 
-		if ( null === Connections::get( $connection ) ) {
+		if ( null === $found ) {
 			return self::error( 'zipline_connection_not_found', __( 'That connection does not exist. Add the other site on the Connections screen first.', 'zipline' ), 404 );
 		}
 
-		return self::export_options( $options ) + array(
+		$clean = self::export_options( $options ) + array(
 			'connection'    => $connection,
 			'replace_guids' => ! empty( $options['replace_guids'] ),
 			'keep_archive'  => ! empty( $options['keep_archive'] ),
 		);
+
+		if ( Pipelines::PULL === $type ) {
+			$host             = (string) wp_parse_url( (string) ( $found['site']['home'] ?? $found['key']['api'] ), PHP_URL_HOST );
+			$clean['archive'] = Storage::path( 'uploads/' . Archives::unique_name( 'pull-' . $host . '-' . gmdate( 'Ymd-His' ) . '.zipline' ) );
+		}
+
+		return $clean;
 	}
 
 	/**

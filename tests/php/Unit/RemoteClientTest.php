@@ -14,6 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\JobStore;
+use Zipline\Jobs\Pipelines;
 use Zipline\Jobs\StepResult;
 use Zipline\Jobs\Steps\RemoteStep;
 use Zipline\Remote\Client;
@@ -341,6 +342,58 @@ final class RemoteClientTest extends TestCase {
 		$job->set_state( RemoteStep::WAIT, array() );
 		$step->script = array( new RemoteException( 'zipline_upload_disk', 'Only 1 GB of disk space is free there.', 507 ) );
 		$this->assertSame( 'Only 1 GB of disk space is free there.', $this->fatal( fn() => $step->run( $job, microtime( true ) + 5, $log ) ) );
+	}
+
+	/**
+	 * A pull checks the other site, has it export, downloads, then runs
+	 * every import step; its result reports both halves.
+	 */
+	public function test_pull_pipeline(): void {
+		$steps = Pipelines::steps_for( Pipelines::PULL );
+
+		$this->assertSame( array( 'connect', 'remote_export', 'download' ), array_slice( $steps, 0, 3 ) );
+		$this->assertSame( Pipelines::steps_for( Pipelines::IMPORT ), array_slice( $steps, 3, -1 ) );
+		$this->assertSame( 'finish_pull', end( $steps ) );
+
+		[ $job ] = Job::create(
+			Pipelines::PULL,
+			$steps,
+			array(
+				'connection' => 'ab12cd34',
+				'archive'    => '/tmp/pull-remote.test-1.zipline',
+			)
+		);
+		$job->set_state(
+			'connect',
+			array(
+				'home'   => 'https://remote.test',
+				'name'   => 'Remote',
+				'engine' => 'MariaDB 11.4',
+			)
+		);
+		$job->set_state(
+			'remote_export',
+			array(
+				'job'    => 'export-20261220-abcdef',
+				'status' => 'done',
+				'result' => array(
+					'archive' => array(
+						'name' => 'remote.zipline',
+						'size' => 5000,
+					),
+				),
+			)
+		);
+		$job->set_state(
+			'download',
+			array(
+				'offset' => 2000,
+				'size'   => 5000,
+			)
+		);
+
+		$result = Pipelines::result( $job );
+		$this->assertSame( array( 'https://remote.test', 'export-20261220-abcdef', 2000, 5000, 'pull-remote.test-1.zipline', false, null ), array( $result['remote']['home'], $result['remoteJob'], $result['downloaded'], $result['size'], $result['archive'], $result['swapped'], $result['backup'] ) );
 	}
 
 	/**
