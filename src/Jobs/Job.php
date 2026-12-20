@@ -36,6 +36,12 @@ final class Job {
 	public const ID_PATTERN = '/^[a-z]+-\d{8}-[a-f0-9]{6}$/';
 
 	/**
+	 * How long a job's token keeps working after the job stops, in seconds:
+	 * long enough for the admin screen to show the final report.
+	 */
+	public const TOKEN_GRACE = 3600;
+
+	/**
 	 * Creates a job from saved fields.
 	 *
 	 * @param array $data Fields, as to_array() returns them.
@@ -290,6 +296,23 @@ final class Job {
 	 */
 	public function verify_token( string $token ): bool {
 		return '' !== $token && hash_equals( $this->data['token_hash'], hash( 'sha256', $token ) );
+	}
+
+	/**
+	 * Whether a token may act on this job now: it must be the job's token,
+	 * and the job must still be running or have stopped within TOKEN_GRACE.
+	 *
+	 * @param string   $token Token to check.
+	 * @param int|null $now   Current time (default: time()).
+	 */
+	public function accepts_token( string $token, ?int $now = null ): bool {
+		if ( ! $this->verify_token( $token ) ) {
+			return false;
+		}
+
+		$finished = $this->data['finished'];
+
+		return null === $finished || ( $now ?? time() ) - $finished <= self::TOKEN_GRACE;
 	}
 
 	/**

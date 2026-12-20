@@ -12,6 +12,7 @@ namespace Zipline;
 
 use Zipline\Admin\AdminPage;
 use Zipline\Cli\Command;
+use Zipline\Rest\JobsController;
 use Zipline\Rest\SiteController;
 use Zipline\Support\Storage;
 
@@ -44,6 +45,7 @@ final class Plugin {
 	 */
 	public static function register_routes(): void {
 		( new SiteController() )->register_routes();
+		( new JobsController() )->register_routes();
 	}
 
 	/**

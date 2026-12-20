@@ -1,0 +1,150 @@
+import { apiFetch } from "@/lib/api"
+
+/** Job types and statuses, as src/Jobs/Pipelines.php and Job.php define them. */
+export type JobType = "export" | "import"
+export type JobStatus = "queued" | "running" | "done" | "failed" | "cancelled"
+
+export type ExportResult = {
+  archive: { name: string; size: number } | null
+}
+
+export type ImportResult = {
+  archive: string
+  source: string | null
+  files: number | null
+  bytes: number | null
+  warnings: string[]
+  /** Once true, the site runs on the imported users: everyone logs in again. */
+  swapped: boolean
+  backup: string | null
+}
+
+/** A job as GET /jobs/{id} returns it. */
+export type Job = {
+  id: string
+  type: JobType
+  status: JobStatus
+  step: string | null
+  steps: string[]
+  progress: number
+  message: string
+  error: string | null
+  created: number
+  updated: number
+  finished: number | null
+  result: Partial<ExportResult & ImportResult>
+}
+
+export type ExportOptions = {
+  exclude?: string[]
+  skip_media?: boolean
+  skip_inactive_plugins?: boolean
+  skip_inactive_themes?: boolean
+  skip_spam?: boolean
+  skip_revisions?: boolean
+  skip_transients?: boolean
+}
+
+export type ImportOptions = {
+  /** File name of an archive in Zipline's storage folder. */
+  archive: string
+  /** Must be true: the import replaces the database and overwrites files. */
+  confirm: true
+  replace_guids?: boolean
+}
+
+export type JobLogEntry = {
+  time: number | null
+  level: "info" | "warning" | "error"
+  message: string
+}
+
+export function isFinished(job: Pick<Job, "status">): boolean {
+  return (
+    job.status === "done" ||
+    job.status === "failed" ||
+    job.status === "cancelled"
+  )
+}
+
+// Job tokens live for the browser tab, so a reload mid-import can still
+// drive the job after the swap has logged the admin out.
+const TOKEN_KEY = "zipline:job-token:"
+
+export function saveJobToken(id: string, token: string): void {
+  try {
+    window.sessionStorage.setItem(TOKEN_KEY + id, token)
+  } catch {
+    // Storage disabled: the token still lives in memory for this page.
+  }
+}
+
+export function jobToken(id: string): string | undefined {
+  try {
+    return window.sessionStorage.getItem(TOKEN_KEY + id) ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function forgetJobToken(id: string): void {
+  try {
+    window.sessionStorage.removeItem(TOKEN_KEY + id)
+  } catch {
+    // Nothing to forget.
+  }
+}
+
+export function listJobs(perPage = 20): Promise<Job[]> {
+  return apiFetch<Job[]>("jobs", { params: { per_page: String(perPage) } })
+}
+
+/** Starts a job and keeps its token for later calls. */
+export async function createJob(
+  request:
+    | { type: "export"; options?: ExportOptions }
+    | { type: "import"; options: ImportOptions }
+): Promise<Job> {
+  const job = await apiFetch<Job & { token: string }>("jobs", {
+    method: "POST",
+    body: JSON.stringify(request),
+  })
+  const { token, ...rest } = job
+
+  saveJobToken(rest.id, token)
+
+  return rest
+}
+
+// The calls below use the job's token when this tab has one, and the
+// admin's cookie and nonce otherwise.
+export function getJob(id: string): Promise<Job> {
+  return apiFetch<Job>(`jobs/${id}`, { jobToken: jobToken(id) })
+}
+
+/** Works on the job for one slice (up to about 20 seconds). */
+export function tickJob(id: string): Promise<Job> {
+  return apiFetch<Job>(`jobs/${id}/tick`, {
+    method: "POST",
+    jobToken: jobToken(id),
+  })
+}
+
+export function cancelJob(id: string): Promise<Job> {
+  return apiFetch<Job>(`jobs/${id}/cancel`, {
+    method: "POST",
+    jobToken: jobToken(id),
+  })
+}
+
+export function jobLog(id: string, lines = 200): Promise<JobLogEntry[]> {
+  return apiFetch<JobLogEntry[]>(`jobs/${id}/log`, {
+    params: { lines: String(lines) },
+    jobToken: jobToken(id),
+  })
+}
+
+export async function deleteJob(id: string): Promise<void> {
+  await apiFetch(`jobs/${id}`, { method: "DELETE" })
+  forgetJobToken(id)
+}

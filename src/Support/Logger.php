@@ -76,6 +76,35 @@ final class Logger {
 	}
 
 	/**
+	 * The last lines of the log, split into time, level and message.
+	 *
+	 * @param int $count Lines to return.
+	 * @return list<array{time: int|null, level: string, message: string}>
+	 */
+	public function entries( int $count = 200 ): array {
+		$entries = array();
+
+		foreach ( $this->tail( $count ) as $line ) {
+			if ( 1 === preg_match( '/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) UTC\s+([A-Z]+)\s+(.*)$/', $line, $match ) ) {
+				$time      = strtotime( $match[1] . ' UTC' );
+				$entries[] = array(
+					'time'    => false === $time ? null : $time,
+					'level'   => strtolower( $match[2] ),
+					'message' => $match[3],
+				);
+			} else {
+				$entries[] = array(
+					'time'    => null,
+					'level'   => 'info',
+					'message' => $line,
+				);
+			}
+		}
+
+		return $entries;
+	}
+
+	/**
 	 * Appends one line.
 	 *
 	 * @param string $level   Level.

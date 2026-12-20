@@ -34,18 +34,43 @@ export function apiUrl(path: string, params?: Record<string, string>): string {
   return url.toString()
 }
 
-/** Calls a zipline/v1 route with the logged-in user's cookie and REST nonce. */
+/** Header that carries a job token (see JobsController). */
+export const JOB_TOKEN_HEADER = "X-Zipline-Job-Token"
+
+export type ApiFetchInit = RequestInit & {
+  params?: Record<string, string>
+  /**
+   * Authenticate with a job token instead of the REST nonce. Used for one
+   * job's routes, which must keep working after an import swaps the users
+   * table and logs the admin out. The nonce is left out on purpose:
+   * WordPress rejects a stale nonce before Zipline can check the token.
+   */
+  jobToken?: string
+}
+
+/**
+ * Calls a zipline/v1 route with the logged-in user's cookie and REST nonce,
+ * or with a job token.
+ */
 export async function apiFetch<T>(
   path: string,
-  init: RequestInit & { params?: Record<string, string> } = {}
+  init: ApiFetchInit = {}
 ): Promise<T> {
-  const { params, headers, ...rest } = init
+  const { params, headers, jobToken, ...rest } = init
+  const auth: Record<string, string> = jobToken
+    ? { [JOB_TOKEN_HEADER]: jobToken }
+    : { "X-WP-Nonce": config.nonce }
+
   const response = await fetch(apiUrl(path, params), {
     ...rest,
     credentials: "same-origin",
+    cache: "no-store",
     headers: {
       Accept: "application/json",
-      "X-WP-Nonce": config.nonce,
+      ...(typeof rest.body === "string"
+        ? { "Content-Type": "application/json" }
+        : {}),
+      ...auth,
       ...headers,
     },
   })

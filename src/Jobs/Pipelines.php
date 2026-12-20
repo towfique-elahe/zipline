@@ -52,6 +52,46 @@ final class Pipelines {
 	}
 
 	/**
+	 * What a job has produced so far, for people: the archive an export wrote,
+	 * or where an import came from, its warnings and whether the swap happened
+	 * (after which everyone must log in again with the source site's accounts).
+	 *
+	 * @param Job $job Job.
+	 * @return array<string, mixed>
+	 */
+	public static function result( Job $job ): array {
+		if ( self::EXPORT === $job->type() ) {
+			$manifest = $job->state( WriteManifest::NAME );
+
+			return array(
+				'archive' => null === $manifest ? null : array(
+					'name' => basename( (string) ( $manifest['archive'] ?? '' ) ),
+					'size' => (int) ( $manifest['size'] ?? 0 ),
+				),
+			);
+		}
+
+		if ( self::IMPORT === $job->type() ) {
+			$validate = $job->state( ValidateArchive::NAME ) ?? array();
+			$manifest = is_array( $validate['manifest'] ?? null ) ? $validate['manifest'] : array();
+			$site     = is_array( $manifest['site'] ?? null ) ? $manifest['site'] : array();
+			$swap     = $job->state( SwapTables::NAME );
+
+			return array(
+				'archive'  => basename( (string) $job->option( 'archive', '' ) ),
+				'source'   => isset( $site['home'] ) ? (string) $site['home'] : null,
+				'files'    => isset( $validate['files'] ) ? (int) $validate['files'] : null,
+				'bytes'    => isset( $validate['bytes'] ) ? (int) $validate['bytes'] : null,
+				'warnings' => array_values( array_map( 'strval', (array) ( $validate['warnings'] ?? array() ) ) ),
+				'swapped'  => null !== $swap,
+				'backup'   => null === $swap ? null : (string) ( $swap['backup_prefix'] ?? '' ),
+			);
+		}
+
+		return array();
+	}
+
+	/**
 	 * A runner that knows every step.
 	 *
 	 * @param JobStore|null $store Job storage (default: the storage folder's jobs/).
