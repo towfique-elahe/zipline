@@ -1,3 +1,4 @@
+import type { ServerCheck } from "@/hooks/use-site"
 import { apiFetch } from "@/lib/api"
 
 /** This site's own connection key (see src/Rest/ConnectionKeyController.php). */
@@ -83,6 +84,8 @@ export type Handshake = {
   } | null
   /** A job in progress there, which blocks a push or pull. */
   job: { id: string; type: string; origin: "local" | "remote" } | null
+  /** What may stop or slow a move on that server. */
+  checks?: ServerCheck[]
   /** Seconds the other site's clock is ahead of this one. */
   clockOffset: number
 }

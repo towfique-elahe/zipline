@@ -16,6 +16,7 @@ use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Bytes;
+use Zipline\Support\Compatibility;
 use Zipline\Support\Logger;
 use Zipline\Support\SiteSize;
 use Zipline\Support\Storage;
@@ -119,6 +120,8 @@ final class Preflight extends AbstractStep {
 		);
 
 		$job->set_state( self::NAME, $state );
+
+		Compatibility::log_warnings( $log );
 
 		$log->info( sprintf( 'Source: %s (%s, WordPress %s, PHP %s).', home_url(), $engine->label(), $wp_version, PHP_VERSION ) );
 

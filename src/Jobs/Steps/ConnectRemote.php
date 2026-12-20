@@ -71,6 +71,12 @@ final class ConnectRemote extends RemoteStep {
 
 		Connections::touch( (string) $job->option( 'connection', '' ), $hello );
 
+		foreach ( (array) ( $hello['checks'] ?? array() ) as $check ) {
+			if ( is_array( $check ) && 'warning' === ( $check['level'] ?? '' ) && is_string( $check['message'] ?? null ) ) {
+				$log->warning( sprintf( 'On %s: %s', $home, $check['message'] ) );
+			}
+		}
+
 		if ( ! str_starts_with( strtolower( $client->key()->api ), 'https://' ) ) {
 			$log->warning( sprintf( 'The connection to %s is not encrypted (http). Requests are signed, so they cannot be changed or replayed, but the site’s data can be read on the way.', $home ) );
 		}

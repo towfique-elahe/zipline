@@ -1,6 +1,8 @@
 import { useEffect } from "react"
 
 import { AppSidebar } from "@/components/app-sidebar"
+import { ServerChecks } from "@/components/server-checks"
+import { useSite } from "@/hooks/use-site"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { useRoute } from "@/lib/router"
 import { Backups } from "@/screens/backups"
@@ -23,6 +25,10 @@ const BASE_TITLE = document.title
  */
 export function App() {
   const route = useRoute()
+  const site = useSite()
+  const blockers = (site.data?.checks ?? []).filter(
+    (check) => check.level === "error"
+  )
 
   useEffect(() => {
     document.title = `${route.title} ‹ ${BASE_TITLE}`
@@ -38,6 +44,8 @@ export function App() {
             <h1 className="font-heading text-2xl font-medium">{route.title}</h1>
             <p className="text-sm text-muted-foreground">{route.description}</p>
           </header>
+
+          {route.id !== "overview" && <ServerChecks checks={blockers} />}
 
           {route.id === "overview" ? (
             <Overview />

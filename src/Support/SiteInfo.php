@@ -52,6 +52,7 @@ final class SiteInfo {
 			'storage'     => array(
 				'ready' => Storage::ensure(),
 			),
+			'checks'      => Compatibility::checks(),
 		);
 	}
 }

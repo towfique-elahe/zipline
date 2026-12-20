@@ -237,6 +237,7 @@ final class ConnectionsController extends \WP_REST_Controller {
 			'storage'     => $handshake['storage'] ?? null,
 			'limits'      => $handshake['limits'] ?? null,
 			'job'         => $handshake['job'] ?? null,
+			'checks'      => $handshake['checks'] ?? array(),
 			'clockOffset' => $client->offset(),
 		);
 	}

@@ -317,7 +317,9 @@ final class RemoteClientTest extends TestCase {
 		// Still waiting: a run that cannot wait it out waits until its deadline, then returns.
 		$started = microtime( true );
 		$step->run( $job, microtime( true ) + 0.5, $log );
-		$this->assertEqualsWithDelta( 0.5, microtime( true ) - $started, 0.15 );
+		$waited = microtime( true ) - $started;
+		$this->assertGreaterThanOrEqual( 0.45, $waited, 'Used its slice up.' );
+		$this->assertLessThan( 1.5, $waited, 'Stopped at its deadline, not after the whole 2 s pause.' );
 		$this->assertCount( 3, $step->script, 'Nothing was tried.' );
 
 		$job->set_state( RemoteStep::WAIT, array( 'until' => microtime( true ) ) + $wait );

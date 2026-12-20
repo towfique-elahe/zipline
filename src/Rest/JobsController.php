@@ -20,6 +20,7 @@ use Zipline\Jobs\Steps\SwapTables;
 use Zipline\Remote\Connections;
 use Zipline\Support\Archives;
 use Zipline\Support\Backups;
+use Zipline\Support\Compatibility;
 use Zipline\Support\Limits;
 use Zipline\Support\Settings;
 use Zipline\Support\Storage;
@@ -319,6 +320,12 @@ final class JobsController extends \WP_REST_Controller {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function create_item( $request ) {
+		$blocker = Compatibility::blocker();
+
+		if ( null !== $blocker ) {
+			return self::error( 'zipline_multisite', $blocker, 400 );
+		}
+
 		$type    = (string) $request['type'];
 		$options = $request['options'];
 		$schema  = self::options_schema( $type );
@@ -404,6 +411,12 @@ final class JobsController extends \WP_REST_Controller {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	private function start( string $type, array $options ) {
+		$blocker = Compatibility::blocker();
+
+		if ( null !== $blocker ) {
+			return self::error( 'zipline_multisite', $blocker, 400 );
+		}
+
 		$active = $this->store()->active();
 
 		if ( null !== $active ) {

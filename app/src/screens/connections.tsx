@@ -15,6 +15,7 @@ import {
   Trash2Icon,
 } from "lucide-react"
 
+import { ServerChecks } from "@/components/server-checks"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
   AlertDialog,
@@ -303,6 +304,12 @@ function ConnectedSite({ connection }: { connection: Connection }) {
       </p>
 
       {check.isSuccess && <CheckResult checked={check.data} />}
+      {check.isSuccess && (
+        <ServerChecks
+          checks={check.data.handshake.checks ?? []}
+          where={host(home)}
+        />
+      )}
       {check.isError && <ConnectError error={check.error} />}
       {remove.isError && (
         <p role="alert" className="text-sm text-destructive">

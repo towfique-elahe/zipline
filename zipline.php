@@ -77,15 +77,22 @@ function zipline_requirements_error() {
 }
 
 /**
- * Activation: refuse to activate on unsupported servers, otherwise prepare storage.
+ * Activation: refuse to activate on unsupported servers and on multisite
+ * networks (Zipline 1.0 moves single sites), otherwise prepare storage.
  *
  * @return void
  */
 function zipline_activate() {
-	if ( ! zipline_requirements_met() ) {
+	$zipline_problem = zipline_requirements_error();
+
+	if ( '' === $zipline_problem && is_multisite() ) {
+		$zipline_problem = __( 'Zipline 1.0 moves single sites only, and this is a multisite network. It cannot export, import, push or pull here.', 'zipline' );
+	}
+
+	if ( '' !== $zipline_problem ) {
 		deactivate_plugins( ZIPLINE_BASENAME );
 		wp_die(
-			esc_html( zipline_requirements_error() ),
+			esc_html( $zipline_problem ),
 			esc_html__( 'Zipline cannot be activated', 'zipline' ),
 			array( 'back_link' => true )
 		);

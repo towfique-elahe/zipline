@@ -1,6 +1,7 @@
 import {
   AlertCircleIcon,
   ArrowDownToLineIcon,
+  CircleCheckIcon,
   ArrowUpFromLineIcon,
   DatabaseIcon,
   DownloadIcon,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react"
 import { Bar, BarChart, Cell, XAxis } from "recharts"
 
+import { ServerChecks } from "@/components/server-checks"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -64,6 +66,7 @@ export function Overview() {
 
   return (
     <div className="flex flex-col gap-6">
+      <ServerChecks checks={site.data.checks ?? []} />
       <div className="grid gap-6 lg:grid-cols-3">
         <SiteCard site={site.data} />
         <SizeCard site={site.data} className="lg:col-span-2" />
@@ -104,6 +107,12 @@ function SiteCard({ site }: { site: SiteInfo }) {
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
+        {(site.checks ?? []).length === 0 && (
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <CircleCheckIcon className="size-4" />
+            Ready to move: nothing on this server stands in the way.
+          </div>
+        )}
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-4">
             <span className="text-muted-foreground">{label}</span>

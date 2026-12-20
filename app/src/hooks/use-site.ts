@@ -4,6 +4,16 @@ import { apiFetch } from "@/lib/api"
 
 export type SizePartKey = "database" | "media" | "plugins" | "themes"
 
+/**
+ * Something that may stop or slow a move on a server (see
+ * src/Support/Compatibility.php). Errors stop every job there.
+ */
+export type ServerCheck = {
+  id: string
+  level: "error" | "warning"
+  message: string
+}
+
 /** Response of GET /zipline/v1/site (see src/Rest/SiteController.php). */
 export type SiteInfo = {
   name: string
@@ -35,6 +45,7 @@ export type SiteInfo = {
   storage: {
     ready: boolean
   }
+  checks: ServerCheck[]
 }
 
 const SITE_KEY = ["site"] as const

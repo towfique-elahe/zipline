@@ -19,6 +19,7 @@ import {
 import { ArchiveLinkButton } from "@/components/archive-link"
 import { JobActivity, JobProgress } from "@/components/job-progress"
 import { RollbackJob } from "@/components/rollback-job"
+import { ServerChecks } from "@/components/server-checks"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
   AlertDialog,
@@ -317,7 +318,10 @@ function SetupForm({
   const target = mode === "push" ? remoteHost : thisHost
   const handshake = check.data?.handshake
   const remoteBusy = handshake?.job ?? null
-  const ready = check.isSuccess && !remoteBusy && !busy
+  const remoteBlocked = (handshake?.checks ?? []).some(
+    (item) => item.level === "error"
+  )
+  const ready = check.isSuccess && !remoteBusy && !remoteBlocked && !busy
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
@@ -399,6 +403,12 @@ function SetupForm({
             </div>
 
             {check.isError && <ConnectError error={check.error} />}
+            {handshake && (
+              <ServerChecks
+                checks={handshake.checks ?? []}
+                where={remoteHost}
+              />
+            )}
             {remoteBusy && (
               <Alert>
                 <AlertCircleIcon />

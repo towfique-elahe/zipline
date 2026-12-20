@@ -156,6 +156,21 @@ final class SiteController extends \WP_REST_Controller {
 						'ready' => $boolean,
 					),
 				),
+				'checks'      => array(
+					'type'        => 'array',
+					'description' => __( 'What may stop or slow a move on this server: errors stop every job, warnings explain what will be slower or not work.', 'zipline' ),
+					'items'       => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'      => $string,
+							'level'   => array(
+								'type' => 'string',
+								'enum' => array( 'error', 'warning' ),
+							),
+							'message' => $string,
+						),
+					),
+				),
 			),
 		);
 

@@ -18,6 +18,7 @@ use Zipline\Remote\RawBody;
 use Zipline\Remote\SiteKey;
 use Zipline\Support\ArchiveInUseException;
 use Zipline\Support\Archives;
+use Zipline\Support\Compatibility;
 use Zipline\Support\Limits;
 use Zipline\Support\Settings;
 use Zipline\Support\Storage;
@@ -298,6 +299,7 @@ final class RemoteController extends \WP_REST_Controller {
 					'id'      => $key?->id,
 					'expires' => $key?->expires,
 				),
+				'checks'    => Compatibility::checks( false ),
 				'time'      => time(),
 				'job'       => null === $active ? null : array(
 					'id'     => $active->id(),

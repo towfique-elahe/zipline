@@ -18,6 +18,7 @@ use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Bytes;
+use Zipline\Support\Compatibility;
 use Zipline\Support\Logger;
 use Zipline\Support\Storage;
 
@@ -98,6 +99,8 @@ final class ValidateArchive extends AbstractStep {
 		foreach ( $warnings as $warning ) {
 			$log->warning( $warning );
 		}
+
+		Compatibility::log_warnings( $log );
 
 		$job->set_state(
 			self::NAME,

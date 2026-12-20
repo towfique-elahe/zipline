@@ -159,6 +159,15 @@ Only the content folder travels (`wp-content`, plus plugins or uploads folders a
   - The final error says what stopped PHP and how to get past it.
 - **Guards:** memory is checked after every unit of work. PHP's time limit is extended (never lowered) to give the last unit room. `SAVEQUERIES` logs are dropped between slices.
 - **Browser:** the browser waits out the retry pause with a countdown and gives up on a tick after 90 s. It says the job may be stuck when another request holds it for 3 minutes without saving.
+- **Compatibility checks** (done in 5.2, `Support\Compatibility`). They are shown on the Overview screen, sent to the other site in the handshake (so the wizard, Connections and `wp zipline connection check` show them), and logged at the start of every export, import, push and pull.
+  - Errors stop every job: a multisite network, no storage folder, or under 100 MB of free disk. Multisite is checked first, before any other check, in the REST API and the CLI, and activation is refused on a network.
+  - Warnings:
+    - less free disk than the site
+    - no zlib
+    - less than 128 MB of memory after WordPress raises it for Zipline
+    - a time limit under 15 s that PHP can't extend
+    - outgoing requests blocked, or no cURL/OpenSSL for https
+    - MySQL < 5.7, MariaDB < 10.3, or SQLite integration < 2.1
 - **Export steps:**
   1. preflight (disk, versions, size estimate)
   2. scan files (a resumable SPL iterator that writes the list to a file)

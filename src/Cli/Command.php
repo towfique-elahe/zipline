@@ -35,6 +35,7 @@ use Zipline\Replace\TableReplacer;
 use Zipline\Support\Archives;
 use Zipline\Support\Backups;
 use Zipline\Support\Bytes;
+use Zipline\Support\Compatibility;
 use Zipline\Support\DownloadLinks;
 use Zipline\Support\Settings;
 use Zipline\Support\Storage;
@@ -1238,6 +1239,12 @@ final class Command {
 	 * @param array<string, string|bool> $assoc_args Options.
 	 */
 	private function remote_job( string $type, string $name, array $assoc_args ): void {
+		$blocker = Compatibility::blocker();
+
+		if ( null !== $blocker ) {
+			\WP_CLI::error( $blocker );
+		}
+
 		$connection = self::find_connection( $name );
 		$hello      = self::handshake( new Client( self::key_of( $connection ) ) );
 		$remote     = (string) ( $hello['site']['home'] ?? $connection['key']['api'] );
@@ -1245,6 +1252,12 @@ final class Command {
 		$there      = sprintf( '%s (%s)', $remote, (string) ( $hello['engine']['label'] ?? '?' ) );
 
 		Connections::touch( $connection['id'], $hello );
+
+		foreach ( (array) ( $hello['checks'] ?? array() ) as $check ) {
+			if ( is_array( $check ) && 'error' === ( $check['level'] ?? '' ) ) {
+				\WP_CLI::error( sprintf( 'Zipline cannot move sites on %s: %s', $remote, (string) ( $check['message'] ?? '' ) ) );
+			}
+		}
 
 		if ( is_array( $hello['job'] ?? null ) ) {
 			\WP_CLI::error( sprintf( '%s is busy with a %s (%s). Wait for it to finish, or cancel it there.', $remote, (string) ( $hello['job']['type'] ?? 'job' ), (string) ( $hello['job']['id'] ?? '' ) ) );
@@ -1416,6 +1429,12 @@ final class Command {
 				is_int( $free ) ? ', ' . Bytes::format( $free ) . ' free' : ''
 			)
 		);
+
+		foreach ( (array) ( $hello['checks'] ?? array() ) as $check ) {
+			if ( is_array( $check ) && is_string( $check['message'] ?? null ) ) {
+				\WP_CLI::warning( sprintf( 'On %s: %s', (string) ( $hello['site']['home'] ?? 'the other site' ), $check['message'] ) );
+			}
+		}
 	}
 
 	/**
@@ -1425,6 +1444,12 @@ final class Command {
 	 * @param array<string, mixed> $options Options.
 	 */
 	private static function start( string $type, array $options ): Job {
+		$blocker = Compatibility::blocker();
+
+		if ( null !== $blocker ) {
+			\WP_CLI::error( $blocker );
+		}
+
 		if ( ! Storage::ensure() ) {
 			\WP_CLI::error( 'Zipline cannot create its storage folder. Check that wp-content is writable.' );
 		}
