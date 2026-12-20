@@ -767,8 +767,8 @@ final class JobsController extends \WP_REST_Controller {
 		);
 
 		if ( Pipelines::PULL === $type ) {
-			$host             = (string) wp_parse_url( (string) ( $found['site']['home'] ?? $found['key']['api'] ), PHP_URL_HOST );
-			$clean['archive'] = Storage::path( 'uploads/' . Archives::unique_name( 'pull-' . $host . '-' . gmdate( 'Ymd-His' ) . '.zipline' ) );
+			$home             = (string) ( $found['site']['home'] ?? '' );
+			$clean['archive'] = Archives::pull_path( '' !== $home ? $home : $found['key']['api'] );
 		}
 
 		return $clean;

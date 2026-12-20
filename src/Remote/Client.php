@@ -206,8 +206,7 @@ final class Client {
 		$code    = is_array( $error ) && is_string( $error['code'] ?? null ) ? $error['code'] : null;
 		$message = is_array( $error ) && is_string( $error['message'] ?? null ) ? $error['message'] : '';
 		$data    = is_array( $error ) && is_array( $error['data'] ?? null ) ? $error['data'] : array();
-		$port    = wp_parse_url( $this->key->api, PHP_URL_PORT );
-		$host    = (string) wp_parse_url( $this->key->api, PHP_URL_HOST ) . ( is_int( $port ) ? ':' . $port : '' );
+		$host    = self::host( $this->key->api );
 
 		if ( $genuine && $status >= 200 && $status < 300 ) {
 			return $answer;
@@ -273,6 +272,17 @@ final class Client {
 	}
 
 	/**
+	 * A site's host for messages, with its port when it has one ("127.0.0.1:8893").
+	 *
+	 * @param string $url Address.
+	 */
+	private static function host( string $url ): string {
+		$port = wp_parse_url( $url, PHP_URL_PORT );
+
+		return (string) wp_parse_url( $url, PHP_URL_HOST ) . ( is_int( $port ) ? ':' . $port : '' );
+	}
+
+	/**
 	 * Sends a request with the WordPress HTTP API.
 	 *
 	 * Redirects are not followed: a POST that is redirected loses its body,
@@ -302,7 +312,7 @@ final class Client {
 		if ( is_wp_error( $response ) ) {
 			throw new RemoteException(
 				'zipline_remote_unreachable',
-				sprintf( 'Could not reach %s: %s', (string) wp_parse_url( $url, PHP_URL_HOST ), $response->get_error_message() ),
+				sprintf( 'Could not reach %s: %s.', self::host( $url ), rtrim( $response->get_error_message(), '.' ) ),
 				0
 			);
 		}

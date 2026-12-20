@@ -25,6 +25,11 @@ use Zipline\Jobs\Pipelines;
 use Zipline\Jobs\Steps\ArchiveFiles;
 use Zipline\Jobs\Steps\SwapTables;
 use Zipline\Jobs\Steps\WriteManifest;
+use Zipline\Remote\Client;
+use Zipline\Remote\ConnectionKey;
+use Zipline\Remote\Connections;
+use Zipline\Remote\RemoteException;
+use Zipline\Remote\SiteKey;
 use Zipline\Replace\ReplacePairs;
 use Zipline\Replace\TableReplacer;
 use Zipline\Support\Archives;
@@ -50,8 +55,14 @@ defined( 'ABSPATH' ) || exit;
  *     $ wp zipline import furnible.zipline --dry-run
  *     $ wp zipline import furnible.zipline
  *
- *     # Undo the database part of the last import
+ *     # Undo the last import
  *     $ wp zipline rollback
+ *
+ *     # Or move it directly: create a key on the live site…
+ *     $ wp zipline connection create-key
+ *     # …add it in Studio, then push (or pull)
+ *     $ studio wp zipline connection add --label=live < key.txt
+ *     $ studio wp zipline push live
  *
  * @phpstan-import-type Cursor from Importer as ImportCursor
  * @phpstan-import-type Cursor from TableReplacer as ReplaceCursor
@@ -254,7 +265,7 @@ final class Command {
 	}
 
 	/**
-	 * Lists Zipline jobs (exports, imports, checks), newest first.
+	 * Lists Zipline jobs (exports, imports, checks, pushes, pulls, rollbacks), newest first.
 	 *
 	 * ## OPTIONS
 	 *
@@ -554,8 +565,359 @@ final class Command {
 	}
 
 	/**
-	 * Undoes the most recent import: puts back the files it replaced, removes
-	 * the files it added, and restores the database from before it.
+	 * Sends this site to another Zipline site and has it imported there.
+	 *
+	 * Checks the other site first, exports this one, sends the archive in
+	 * signed pieces (an interrupted push carries on with `wp zipline resume`),
+	 * then runs the import there and follows it. The other site keeps a backup:
+	 * undo with `wp zipline undo-push`.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <connection>
+	 * : The other site: a connection id, name or host, as `wp zipline connection list` shows.
+	 *
+	 * [--skip-media]
+	 * : Leave out wp-content/uploads.
+	 *
+	 * [--skip-inactive-plugins]
+	 * : Leave out plugins that are switched off.
+	 *
+	 * [--skip-inactive-themes]
+	 * : Leave out themes other than the active one and its parent.
+	 *
+	 * [--skip-spam]
+	 * : Leave out spam and trashed comments.
+	 *
+	 * [--skip-revisions]
+	 * : Leave out post revisions.
+	 *
+	 * [--skip-transients]
+	 * : Leave out cached transients.
+	 *
+	 * [--exclude-paths=<patterns>]
+	 * : Comma-separated paths to leave out. Default: the exclusions from Settings.
+	 *
+	 * [--replace-guids]
+	 * : Also update post GUIDs on the other site.
+	 *
+	 * [--keep-archive]
+	 * : Keep the archive on this site afterwards.
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     $ studio wp zipline push live
+	 *     $ studio wp zipline push example.com --skip-revisions --yes
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Options.
+	 * @phpstan-param list<string> $args
+	 * @phpstan-param array<string, string|bool> $assoc_args
+	 */
+	public function push( array $args, array $assoc_args ): void {
+		$this->remote_job( Pipelines::PUSH, (string) ( $args[0] ?? '' ), $assoc_args );
+	}
+
+	/**
+	 * Replaces this site with another Zipline site.
+	 *
+	 * Checks the other site first, has it export itself, downloads the
+	 * archive in signed pieces (an interrupted pull carries on with
+	 * `wp zipline resume`), then imports it here like `wp zipline import`.
+	 * This site's database and replaced files are kept as a backup: undo with
+	 * `wp zipline rollback`.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <connection>
+	 * : The other site: a connection id, name or host, as `wp zipline connection list` shows.
+	 *
+	 * [--skip-media]
+	 * : Leave out the other site's wp-content/uploads.
+	 *
+	 * [--skip-inactive-plugins]
+	 * : Leave out its plugins that are switched off.
+	 *
+	 * [--skip-inactive-themes]
+	 * : Leave out its themes other than the active one and its parent.
+	 *
+	 * [--skip-spam]
+	 * : Leave out its spam and trashed comments.
+	 *
+	 * [--skip-revisions]
+	 * : Leave out its post revisions.
+	 *
+	 * [--skip-transients]
+	 * : Leave out its cached transients.
+	 *
+	 * [--exclude-paths=<patterns>]
+	 * : Comma-separated paths to leave out, besides the other site's own default exclusions.
+	 *
+	 * [--replace-guids]
+	 * : Also update post GUIDs here.
+	 *
+	 * [--keep-archive]
+	 * : Keep the downloaded archive afterwards.
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     $ studio wp zipline pull live
+	 *     $ studio wp zipline pull example.com --skip-media --yes
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Options.
+	 * @phpstan-param list<string> $args
+	 * @phpstan-param array<string, string|bool> $assoc_args
+	 */
+	public function pull( array $args, array $assoc_args ): void {
+		$this->remote_job( Pipelines::PULL, (string) ( $args[0] ?? '' ), $assoc_args );
+	}
+
+	/**
+	 * Undoes a push: the other site gets back its previous database and files.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<job>]
+	 * : The push job, as `wp zipline jobs` lists. Default: the newest finished push.
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     $ studio wp zipline undo-push
+	 *
+	 * @subcommand undo-push
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Options.
+	 * @phpstan-param list<string> $args
+	 * @phpstan-param array<string, string|bool> $assoc_args
+	 */
+	public function undo_push( array $args, array $assoc_args ): void {
+		$push = null;
+
+		if ( isset( $args[0] ) ) {
+			$push = self::find_job( $args[0] );
+		} else {
+			foreach ( ( new JobStore() )->all() as $candidate ) {
+				if ( Pipelines::PUSH === $candidate->type() && Job::DONE === $candidate->status() ) {
+					$push = $candidate;
+					break;
+				}
+			}
+		}
+
+		$result = null === $push ? array() : Pipelines::result( $push );
+
+		if ( null === $push || Pipelines::PUSH !== $push->type() || Job::DONE !== $push->status() || empty( $result['swapped'] ) || ! is_string( $result['remoteJob'] ?? null ) ) {
+			\WP_CLI::error( 'There is no finished push to undo. See: wp zipline jobs' );
+		}
+
+		$connection = (string) $push->option( 'connection', '' );
+
+		if ( null === Connections::get( $connection ) ) {
+			\WP_CLI::error( 'The connection this push used has been removed. Add the other site again, or undo the import there with `wp zipline rollback`.' );
+		}
+
+		$home = (string) ( $result['remote']['home'] ?? 'the other site' );
+
+		\WP_CLI::confirm( sprintf( 'Undo the push to %s from %s? It gets back its previous database and files; anything changed there since is lost.', $home, gmdate( 'Y-m-d H:i', (int) $push->summary()['created'] ) . ' UTC' ), $assoc_args );
+
+		$started = microtime( true );
+		$job     = self::follow(
+			self::start(
+				Pipelines::UNDO_PUSH,
+				array(
+					'connection' => $connection,
+					'remote_job' => (string) $result['remoteJob'],
+				)
+			)
+		);
+
+		self::report( $job, $started, null );
+	}
+
+	/**
+	 * Manages this site's connection key and the sites it pushes to and pulls from.
+	 *
+	 * The site that can be reached (usually the live one) creates a key; the
+	 * site that starts pushes and pulls (usually WordPress Studio) adds it.
+	 * A key gives full control over the site that made it: pass it on STDIN
+	 * rather than as an argument, so it stays out of your shell history.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<action>]
+	 * : What to do.
+	 * ---
+	 * default: list
+	 * options:
+	 *   - list
+	 *   - add
+	 *   - check
+	 *   - remove
+	 *   - create-key
+	 *   - revoke-key
+	 * ---
+	 *
+	 * [<value>]
+	 * : For add: the key, or - (the default) to read it from STDIN. For check and remove: a connection id, name or host.
+	 *
+	 * [--label=<name>]
+	 * : For add: a name for the connection. Default: the other site's name.
+	 *
+	 * [--expires=<lifetime>]
+	 * : For create-key: when the key stops working.
+	 * ---
+	 * default: never
+	 * options:
+	 *   - never
+	 *   - 1h
+	 *   - 1d
+	 *   - 7d
+	 *   - 30d
+	 * ---
+	 *
+	 * [--porcelain]
+	 * : For create-key: print only the key.
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation when replacing or revoking the key, or removing a connection.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     # On the live site
+	 *     $ wp zipline connection create-key --expires=1d
+	 *
+	 *     # In Studio
+	 *     $ pbpaste | studio wp zipline connection add --label=live
+	 *     $ studio wp zipline connection check live
+	 *     $ studio wp zipline connection list
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Options.
+	 * @phpstan-param list<string> $args
+	 * @phpstan-param array<string, string|bool> $assoc_args
+	 */
+	public function connection( array $args, array $assoc_args ): void {
+		$action = $args[0] ?? 'list';
+		$value  = $args[1] ?? null;
+
+		switch ( $action ) {
+			case 'create-key':
+				self::create_key( $assoc_args );
+				return;
+
+			case 'revoke-key':
+				if ( null === SiteKey::get() ) {
+					\WP_CLI::log( 'This site has no key: no other site can connect to it.' );
+					return;
+				}
+				\WP_CLI::confirm( 'Revoke this site’s key? No other site can push to or pull from it until you create a new one.', $assoc_args );
+				SiteKey::revoke();
+				\WP_CLI::success( 'Revoked. No other site can connect to this one.' );
+				return;
+
+			case 'add':
+				$text = null === $value || '-' === $value ? (string) file_get_contents( 'php://stdin' ) : $value; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading the key from STDIN.
+
+				try {
+					$key = ConnectionKey::decode( $text );
+				} catch ( RemoteException $e ) {
+					\WP_CLI::error( $e->getMessage() );
+				}
+
+				if ( $key->expired() ) {
+					\WP_CLI::error( 'This key has expired. Create a new one on the other site.' );
+				}
+
+				$hello = self::handshake( new Client( $key ) );
+
+				if ( untrailingslashit( (string) ( $hello['site']['home'] ?? '' ) ) === untrailingslashit( home_url() ) ) {
+					\WP_CLI::error( 'This is this site’s own key. Add the key of the other site.' );
+				}
+
+				$connection = Connections::save( $key, $hello, (string) ( $assoc_args['label'] ?? '' ) );
+
+				self::print_remote( $hello );
+				\WP_CLI::success( sprintf( 'Added %s (%s). Push with `wp zipline push %s`, pull with `wp zipline pull %s`.', Connections::present( $connection )['label'], $connection['id'], $connection['id'], $connection['id'] ) );
+
+				if ( ! str_starts_with( strtolower( $key->api ), 'https://' ) ) {
+					\WP_CLI::warning( 'This connection is not encrypted (http). Requests are signed, so nobody can change them, but the site’s data could be read on the way.' );
+				}
+				return;
+
+			case 'check':
+				$connection = self::find_connection( (string) $value );
+				$hello      = self::handshake( new Client( self::key_of( $connection ) ) );
+
+				Connections::touch( $connection['id'], $hello );
+				self::print_remote( $hello );
+
+				if ( is_array( $hello['job'] ?? null ) ) {
+					\WP_CLI::warning( sprintf( 'It is busy with a %s (%s).', (string) ( $hello['job']['type'] ?? 'job' ), (string) ( $hello['job']['id'] ?? '' ) ) );
+				}
+
+				\WP_CLI::success( 'Connected: the other site answered with a valid signature.' );
+				return;
+
+			case 'remove':
+				$connection = self::find_connection( (string) $value );
+				$label      = (string) Connections::present( $connection )['label'];
+
+				\WP_CLI::confirm( sprintf( 'Remove %s? This site forgets its key; the other site is not changed.', $label ), $assoc_args );
+				Connections::remove( $connection['id'] );
+				\WP_CLI::success( sprintf( 'Removed %s.', $label ) );
+				return;
+
+			default:
+				$key = SiteKey::describe( SiteKey::get() );
+
+				\WP_CLI::log(
+					! $key['exists'] ? 'This site’s key: none (no other site can connect to it).' : sprintf(
+						'This site’s key: %s, %s.',
+						(string) $key['id'],
+						null === $key['expires'] ? 'never expires' : sprintf( '%s %s UTC', $key['expired'] ? 'expired' : 'expires', gmdate( 'Y-m-d H:i', (int) $key['expires'] ) )
+					)
+				);
+
+				$items = array();
+
+				foreach ( Connections::all() as $connection ) {
+					$shown   = Connections::present( $connection );
+					$items[] = array(
+						'id'        => $shown['id'],
+						'name'      => $shown['label'],
+						'site'      => '' !== (string) ( $shown['site']['home'] ?? '' ) ? (string) $shown['site']['home'] : $shown['api'],
+						'engine'    => (string) ( $shown['site']['engine'] ?? '' ),
+						'zipline'   => (string) ( $shown['site']['zipline'] ?? '' ),
+						'encrypted' => $shown['secure'] ? 'yes' : 'no',
+						'checked'   => $shown['checked'] ? gmdate( 'Y-m-d H:i', (int) $shown['checked'] ) . ' UTC' : '-',
+					);
+				}
+
+				if ( array() === $items ) {
+					\WP_CLI::log( 'No connections. Add one with: wp zipline connection add' );
+					return;
+				}
+
+				\WP_CLI\Utils\format_items( 'table', $items, array( 'id', 'name', 'site', 'engine', 'zipline', 'encrypted', 'checked' ) );
+		}
+	}
+
+	/**
+	 * Undoes the most recent import or pull, restoring the database and files.
+	 *
+	 * Puts back the files it replaced, removes the files it added, and
+	 * restores the database from before it.
 	 *
 	 * Only the newest backup can be rolled back to; roll back later imports
 	 * first. Runs as a job, so an interrupted rollback continues with
@@ -730,8 +1092,7 @@ final class Command {
 	}
 
 	/**
-	 * Lists the backups imports keep (database tables and replaced files), or
-	 * deletes one.
+	 * Lists the backups imports keep (tables and replaced files), or deletes one.
 	 *
 	 * ## OPTIONS
 	 *
@@ -869,6 +1230,195 @@ final class Command {
 	}
 
 	/**
+	 * Runs a push or pull: checks the other site, says what will happen,
+	 * asks, then runs the job.
+	 *
+	 * @param string                     $type       Pipelines::PUSH or Pipelines::PULL.
+	 * @param string                     $name       Connection id, name or host.
+	 * @param array<string, string|bool> $assoc_args Options.
+	 */
+	private function remote_job( string $type, string $name, array $assoc_args ): void {
+		$connection = self::find_connection( $name );
+		$hello      = self::handshake( new Client( self::key_of( $connection ) ) );
+		$remote     = (string) ( $hello['site']['home'] ?? $connection['key']['api'] );
+		$here       = sprintf( '%s (%s)', home_url(), EngineDetector::detect()->label() );
+		$there      = sprintf( '%s (%s)', $remote, (string) ( $hello['engine']['label'] ?? '?' ) );
+
+		Connections::touch( $connection['id'], $hello );
+
+		if ( is_array( $hello['job'] ?? null ) ) {
+			\WP_CLI::error( sprintf( '%s is busy with a %s (%s). Wait for it to finish, or cancel it there.', $remote, (string) ( $hello['job']['type'] ?? 'job' ), (string) ( $hello['job']['id'] ?? '' ) ) );
+		}
+
+		\WP_CLI::log( 'From: ' . ( Pipelines::PUSH === $type ? $here : $there ) );
+		\WP_CLI::log( 'To:   ' . ( Pipelines::PUSH === $type ? $there : $here ) );
+
+		\WP_CLI::confirm(
+			Pipelines::PUSH === $type
+				? sprintf( 'Replace %s with this site? Its database is replaced and its wp-content files are overwritten; it keeps a backup (undo with `wp zipline undo-push`).', $remote )
+				: sprintf( 'Replace this site with %s? The database is replaced and wp-content files are overwritten; this site keeps a backup (undo with `wp zipline rollback`).', $remote ),
+			$assoc_args
+		);
+
+		$options = array(
+			'connection'    => $connection['id'],
+			'replace_guids' => ! empty( $assoc_args['replace-guids'] ),
+			'keep_archive'  => ! empty( $assoc_args['keep-archive'] ),
+			'exclude'       => isset( $assoc_args['exclude-paths'] ) ? self::list_option( $assoc_args, 'exclude-paths' ) : ( Pipelines::PUSH === $type ? Settings::get()['exclude'] : array() ),
+		);
+
+		foreach ( self::EXPORT_FLAGS as $flag ) {
+			$options[ str_replace( '-', '_', $flag ) ] = ! empty( $assoc_args[ $flag ] );
+		}
+
+		if ( Pipelines::PULL === $type ) {
+			$options['archive'] = Archives::pull_path( $remote );
+		}
+
+		$started = microtime( true );
+		$job     = self::follow( self::start( $type, $options ) );
+
+		self::report( $job, $started, null );
+	}
+
+	/**
+	 * Creates this site's key and prints it.
+	 *
+	 * @param array<string, string|bool> $assoc_args Options.
+	 */
+	private static function create_key( array $assoc_args ): void {
+		$lifetimes = array(
+			'never' => 0,
+			'1h'    => 3600,
+			'1d'    => 86400,
+			'7d'    => 604800,
+			'30d'   => 2592000,
+		);
+		$expires   = (string) ( $assoc_args['expires'] ?? 'never' );
+
+		if ( ! isset( $lifetimes[ $expires ] ) ) {
+			\WP_CLI::error( 'Use --expires=never, 1h, 1d, 7d or 30d.' );
+		}
+
+		if ( null !== SiteKey::get() ) {
+			\WP_CLI::confirm( 'Replace this site’s key? Sites using the current key can no longer connect until you add the new one there.', $assoc_args );
+		}
+
+		$key = SiteKey::create( $lifetimes[ $expires ] );
+
+		if ( ! empty( $assoc_args['porcelain'] ) ) {
+			\WP_CLI::line( $key->encode() );
+			return;
+		}
+
+		\WP_CLI::line( $key->encode() );
+		\WP_CLI::success(
+			sprintf(
+				'Created key %s%s. Add it on the other site (Connections screen, or `wp zipline connection add`). It is not shown again, and whoever has it can replace this site.',
+				$key->id,
+				null === $key->expires ? '' : sprintf( ', which stops working at %s UTC', gmdate( 'Y-m-d H:i', $key->expires ) )
+			)
+		);
+	}
+
+	/**
+	 * A connection by id, name or host, or stops with the list.
+	 *
+	 * @param string $name Id, name or host.
+	 * @return array<string, mixed>
+	 * @phpstan-return array{id: string, label: string, key: array{api: string, id: string, secret: string, expires: int|null, created: int}, added: int, checked: int, site: array<string, mixed>}
+	 */
+	private static function find_connection( string $name ): array {
+		$all  = Connections::all();
+		$name = strtolower( trim( $name ) );
+
+		if ( array() === $all ) {
+			\WP_CLI::error( 'There are no connections. Add one with: wp zipline connection add' );
+		}
+
+		$found = array();
+
+		foreach ( $all as $connection ) {
+			$shown = Connections::present( $connection );
+			$home  = (string) ( $connection['site']['home'] ?? '' );
+			$names = array(
+				$connection['id'],
+				strtolower( (string) $shown['label'] ),
+				strtolower( (string) wp_parse_url( '' !== $home ? $home : $connection['key']['api'], PHP_URL_HOST ) ),
+				strtolower( untrailingslashit( $home ) ),
+			);
+
+			$port = wp_parse_url( '' !== $home ? $home : $connection['key']['api'], PHP_URL_PORT );
+			if ( is_int( $port ) ) {
+				$names[] = $names[2] . ':' . $port;
+			}
+
+			if ( '' !== $name && in_array( $name, $names, true ) ) {
+				$found[ $connection['id'] ] = $connection;
+			}
+		}
+
+		if ( 1 !== count( $found ) ) {
+			\WP_CLI::error( sprintf( '%s. See: wp zipline connection list', array() === $found ? sprintf( 'No connection matches "%s"', $name ) : sprintf( 'More than one connection matches "%s"; use its id', $name ) ) );
+		}
+
+		return array_values( $found )[0];
+	}
+
+	/**
+	 * A connection's key.
+	 *
+	 * @param array<string, mixed> $connection Connection, as find_connection() returns it.
+	 */
+	private static function key_of( array $connection ): ConnectionKey {
+		$key = ConnectionKey::from_array( $connection['key'] ?? null );
+
+		if ( null === $key ) {
+			\WP_CLI::error( 'This connection’s key is damaged. Remove it and add the other site again.' );
+		}
+
+		return $key;
+	}
+
+	/**
+	 * A handshake, or stops with the reason (and the file fallback when the
+	 * other site cannot be reached as a Zipline site).
+	 *
+	 * @param Client $client Client.
+	 * @return array<string, mixed>
+	 */
+	private static function handshake( Client $client ): array {
+		try {
+			return $client->handshake();
+		} catch ( RemoteException $e ) {
+			$fallback = in_array( $e->error, array( 'zipline_remote_unreachable', 'zipline_remote_unexpected', 'zipline_remote_unsigned_answer', 'zipline_remote_missing', 'zipline_remote_moved', 'zipline_remote_protocol' ), true );
+
+			\WP_CLI::error( rtrim( $e->getMessage(), '.' ) . '.' . ( $fallback ? ' You can still move the site with a file: `wp zipline export` on one side, `wp zipline import` on the other.' : '' ) );
+		}
+	}
+
+	/**
+	 * Prints what a handshake says about the other site.
+	 *
+	 * @param array<string, mixed> $hello Handshake.
+	 */
+	private static function print_remote( array $hello ): void {
+		$free = $hello['storage']['free'] ?? null;
+
+		\WP_CLI::log(
+			sprintf(
+				'Other site: %s (%s, WordPress %s, PHP %s, Zipline %s%s)',
+				(string) ( $hello['site']['home'] ?? '?' ),
+				(string) ( $hello['engine']['label'] ?? '?' ),
+				(string) ( $hello['wordpress'] ?? '?' ),
+				(string) ( $hello['php'] ?? '?' ),
+				(string) ( $hello['zipline'] ?? '?' ),
+				is_int( $free ) ? ', ' . Bytes::format( $free ) . ' free' : ''
+			)
+		);
+	}
+
+	/**
 	 * Creates a job, or stops with advice when another one is in progress.
 	 *
 	 * @param string               $type    Job type.
@@ -958,7 +1508,13 @@ final class Command {
 	private static function report( Job $job, float $started, ?string $move_to ): void {
 		if ( Job::FAILED === $job->status() ) {
 			$swapped = null !== $job->state( SwapTables::NAME );
-			\WP_CLI::error( sprintf( '%s failed: %s%s', ucfirst( $job->type() ), (string) $job->error(), Pipelines::IMPORT === $job->type() && ! $swapped ? ' This site’s database was not changed.' : '' ) );
+			$kept    = Pipelines::PUSH === $job->type() ? ( Pipelines::result( $job )['archive'] ?? null ) : null;
+
+			if ( is_array( $kept ) ) {
+				\WP_CLI::log( sprintf( 'The archive is kept here, so you can still move the site by file: %s', (string) Archives::find( (string) $kept['name'] ) ) );
+			}
+
+			\WP_CLI::error( sprintf( '%s failed: %s%s', ucfirst( str_replace( '_', ' ', $job->type() ) ), (string) $job->error(), in_array( $job->type(), array( Pipelines::IMPORT, Pipelines::PULL ), true ) && ! $swapped ? ' This site’s database was not changed.' : '' ) );
 		}
 
 		if ( Job::CANCELLED === $job->status() ) {
@@ -985,6 +1541,28 @@ final class Command {
 					$archive
 				)
 			);
+			return;
+		}
+
+		if ( Pipelines::PUSH === $job->type() ) {
+			$remote = (string) ( $result['remote']['home'] ?? 'the other site' );
+
+			\WP_CLI::success( sprintf( 'Pushed to %s in %s. Log in there with this site’s accounts.', $remote, self::elapsed( $started ) ) );
+			\WP_CLI::log( sprintf( '%s kept its previous database and the files the push replaced. Undo with: wp zipline undo-push %s', $remote, $job->id() ) );
+			return;
+		}
+
+		if ( Pipelines::UNDO_PUSH === $job->type() ) {
+			\WP_CLI::success( sprintf( 'Undid the push in %s: %s has its previous database back, %s files put back and %s removed. Log in there with its own accounts.', self::elapsed( $started ), (string) ( $result['remote']['home'] ?? 'the other site' ), number_format( (int) $result['restored'] ), number_format( (int) $result['removed'] ) ) );
+			return;
+		}
+
+		if ( Pipelines::PULL === $job->type() ) {
+			\WP_CLI::success( sprintf( 'Pulled %s in %s. Log in with a user account from that site.', (string) ( $result['remote']['home'] ?? 'the other site' ), self::elapsed( $started ) ) );
+
+			if ( ! empty( $result['backup'] ) ) {
+				\WP_CLI::log( sprintf( 'The previous database and the replaced files are kept as backup %1$s. Undo with: wp zipline rollback %1$s', (string) $result['backup'] ) );
+			}
 			return;
 		}
 

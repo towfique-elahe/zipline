@@ -250,6 +250,13 @@ In Studio these run as `studio wp zipline …`. The commands run the same job st
 - `wp zipline rollback [<backup>]` and `backups [--delete=<backup>]` manage the database backups imports keep.
 - Push, pull and connection commands arrive in M4.6.
 
+Done in 4.6 for push and pull:
+- `wp zipline connection [list|add|check|remove|create-key|revoke-key]`. `add` reads the key from STDIN by default, so it stays out of shell history. `create-key --expires=… --porcelain` prints only the key. Connections can be named by id, name, host or host:port.
+- `wp zipline push <connection>` and `wp zipline pull <connection>` take the export flags plus `--replace-guids`, `--keep-archive` and `--yes`. They handshake and show From/To before asking, then run the job with live output.
+- `wp zipline undo-push [<job>]` undoes a push; `wp zipline rollback` undoes a pull.
+- An interrupted push or pull carries on with `wp zipline resume`.
+- When the other site can't be reached as a Zipline site, the error says how to move the site by file instead. A failed push prints where its archive is kept.
+
 ## 10. Admin UI: React plus shadcn, preset `b6sUj34d9`
 
 **Stack:**

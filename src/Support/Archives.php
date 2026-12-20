@@ -141,6 +141,18 @@ final class Archives {
 	}
 
 	/**
+	 * Where a pull downloads the other site's archive: a new name in the
+	 * uploads folder, such as uploads/pull-example.com-20261221-101500.zipline.
+	 *
+	 * @param string $address The other site's address (its home URL, or its API address).
+	 */
+	public static function pull_path( string $address ): string {
+		$host = (string) wp_parse_url( $address, PHP_URL_HOST );
+
+		return Storage::path( 'uploads/' . self::unique_name( 'pull-' . ( '' !== $host ? $host : 'site' ) . '-' . gmdate( 'Ymd-His' ) . '.zipline' ) );
+	}
+
+	/**
 	 * A safe file name for an archive someone uploads, not yet used in the
 	 * storage folder: "My Site (2).zipline" becomes "My-Site-2.zipline", then
 	 * "My-Site-2-2.zipline" if that is taken.
