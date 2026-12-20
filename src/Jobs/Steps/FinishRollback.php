@@ -44,7 +44,7 @@ final class FinishRollback extends AbstractStep {
 		$prefix = (string) $job->option( 'backup', '' );
 		$record = SwapRecords::all()[ $prefix ] ?? null;
 
-		FinishImport::refresh_site();
+		FinishImport::refresh_site( $log );
 
 		if ( null !== $record && null !== $record['job'] ) {
 			Backups::snapshot( $record['job'] )->delete();

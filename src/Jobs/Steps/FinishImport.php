@@ -10,6 +10,8 @@ declare( strict_types=1 );
 
 namespace Zipline\Jobs\Steps;
 
+use Zipline\Compat\Context;
+use Zipline\Compat\PostProcessors;
 use Zipline\Database\Importer;
 use Zipline\Database\Target\Targets;
 use Zipline\Jobs\Job;
@@ -25,8 +27,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * - transients are deleted (they cache HTML, API answers and URLs of the old site);
  * - rewrite rules are cleared, so WordPress rebuilds permalinks on the next request;
- * - Elementor's generated CSS is cleared (it embeds absolute image URLs) and
- *   is regenerated on the next page view;
+ * - plugins are tidied up (Compat\PostProcessors): Elementor's generated CSS,
+ *   WooCommerce's Action Scheduler queue, and page caches;
  * - the object cache is flushed;
  * - the working files and the import's progress table are removed.
  *
@@ -51,7 +53,7 @@ final class FinishImport extends AbstractStep {
 	 * @param Logger $log      Log.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
-		[ $transients, $elementor ] = self::refresh_site();
+		$transients = self::refresh_site( $log, RewriteData::pairs( ValidateArchive::manifest( $job ) ) );
 
 		$import = $job->state( ImportDatabase::NAME );
 		if ( null !== $import ) {
@@ -65,7 +67,7 @@ final class FinishImport extends AbstractStep {
 
 		self::remove( $this->work_file( $job, UnpackDatabase::DUMP_FILE ) );
 
-		$log->info( sprintf( 'Cleared %d cached transients and %d Elementor CSS records; permalinks rebuild on the next visit.', $transients, $elementor ) );
+		$log->info( sprintf( 'Cleared %d cached transients; permalinks rebuild on the next visit.', $transients ) );
 
 		// Zipline's own options, settings included, survive the swap (see TableSwapper).
 		$keep = Settings::get()['keep_backups'];
@@ -79,25 +81,29 @@ final class FinishImport extends AbstractStep {
 
 	/**
 	 * Clears what the site's database or files cached about the site it was
-	 * before: transients, rewrite rules, Elementor's generated CSS, and the
-	 * object cache. Used after an import and after a rollback.
+	 * before (transients, rewrite rules, the object cache) and lets each
+	 * post-processor tidy up its plugin. Used after an import and after a
+	 * rollback.
 	 *
-	 * @return array{0: int, 1: int} Transients and Elementor CSS records removed.
+	 * @param Logger|null           $log   Log for what the post-processors did.
+	 * @param array<string, string> $pairs Address rewrites the import made (none after a rollback).
+	 * @return int Transients removed.
 	 */
-	public static function refresh_site(): array {
+	public static function refresh_site( ?Logger $log = null, array $pairs = array() ): int {
 		global $wpdb;
 
 		$transients = (int) $wpdb->query( "DELETE FROM {$wpdb->options} WHERE `option_name` LIKE '\\\\_transient\\\\_%' OR `option_name` LIKE '\\\\_site\\\\_transient\\\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE `option_name` IN ('rewrite_rules', '_elementor_global_css', 'elementor-custom-breakpoints-files')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
-		$elementor = (int) $wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE `meta_key` IN ('_elementor_css', '_elementor_element_cache', '_elementor_page_assets')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE `option_name` = 'rewrite_rules'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
 
 		$uploads = wp_upload_dir( null, false );
-		foreach ( (array) glob( $uploads['basedir'] . '/elementor/css/*.css' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+
+		PostProcessors::run(
+			new Context( Targets::current(), $wpdb->prefix, WP_CONTENT_DIR, (string) $uploads['basedir'], $pairs, wp_get_environment_type() ),
+			$log
+		);
 
 		wp_cache_flush();
 
-		return array( $transients, $elementor );
+		return $transients;
 	}
 }

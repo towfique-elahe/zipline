@@ -122,6 +122,10 @@ Only the content folder travels (`wp-content`, plus plugins or uploads folders a
    - Regenerate Elementor CSS by clearing `_elementor_css` meta and `uploads/elementor/css`.
    - Clear WooCommerce transients.
    - Show the message: "log in with the source site's credentials".
+   - Done in 5.1 as `Compat\PostProcessors`, run after every import, pull and rollback. A failing one only warns.
+     - **Elementor:** clears generated CSS (meta, options, `uploads/elementor/css`) and lets Elementor clear its own cache when it runs. It rewrites the address inside locally stored Google Fonts CSS rather than deleting it, which would need a download.
+     - **WooCommerce:** releases Action Scheduler claims left by the old server's runners (in-progress actions are left to Action Scheduler's timeout, so nothing runs twice) and deletes its lock options. It queues a shop permalink flush and warns when HPOS is on but `wc_orders` is missing. On a non-production site it warns about active webhooks and scheduled subscription payments that could reach real services.
+     - **Page caches:** calls the purge function or action of WP Rocket, W3TC, WP Super Cache, LiteSpeed, WP Fastest Cache, SiteGround, Cache Enabler, Breeze, Autoptimize, Hummingbird, Nginx Helper and WP Engine when they run. Whether or not they run, it empties their known cache folders in wp-content, because the host's `advanced-cache.php` stays and would serve the old site's pages. It empties only listed folders and never follows links.
 
 ## 5. Archive format: `.zipline`
 
