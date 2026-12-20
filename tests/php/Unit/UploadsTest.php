@@ -11,6 +11,8 @@ declare( strict_types=1 );
 namespace Zipline\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Zipline\Archive\Manifest;
+use Zipline\Archive\Writer;
 use Zipline\Support\Archives;
 use Zipline\Support\UploadException;
 use Zipline\Support\Uploads;
@@ -56,21 +58,22 @@ final class UploadsTest extends TestCase {
 	}
 
 	/**
-	 * Chunks in order become an archive with the same bytes.
+	 * Chunks in order, each with its checksum, become an archive with the same bytes.
 	 */
 	public function test_chunks_become_an_archive(): void {
-		$bytes  = random_bytes( 10000 );
+		$bytes  = $this->archive_bytes();
 		$upload = $this->uploads->create( 'My Site (2).zipline', strlen( $bytes ) );
 
 		$this->assertSame( 0, $upload['offset'] );
 
 		$offset = 0;
+		$status = $upload;
 		foreach ( str_split( $bytes, 3000 ) as $chunk ) {
-			$status = $this->uploads->append( $upload['id'], $offset, $chunk );
+			$status = $this->send( $upload['id'], $offset, $chunk );
 			$offset = $status['offset'];
 		}
 
-		$this->assertSame( 10000, $status['offset'] );
+		$this->assertSame( strlen( $bytes ), $status['offset'] );
 		$this->assertSame( 'My-Site-2.zipline', $status['archive'] ?? null );
 		$this->assertSame( $bytes, file_get_contents( $this->root . '/uploads/My-Site-2.zipline' ) );
 		$this->assertSame( array( 'My-Site-2.zipline' ), array_map( 'basename', (array) glob( $this->root . '/uploads/*' ) ), 'No .part or .json left behind.' );
@@ -84,29 +87,82 @@ final class UploadsTest extends TestCase {
 	 * A repeated or skipped chunk is refused with the server's offset, and the upload carries on.
 	 */
 	public function test_refuses_chunks_at_the_wrong_offset(): void {
-		$upload = $this->uploads->create( 'site.zipline', 6 );
-		$this->uploads->append( $upload['id'], 0, 'abc' );
+		$bytes  = $this->archive_bytes();
+		$upload = $this->uploads->create( 'site.zipline', strlen( $bytes ) );
+		$this->send( $upload['id'], 0, substr( $bytes, 0, 100 ) );
 
-		foreach ( array( 0, 4 ) as $wrong ) {
+		foreach ( array( 0, 150 ) as $wrong ) {
 			try {
-				$this->uploads->append( $upload['id'], $wrong, 'def' );
+				$this->send( $upload['id'], $wrong, substr( $bytes, $wrong, 50 ) );
 				$this->fail( 'Offset ' . $wrong . ' was accepted.' );
 			} catch ( UploadException $e ) {
 				$this->assertSame( 'zipline_upload_offset', $e->error_code );
 				$this->assertSame( 409, $e->status );
-				$this->assertSame( 3, $e->offset );
+				$this->assertSame( 100, $e->offset );
 			}
 		}
 
 		try {
-			$this->uploads->append( $upload['id'], 3, 'defg' );
+			$this->send( $upload['id'], 100, substr( $bytes, 100 ) . 'x' );
 			$this->fail( 'A chunk past the end was accepted.' );
 		} catch ( UploadException $e ) {
 			$this->assertSame( 'zipline_upload_chunk', $e->error_code );
 		}
 
-		$this->assertSame( 3, $this->uploads->status( $upload['id'] )['offset'] );
-		$this->assertSame( 'site.zipline', $this->uploads->append( $upload['id'], 3, 'def' )['archive'] ?? null );
+		$this->assertSame( 100, $this->uploads->status( $upload['id'] )['offset'] );
+		$this->assertSame( 'site.zipline', $this->send( $upload['id'], 100, substr( $bytes, 100 ) )['archive'] ?? null );
+	}
+
+	/**
+	 * A chunk whose checksum does not match is not written; resent intact, it is.
+	 */
+	public function test_refuses_damaged_chunks(): void {
+		$bytes       = $this->archive_bytes();
+		$upload      = $this->uploads->create( 'site.zipline', strlen( $bytes ) );
+		$chunk       = substr( $bytes, 0, 500 );
+		$broken      = $chunk;
+		$broken[300] = chr( ord( $broken[300] ) ^ 1 );
+
+		try {
+			$this->uploads->append( $upload['id'], 0, $broken, hash( 'sha256', $chunk ) );
+			$this->fail( 'A damaged chunk was accepted.' );
+		} catch ( UploadException $e ) {
+			$this->assertSame( 'zipline_upload_checksum', $e->error_code );
+			$this->assertSame( 422, $e->status );
+		}
+
+		$this->assertSame( 0, $this->uploads->status( $upload['id'] )['offset'], 'Nothing was written.' );
+		$this->assertSame( 500, $this->uploads->append( $upload['id'], 0, $chunk, strtoupper( hash( 'sha256', $chunk ) ) )['offset'] );
+	}
+
+	/**
+	 * A file that is not an archive is refused on its first chunk; one that
+	 * starts like an archive but is cut off is refused when complete.
+	 */
+	public function test_refuses_files_that_are_not_archives(): void {
+		$zip    = "PK\x03\x04" . random_bytes( 2000 );
+		$upload = $this->uploads->create( 'renamed.zipline', strlen( $zip ) );
+
+		try {
+			$this->send( $upload['id'], 0, $zip );
+			$this->fail( 'A ZIP file was accepted.' );
+		} catch ( UploadException $e ) {
+			$this->assertSame( 'zipline_upload_type', $e->error_code );
+			$this->assertSame( 415, $e->status );
+		}
+
+		$cut    = substr( $this->archive_bytes(), 0, -40 );
+		$upload = $this->uploads->create( 'cut.zipline', strlen( $cut ) );
+
+		try {
+			$this->send( $upload['id'], 0, $cut );
+			$this->fail( 'A cut-off archive was accepted.' );
+		} catch ( UploadException $e ) {
+			$this->assertSame( 'zipline_upload_invalid', $e->error_code );
+			$this->assertStringContainsString( 'incomplete', $e->getMessage() );
+		}
+
+		$this->assertSame( array(), array_map( 'basename', (array) glob( $this->root . '/uploads/*' ) ), 'Refused uploads leave nothing behind.' );
 	}
 
 	/**
@@ -117,7 +173,7 @@ final class UploadsTest extends TestCase {
 			'zipline_upload_type'      => fn() => $this->uploads->create( 'site.zip', 10 ),
 			'zipline_upload_size'      => fn() => $this->uploads->create( 'site.zipline', 0 ),
 			'zipline_upload_disk'      => fn() => $this->uploads->create( 'site.zipline', 10, 5 ),
-			'zipline_upload_not_found' => fn() => $this->uploads->append( '../../wp-config', 0, 'x' ),
+			'zipline_upload_not_found' => fn() => $this->send( '../../wp-config', 0, 'x' ),
 		);
 
 		foreach ( $cases as $code => $call ) {
@@ -177,5 +233,43 @@ final class UploadsTest extends TestCase {
 		$this->assertSame( array( 'b.zipline', 'a.zipline' ), array_column( $list, 'name' ) );
 		$this->assertSame( array( 'uploads', 'archives' ), array_column( $list, 'folder' ) );
 		$this->assertSame( 2, $list[1]['size'] );
+	}
+
+	/**
+	 * Sends a chunk with its checksum.
+	 *
+	 * @param string $id     Upload ID.
+	 * @param int    $offset Offset.
+	 * @param string $chunk  Bytes.
+	 * @return array{id: string, name: string, size: int, offset: int, archive?: string}
+	 */
+	private function send( string $id, int $offset, string $chunk ): array {
+		return $this->uploads->append( $id, $offset, $chunk, hash( 'sha256', $chunk ) );
+	}
+
+	/**
+	 * A small but real .zipline archive.
+	 */
+	private function archive_bytes(): string {
+		$file = $this->root . '/source.zipline.tmp';
+		file_put_contents( $this->root . '/hello.txt', random_bytes( 20000 ) );
+
+		$writer = Writer::create( $file );
+		$writer->add_file( $this->root . '/hello.txt', 'wp-content/hello.txt' );
+		$writer->finish(
+			new Manifest(
+				array(
+					'generator' => 'Zipline test',
+					'site'      => array( 'home' => 'http://localhost:8886' ),
+				)
+			)
+		);
+		$writer->close();
+
+		$bytes = (string) file_get_contents( $file );
+		unlink( $file );
+		unlink( $this->root . '/hello.txt' );
+
+		return $bytes;
 	}
 }

@@ -23,14 +23,21 @@ defined( 'ABSPATH' ) || exit;
  *
  * - POST   /uploads                 {name, size}: start; returns the upload ID and chunk size
  * - GET    /uploads/{id}            how many bytes the server has (to resume)
- * - POST   /uploads/{id}?offset=N   one chunk as the raw request body; the last one
- *                                   turns the upload into an archive and returns its name
+ * - POST   /uploads/{id}?offset=N   one chunk as the raw request body, with its SHA-256 in
+ *                                   X-Zipline-Chunk-Sha256; the last one turns the upload
+ *                                   into an archive and returns its name
  * - DELETE /uploads/{id}            abandon the upload
  *
- * A chunk at the wrong offset is refused with 409 and the server's offset.
- * Administrators only.
+ * A chunk at the wrong offset is refused with 409 and the server's offset;
+ * a damaged chunk with 422; a file that is not a Zipline archive with 415
+ * (on its first chunk) or 422 (once complete). Administrators only.
  */
 final class UploadsController extends \WP_REST_Controller {
+
+	/**
+	 * Header carrying a chunk's SHA-256.
+	 */
+	public const CHECKSUM_HEADER = 'X-Zipline-Chunk-Sha256';
 
 	/**
 	 * Largest chunk asked for, whatever the server allows.
@@ -194,8 +201,15 @@ final class UploadsController extends \WP_REST_Controller {
 			);
 		}
 
+		$checksum = trim( (string) $request->get_header( self::CHECKSUM_HEADER ) );
+
+		if ( 1 !== preg_match( '/^[a-f0-9]{64}$/i', $checksum ) ) {
+			/* translators: %s: HTTP header name. */
+			return new \WP_Error( 'zipline_upload_checksum_missing', sprintf( __( 'Send each chunk with its SHA-256 in the %s header.', 'zipline' ), self::CHECKSUM_HEADER ), array( 'status' => 400 ) );
+		}
+
 		try {
-			return self::respond( $this->uploads()->append( (string) $request['id'], (int) $request['offset'], $body ) );
+			return self::respond( $this->uploads()->append( (string) $request['id'], (int) $request['offset'], $body, $checksum ) );
 		} catch ( UploadException $e ) {
 			return self::error( $e );
 		}

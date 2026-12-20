@@ -109,3 +109,37 @@ test("formats sizes exactly as the server does", () => {
     assert.equal(formatBytes(bytes), text)
   }
 })
+
+test("hashes like SHA-256, with and without crypto.subtle", async () => {
+  const { createHash, randomBytes } = await import("node:crypto")
+  const { sha256Hex, sha256HexFallback } = await import("./sha256.ts")
+
+  // Lengths around the 55/56/64-byte padding edges, and a large random chunk.
+  for (const length of [0, 1, 55, 56, 63, 64, 65, 119, 120, 1000, 300_001]) {
+    const data = new Uint8Array(randomBytes(length))
+    const expected = createHash("sha256").update(data).digest("hex")
+
+    assert.equal(sha256HexFallback(data), expected, `fallback, ${length} bytes`)
+    assert.equal(await sha256Hex(data), expected, `subtle, ${length} bytes`)
+  }
+
+  assert.equal(
+    sha256HexFallback(new TextEncoder().encode("abc")),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  )
+})
+
+test("sizes chunks to the connection", async () => {
+  const { MIN_CHUNK, nextChunkSize } = await import("./chunk-size.ts")
+  const MB = 1024 * 1024
+
+  // Fast: grows, but at most doubling, and never past the ceiling.
+  assert.equal(nextChunkSize(1 * MB, 0.5, 8 * MB), 2 * MB)
+  assert.equal(nextChunkSize(4 * MB, 0.5, 7.2 * MB), 7.1875 * MB)
+  // Slow: shrinks towards four seconds a chunk.
+  assert.equal(nextChunkSize(8 * MB, 16, 8 * MB), 2 * MB)
+  // Very slow: never below the minimum.
+  assert.equal(nextChunkSize(MIN_CHUNK, 60, 8 * MB), MIN_CHUNK)
+  // Always whole 64 KB blocks.
+  assert.equal(nextChunkSize(1_000_000, 4, 8 * MB) % MIN_CHUNK, 0)
+})

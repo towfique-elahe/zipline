@@ -12,6 +12,7 @@ namespace Zipline\Rest;
 
 use Zipline\Jobs\ImportPreview;
 use Zipline\Support\Archives;
+use Zipline\Support\Uploads;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -110,6 +111,9 @@ final class ArchivesController extends \WP_REST_Controller {
 	 * @return \WP_REST_Response
 	 */
 	public function get_items( $request ) {
+		// A good moment to forget uploads abandoned days ago.
+		( new Uploads() )->prune();
+
 		$items = array();
 
 		foreach ( Archives::all() as $archive ) {

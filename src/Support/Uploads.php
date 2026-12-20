@@ -10,6 +10,9 @@ declare( strict_types=1 );
 
 namespace Zipline\Support;
 
+use Zipline\Archive\Format;
+use Zipline\Archive\Reader;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -20,10 +23,12 @@ defined( 'ABSPATH' ) || exit;
  * refused with the right offset instead of corrupting the file; the browser
  * carries on from there, even after a page reload.
  *
- * When the last byte arrives the part file is renamed to a .zipline archive
- * in the same folder, where Archives::find() looks for it.
- *
- * Per-chunk checksums arrive in task 3.1.
+ * Every chunk carries its SHA-256; a chunk damaged on the way is refused
+ * before it is written, and the browser sends it again. The first chunk must
+ * start like a Zipline archive, so a wrong file is turned away at once
+ * rather than after gigabytes. When the last byte arrives the archive's
+ * footer and manifest are read; only then is the part file renamed to a
+ * .zipline archive in the same folder, where Archives::find() looks for it.
  */
 final class Uploads {
 
@@ -117,15 +122,26 @@ final class Uploads {
 	/**
 	 * Appends a chunk; finishes the upload with the last one.
 	 *
-	 * @param string $id     Upload ID.
-	 * @param int    $offset Where the chunk starts.
-	 * @param string $bytes  The chunk.
+	 * @param string $id       Upload ID.
+	 * @param int    $offset   Where the chunk starts.
+	 * @param string $bytes    The chunk.
+	 * @param string $checksum The chunk's SHA-256, as 64 hex digits.
 	 * @return array{id: string, name: string, size: int, offset: int, archive?: string}
-	 * @throws UploadException When the chunk does not fit.
+	 * @throws UploadException When the chunk is damaged, does not fit, or the finished file is not an archive.
 	 */
-	public function append( string $id, int $offset, string $bytes ): array {
-		$meta   = $this->meta( $id );
-		$part   = $this->file( $id, 'part' );
+	public function append( string $id, int $offset, string $bytes, string $checksum ): array {
+		$meta = $this->meta( $id );
+		$part = $this->file( $id, 'part' );
+
+		if ( ! hash_equals( hash( 'sha256', $bytes ), strtolower( $checksum ) ) ) {
+			throw new UploadException( 'This chunk was damaged on the way (its checksum does not match). Sending it again.', 'zipline_upload_checksum', 422, $offset );
+		}
+
+		if ( 0 === $offset && ! str_starts_with( $bytes, Format::MAGIC ) ) {
+			$this->cancel( $id );
+			throw new UploadException( sprintf( '%s is not a Zipline archive. Export the other site with Zipline and upload that file.', $meta['name'] ), 'zipline_upload_type', 415 );
+		}
+
 		$handle = fopen( $part, 'c' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Appending chunks; WP_Filesystem cannot.
 
 		if ( false === $handle ) {
@@ -165,6 +181,13 @@ final class Uploads {
 
 		if ( $status['offset'] < $status['size'] ) {
 			return $status;
+		}
+
+		try {
+			( new Reader( $part ) )->manifest();
+		} catch ( \Throwable $e ) {
+			$this->cancel( $id );
+			throw new UploadException( 'The upload finished, but the file is not a complete Zipline archive: ' . $e->getMessage(), 'zipline_upload_invalid', 422 );
 		}
 
 		$name = Archives::unique_name( $meta['name'], $this->root );

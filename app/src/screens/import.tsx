@@ -54,6 +54,7 @@ import {
   type ArchiveSummary,
   type SiteFacts,
 } from "@/lib/archives"
+import { ApiError } from "@/lib/api"
 import { config } from "@/lib/config"
 import {
   formatBytes,
@@ -382,6 +383,11 @@ function UploadStage({
     onBack()
   }
 
+  // The server turned the file away (not an archive, or cut off): retrying cannot help.
+  const wrongFile =
+    error instanceof ApiError &&
+    (error.code === "zipline_upload_type" ||
+      error.code === "zipline_upload_invalid")
   const share = progress.total > 0 ? progress.sent / progress.total : 0
   const left =
     progress.bytesPerSecond && progress.sent < progress.total
@@ -424,19 +430,29 @@ function UploadStage({
           {error && (
             <Alert variant="destructive">
               <AlertCircleIcon />
-              <AlertTitle>The upload stopped</AlertTitle>
+              <AlertTitle>
+                {wrongFile
+                  ? "This file can’t be imported"
+                  : "The upload stopped"}
+              </AlertTitle>
               <AlertDescription>
                 <p>{error.message}</p>
-                <p>What arrived so far is kept; trying again carries on.</p>
+                {!wrongFile && (
+                  <p>What arrived so far is kept; trying again carries on.</p>
+                )}
               </AlertDescription>
             </Alert>
           )}
         </CardContent>
         <CardFooter className="justify-end gap-2">
-          <Button variant="outline" onClick={cancel}>
-            Cancel upload
-          </Button>
-          {error && (
+          {wrongFile ? (
+            <Button onClick={onBack}>Choose another file</Button>
+          ) : (
+            <Button variant="outline" onClick={cancel}>
+              Cancel upload
+            </Button>
+          )}
+          {error && !wrongFile && (
             <Button
               onClick={() => {
                 setError(null)
