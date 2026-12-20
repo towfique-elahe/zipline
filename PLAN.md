@@ -476,8 +476,9 @@ Refs: M1.6
   - **MySQL→MySQL:** between two Docker containers with different prefixes and collations.
   - **SQLite→SQLite:** between two Studio sites.
 - **Shared-host simulation:**
-  - Docker PHP with `max_execution_time=30`, `upload_max_filesize=2M` and `memory_limit=128M`, on a site of about 3 GB of uploads and about 500k rows (`wp post generate`, media fixtures).
+  - PHP with `max_execution_time=30`, `upload_max_filesize=2M`, `memory_limit=128M` and `set_time_limit` disabled, on a site of about 3 GB of uploads and about 500k rows. Tools and results are in `tests/perf/` (`make-big-site.sh`, `request-log.php`, `summarize.php`, `migrate.mjs`, README).
   - The export, import, push and pull all have to finish.
+  - Done in 3.6 for export, download, upload, import and undo, MariaDB to MariaDB through the admin screens: 5.5 minutes on one machine, no failed request, at most 5.9 s and 44 MB per request. Also MariaDB to SQLite with WP-CLI: 3 min 11 s. Push and pull follow in M4.
 - **Failure injection:**
   - kill PHP during the database import, then resume
   - corrupt an upload chunk, which the sha256 check must reject
