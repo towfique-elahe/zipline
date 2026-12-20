@@ -18,7 +18,14 @@ import { createArchiveLink, type ArchiveLink } from "@/lib/archives"
  * link works without logging in until it expires, so the archive can be
  * fetched straight onto the new server with wget or curl.
  */
-export function ArchiveLinkButton({ name }: { name: string }) {
+export function ArchiveLinkButton({
+  name,
+  compact = false,
+}: {
+  name: string
+  /** A small button, for lists. */
+  compact?: boolean
+}) {
   const [link, setLink] = useState<ArchiveLink | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -55,13 +62,18 @@ export function ArchiveLinkButton({ name }: { name: string }) {
   if (!link) {
     return (
       <>
-        <Button size="lg" variant="outline" disabled={busy} onClick={create}>
+        <Button
+          size={compact ? "sm" : "lg"}
+          variant={compact ? "ghost" : "outline"}
+          disabled={busy}
+          onClick={create}
+        >
           {busy ? (
             <Spinner data-icon="inline-start" />
           ) : (
             <LinkIcon data-icon="inline-start" />
           )}
-          Get a download link
+          {compact ? "Link" : "Get a download link"}
         </Button>
         {error && (
           <Alert variant="destructive" className="basis-full">

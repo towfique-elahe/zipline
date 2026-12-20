@@ -11,6 +11,7 @@ declare( strict_types=1 );
 namespace Zipline\Rest;
 
 use Zipline\Support\Limits;
+use Zipline\Support\Settings;
 use Zipline\Support\Storage;
 use Zipline\Support\UploadException;
 use Zipline\Support\Uploads;
@@ -233,11 +234,13 @@ final class UploadsController extends \WP_REST_Controller {
 
 	/**
 	 * The chunk size this server can take: under post_max_size and a small
-	 * share of memory_limit (the body is held in memory), at most 8 MB.
-	 * The browser halves it if a proxy still refuses a chunk.
+	 * share of memory_limit (the body is held in memory), at most 8 MB, or
+	 * the upload_chunk_mb setting when one is set. The browser halves it if a
+	 * proxy still refuses a chunk.
 	 */
 	public static function chunk_size(): int {
-		$sizes = array( self::MAX_CHUNK );
+		$cap   = function_exists( 'get_option' ) ? Settings::get()['upload_chunk_mb'] : 0;
+		$sizes = array( $cap > 0 ? $cap * 1048576 : self::MAX_CHUNK );
 		$post  = Limits::to_bytes( (string) ini_get( 'post_max_size' ) );
 		$mem   = Limits::to_bytes( (string) ini_get( 'memory_limit' ) );
 

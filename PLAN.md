@@ -202,7 +202,14 @@ A Studio site usually sits behind NAT, so **the local side always starts the tra
   - **Resumable downloads:** a single `Range` gets 206 or 416, so an interrupted multi-GB download carries on with `curl -C -` or `wget -c`.
   - **Deleting:** `DELETE /archives/{name}` refuses (409) an archive the job in progress reads or writes.
   - **CLI:** `wp zipline archives [list|link|delete|revoke-links]`.
-- `GET/POST/DELETE /connections` and `GET/POST /settings`.
+- `GET/POST/DELETE /connections` (M4).
+- `GET/POST /settings` and `POST /settings/revoke-links`. Settings live in the `zipline_settings` option, which survives import swaps like every `zipline_*` option, and each one takes effect:
+  - `slice_seconds` (5–20) caps each tick from the admin screen.
+  - `upload_chunk_mb` (0 = automatic) caps upload chunks.
+  - `exclude` prefills the export screen and is the default for `wp zipline export`.
+  - `keep_jobs_days` (default 30) deletes old finished jobs when jobs are listed.
+  - `keep_backups` (0 = all) deletes older import backups after each import.
+- GET also reports storage use, free space and the PHP limits.
 
 ## 9. WP-CLI
 
@@ -250,9 +257,12 @@ In Studio these run as `studio wp zipline …`. The commands run the same job st
    - the progress stepper, ending with a "Log in again" screen
 4. **Connections:** on the destination, generate the key in a copy field (as in the "share invite link" card). On the source, paste the key, test the connection, and show the remote site's info.
 5. **Push / Pull:** a wizard: pick the connection, choose options, run, follow progress, done.
-6. **Backups & History:** archives and the `zlb_` table backups, each with download, restore, roll back and delete.
-7. **Settings:** storage path, chunk size, time budget, default exclusions and log retention.
-8. **Logs:** a per-job log viewer that can be downloaded.
+6. **Backups & History:**
+   - backups with their kept files, roll back (the newest only) and delete
+   - archives with download, a signed link and delete
+   - a history table of every job, with a link to its log
+7. **Settings:** time per request, upload piece size, default exclusions, job and backup retention, storage and PHP facts, and "Revoke all links".
+8. **Logs:** pick any job (`#/logs?job=<id>`), filter to warnings or errors, download as text; a running job's log updates live.
 
 ## 11. Plugin layout
 

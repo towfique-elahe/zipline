@@ -14,6 +14,7 @@ use Zipline\Admin\AdminPage;
 use Zipline\Cli\Command;
 use Zipline\Rest\ArchivesController;
 use Zipline\Rest\BackupsController;
+use Zipline\Rest\SettingsController;
 use Zipline\Rest\JobsController;
 use Zipline\Rest\SiteController;
 use Zipline\Rest\UploadsController;
@@ -52,6 +53,7 @@ final class Plugin {
 		( new ArchivesController() )->register_routes();
 		( new UploadsController() )->register_routes();
 		( new BackupsController() )->register_routes();
+		( new SettingsController() )->register_routes();
 	}
 
 	/**

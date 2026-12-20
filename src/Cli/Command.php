@@ -31,6 +31,7 @@ use Zipline\Support\Archives;
 use Zipline\Support\Backups;
 use Zipline\Support\Bytes;
 use Zipline\Support\DownloadLinks;
+use Zipline\Support\Settings;
 use Zipline\Support\Storage;
 use Zipline\Support\SwapRecords;
 
@@ -138,7 +139,7 @@ final class Command {
 			}
 		}
 
-		$options = array( 'exclude' => self::list_option( $assoc_args, 'exclude-paths' ) );
+		$options = array( 'exclude' => isset( $assoc_args['exclude-paths'] ) ? self::list_option( $assoc_args, 'exclude-paths' ) : Settings::get()['exclude'] );
 		foreach ( self::EXPORT_FLAGS as $flag ) {
 			$options[ str_replace( '-', '_', $flag ) ] = ! empty( $assoc_args[ $flag ] );
 		}

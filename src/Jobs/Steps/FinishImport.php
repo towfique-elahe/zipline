@@ -14,7 +14,9 @@ use Zipline\Database\Importer;
 use Zipline\Database\Target\Targets;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
+use Zipline\Support\Backups;
 use Zipline\Support\Logger;
+use Zipline\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,6 +66,13 @@ final class FinishImport extends AbstractStep {
 		self::remove( $this->work_file( $job, UnpackDatabase::DUMP_FILE ) );
 
 		$log->info( sprintf( 'Cleared %d cached transients and %d Elementor CSS records; permalinks rebuild on the next visit.', $transients, $elementor ) );
+
+		// Zipline's own options, settings included, survive the swap (see TableSwapper).
+		$keep = Settings::get()['keep_backups'];
+
+		foreach ( Backups::prune( Targets::current(), $keep ) as $old ) {
+			$log->info( sprintf( 'Deleted backup %s: the settings keep the newest %d.', $old, $keep ) );
+		}
 
 		return StepResult::done( 'Import complete. Log in with a user account from the imported site.' );
 	}

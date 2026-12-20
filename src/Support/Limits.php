@@ -41,11 +41,13 @@ final class Limits {
 	 *
 	 * @param float|null  $started            Request start (default: REQUEST_TIME_FLOAT, or now).
 	 * @param string|null $max_execution_time max_execution_time setting (default: from php.ini).
+	 * @param float|null  $most               Fewer seconds than MAX_SLICE_SECONDS, if set (the slice_seconds setting).
 	 */
-	public static function deadline( ?float $started = null, ?string $max_execution_time = null ): float {
+	public static function deadline( ?float $started = null, ?string $max_execution_time = null, ?float $most = null ): float {
 		$started = $started ?? ( isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ? (float) $_SERVER['REQUEST_TIME_FLOAT'] : microtime( true ) );
 		$limit   = (int) ( $max_execution_time ?? ini_get( 'max_execution_time' ) );
-		$budget  = $limit > 0 ? min( self::MAX_SLICE_SECONDS, $limit / 2 ) : self::MAX_SLICE_SECONDS;
+		$most    = min( self::MAX_SLICE_SECONDS, $most ?? self::MAX_SLICE_SECONDS );
+		$budget  = $limit > 0 ? min( $most, $limit / 2 ) : $most;
 
 		return $started + $budget;
 	}

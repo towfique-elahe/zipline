@@ -49,6 +49,8 @@ import {
   type ExportOptions,
   type Job,
 } from "@/lib/jobs"
+import { routeHref } from "@/lib/router"
+import { getSettings, SETTINGS_KEY } from "@/lib/settings"
 
 const JOBS_KEY = ["jobs"] as const
 
@@ -182,7 +184,10 @@ function ExportForm({
 }) {
   const queryClient = useQueryClient()
   const [skips, setSkips] = useState(DEFAULT_SKIPS)
-  const [exclude, setExclude] = useState("")
+  // null until edited: the field starts with the defaults from Settings.
+  const [edited, setEdited] = useState<string | null>(null)
+  const settings = useQuery({ queryKey: SETTINGS_KEY, queryFn: getSettings })
+  const exclude = edited ?? (settings.data?.settings.exclude ?? []).join("\n")
 
   const start = useMutation({
     mutationFn: () =>
@@ -256,7 +261,7 @@ function ExportForm({
                 <Textarea
                   id="zipline-exclude"
                   value={exclude}
-                  onChange={(event) => setExclude(event.target.value)}
+                  onChange={(event) => setEdited(event.target.value)}
                   placeholder={"wp-content/uploads/2019/\n*.mp4"}
                   rows={3}
                   spellCheck={false}
@@ -264,7 +269,9 @@ function ExportForm({
                 />
                 <FieldDescription>
                   One per line. A folder ends with a slash and starts at the
-                  site root; a file name such as *.mp4 matches anywhere.
+                  site root; a file name such as *.mp4 matches anywhere. It
+                  starts with the defaults from{" "}
+                  <a href={routeHref("settings")}>Settings</a>.
                 </FieldDescription>
               </Field>
             </FieldGroup>

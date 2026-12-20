@@ -20,6 +20,7 @@ use Zipline\Jobs\Steps\SwapTables;
 use Zipline\Support\Archives;
 use Zipline\Support\Backups;
 use Zipline\Support\Limits;
+use Zipline\Support\Settings;
 use Zipline\Support\Storage;
 
 defined( 'ABSPATH' ) || exit;
@@ -290,6 +291,9 @@ final class JobsController extends \WP_REST_Controller {
 	 * @return \WP_REST_Response
 	 */
 	public function get_items( $request ) {
+		// A good moment to forget jobs older than the settings keep.
+		$this->store()->prune( Settings::get()['keep_jobs_days'] );
+
 		$jobs  = $this->store()->all();
 		$items = array();
 
@@ -435,7 +439,7 @@ final class JobsController extends \WP_REST_Controller {
 		wp_raise_memory_limit( 'zipline' );
 
 		try {
-			$deadline = Limits::deadline();
+			$deadline = Limits::deadline( null, null, (float) Settings::get()['slice_seconds'] );
 
 			if ( null !== $request['seconds'] ) {
 				$deadline = min( $deadline, microtime( true ) + (int) $request['seconds'] );

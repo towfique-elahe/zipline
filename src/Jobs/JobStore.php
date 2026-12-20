@@ -148,6 +148,33 @@ final class JobStore {
 	}
 
 	/**
+	 * Deletes finished jobs (and their logs) that stopped more than $days days ago.
+	 *
+	 * @param int      $days Days to keep finished jobs; 0 keeps them all.
+	 * @param int|null $now  Current time (default: time()).
+	 * @return int Jobs deleted.
+	 */
+	public function prune( int $days, ?int $now = null ): int {
+		if ( $days <= 0 ) {
+			return 0;
+		}
+
+		$cutoff  = ( $now ?? time() ) - $days * 86400;
+		$deleted = 0;
+
+		foreach ( $this->all() as $job ) {
+			$finished = $job->to_array()['finished'];
+
+			if ( $job->is_finished() && null !== $finished && (int) $finished < $cutoff ) {
+				$this->delete( $job->id() );
+				++$deleted;
+			}
+		}
+
+		return $deleted;
+	}
+
+	/**
 	 * Deletes a job and its working files.
 	 *
 	 * @param string $id Job ID.

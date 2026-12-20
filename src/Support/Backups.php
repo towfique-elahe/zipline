@@ -130,6 +130,29 @@ final class Backups {
 	}
 
 	/**
+	 * Deletes all but the newest $keep backups that have a record.
+	 *
+	 * @param TargetInterface $target Database.
+	 * @param int             $keep   Backups to keep; 0 keeps them all.
+	 * @return list<string> Backups deleted.
+	 * @throws \Zipline\Database\ImportException When a table cannot be dropped.
+	 */
+	public static function prune( TargetInterface $target, int $keep ): array {
+		if ( $keep <= 0 ) {
+			return array();
+		}
+
+		$deleted = array();
+
+		foreach ( array_slice( array_keys( SwapRecords::all() ), $keep ) as $prefix ) {
+			self::delete( $target, (string) $prefix );
+			$deleted[] = (string) $prefix;
+		}
+
+		return $deleted;
+	}
+
+	/**
 	 * Deletes a backup: its tables, its files and its record.
 	 *
 	 * @param TargetInterface $target Database.
