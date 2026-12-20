@@ -17,8 +17,10 @@ use Zipline\Jobs\JobException;
 use Zipline\Jobs\JobStore;
 use Zipline\Jobs\Lock;
 use Zipline\Jobs\Runner;
+use Zipline\Jobs\StepInterface;
 use Zipline\Support\Limits;
 use Zipline\Tests\Support\CountingStep;
+use Zipline\Tests\Support\EndingStep;
 
 /**
  * Job, JobStore, Runner, Lock, Limits and Logger.
@@ -109,6 +111,21 @@ final class JobsTest extends TestCase {
 	public function test_tick_uses_its_time(): void {
 		$runner  = $this->runner( array( new CountingStep( 'scan', 50 ) ) );
 		[ $job ] = $this->store->create( 'export', array( 'scan' ) );
+
+		$this->assertSame( Job::DONE, $runner->tick( $job->id(), microtime( true ) + 30 )->status() );
+	}
+
+	/**
+	 * After a step that ends the request, the tick stops even with time left,
+	 * and the next tick carries on.
+	 */
+	public function test_tick_stops_after_a_step_that_ends_the_request(): void {
+		$runner  = $this->runner( array( new CountingStep( 'files', 1 ), new EndingStep( 'swap' ), new CountingStep( 'finish', 1 ) ) );
+		[ $job ] = $this->store->create( 'import', array( 'files', 'swap', 'finish' ) );
+
+		$job = $runner->tick( $job->id(), microtime( true ) + 30 );
+		$this->assertSame( Job::RUNNING, $job->status() );
+		$this->assertSame( 'finish', $job->current_step() );
 
 		$this->assertSame( Job::DONE, $runner->tick( $job->id(), microtime( true ) + 30 )->status() );
 	}
@@ -235,8 +252,8 @@ final class JobsTest extends TestCase {
 	/**
 	 * A runner over the given steps, sharing one lock file.
 	 *
-	 * @param CountingStep[] $steps Steps.
-	 * @phpstan-param list<CountingStep> $steps
+	 * @param StepInterface[] $steps Steps.
+	 * @phpstan-param list<StepInterface> $steps
 	 */
 	private function runner( array $steps ): Runner {
 		$by_name = array();

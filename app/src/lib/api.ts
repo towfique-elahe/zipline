@@ -4,12 +4,20 @@ import { config } from "@/lib/config"
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
+  /** The WP_Error's data, such as an upload's offset. */
+  readonly data: Record<string, unknown>
 
-  constructor(message: string, status: number, code: string) {
+  constructor(
+    message: string,
+    status: number,
+    code: string,
+    data: Record<string, unknown> = {}
+  ) {
     super(message)
     this.name = "ApiError"
     this.status = status
     this.code = code
+    this.data = data
   }
 }
 
@@ -78,12 +86,17 @@ export async function apiFetch<T>(
   const body: unknown = await response.json().catch(() => null)
 
   if (!response.ok) {
-    const error = (body ?? {}) as { message?: string; code?: string }
+    const error = (body ?? {}) as {
+      message?: string
+      code?: string
+      data?: Record<string, unknown>
+    }
 
     throw new ApiError(
       error.message ?? `The request failed with status ${response.status}.`,
       response.status,
-      error.code ?? "unknown_error"
+      error.code ?? "unknown_error",
+      error.data ?? {}
     )
   }
 

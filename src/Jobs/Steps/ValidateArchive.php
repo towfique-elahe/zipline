@@ -11,6 +11,7 @@ declare( strict_types=1 );
 namespace Zipline\Jobs\Steps;
 
 use Zipline\Archive\Format;
+use Zipline\Archive\Manifest;
 use Zipline\Archive\Reader;
 use Zipline\Database\EngineDetector;
 use Zipline\Jobs\Job;
@@ -50,8 +51,6 @@ final class ValidateArchive extends AbstractStep {
 	 * @throws \RuntimeException When the archive cannot be imported here.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
-		global $wp_version;
-
 		$archive = (string) $job->option( 'archive', '' );
 
 		if ( '' === $archive || ! is_readable( $archive ) ) {
@@ -92,22 +91,8 @@ final class ValidateArchive extends AbstractStep {
 			throw new \RuntimeException( sprintf( 'The site’s files need %s, but only %s of disk space is free here.', Bytes::format( $bytes ), Bytes::format( (int) $free ) ) );
 		}
 
-		$warnings = array();
+		$warnings = self::warnings( $manifest );
 		$source   = (string) $manifest->get( 'site.wp_version', '' );
-
-		if ( '' !== $source && version_compare( (string) $wp_version, $source, '<' ) ) {
-			$warnings[] = sprintf( 'The archive comes from WordPress %s, but this site runs %s. Update WordPress here soon after the import.', $source, $wp_version );
-		}
-
-		$php = (string) $manifest->get( 'site.php_version', '' );
-		if ( '' !== $php && version_compare( PHP_VERSION, $php, '<' ) && version_compare( PHP_VERSION, (string) preg_replace( '/^(\d+\.\d+).*$/', '$1', $php ), '<' ) ) {
-			$warnings[] = sprintf( 'The source ran PHP %s; this server runs PHP %s. Plugins that need newer PHP may stop working.', $php, PHP_VERSION );
-		}
-
-		$constants = array_values( array_map( 'strval', (array) $manifest->get( 'site.wp_config', array() ) ) );
-		if ( array() !== $constants ) {
-			$warnings[] = sprintf( 'The source’s wp-config.php sets %s. wp-config.php is never moved; add any you need to this site’s wp-config.php.', implode( ', ', $constants ) );
-		}
 
 		foreach ( $warnings as $warning ) {
 			$log->warning( $warning );
@@ -153,5 +138,36 @@ final class ValidateArchive extends AbstractStep {
 		}
 
 		return $state['manifest'];
+	}
+
+	/**
+	 * Things about an archive worth knowing before importing it here: an
+	 * older WordPress or PHP on this server, and wp-config.php settings the
+	 * source had (wp-config.php itself never travels).
+	 *
+	 * @param Manifest $manifest Archive manifest.
+	 * @return list<string>
+	 */
+	public static function warnings( Manifest $manifest ): array {
+		global $wp_version;
+
+		$warnings = array();
+		$source   = (string) $manifest->get( 'site.wp_version', '' );
+
+		if ( '' !== $source && version_compare( (string) $wp_version, $source, '<' ) ) {
+			$warnings[] = sprintf( 'The archive comes from WordPress %s, but this site runs %s. Update WordPress here soon after the import.', $source, $wp_version );
+		}
+
+		$php = (string) $manifest->get( 'site.php_version', '' );
+		if ( '' !== $php && version_compare( PHP_VERSION, $php, '<' ) && version_compare( PHP_VERSION, (string) preg_replace( '/^(\d+\.\d+).*$/', '$1', $php ), '<' ) ) {
+			$warnings[] = sprintf( 'The source ran PHP %s; this server runs PHP %s. Plugins that need newer PHP may stop working.', $php, PHP_VERSION );
+		}
+
+		$constants = array_values( array_map( 'strval', (array) $manifest->get( 'site.wp_config', array() ) ) );
+		if ( array() !== $constants ) {
+			$warnings[] = sprintf( 'The source’s wp-config.php sets %s. wp-config.php is never moved; add any you need to this site’s wp-config.php.', implode( ', ', $constants ) );
+		}
+
+		return $warnings;
 	}
 }

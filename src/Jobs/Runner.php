@@ -24,6 +24,9 @@ defined( 'ABSPATH' ) || exit;
  * high, and saves the job after every slice, so a killed request loses at
  * most the slice in progress.
  *
+ * A step marked EndsRequest (the table swap) ends the tick when it
+ * finishes, so the steps after it run in a request that loads the new site.
+ *
  * A step that throws is retried on the next tick. After MAX_ATTEMPTS
  * failures in a row the job fails, and every step that ran is asked to clean
  * up (for example, to drop temporary tables).
@@ -35,6 +38,13 @@ final class Runner {
 	private const CANCEL_FILE = 'cancel';
 
 	private const LOG_FILE = 'log.txt';
+
+	/**
+	 * Set when a step that ends the request has just finished.
+	 *
+	 * @var bool
+	 */
+	private bool $end_request = false;
 
 	/**
 	 * Creates the runner.
@@ -78,7 +88,8 @@ final class Runner {
 				$log->info( sprintf( 'Started %s job %s.', $job->type(), $job->id() ) );
 			}
 
-			$deadline = $deadline ?? Limits::deadline();
+			$deadline          = $deadline ?? Limits::deadline();
+			$this->end_request = false;
 
 			do {
 				$job = $this->slice( $job, $deadline, $log );
@@ -87,7 +98,7 @@ final class Runner {
 				if ( ! $job->is_finished() && $this->cancel_requested( $id ) ) {
 					return $this->stop( $job, $log, true, '' );
 				}
-			} while ( ! $job->is_finished() && Job::RUNNING === $job->status() && 0 === $job->attempts() && microtime( true ) < $deadline && ! Limits::memory_exhausted() );
+			} while ( ! $job->is_finished() && ! $this->end_request && Job::RUNNING === $job->status() && 0 === $job->attempts() && microtime( true ) < $deadline && ! Limits::memory_exhausted() );
 
 			return $job;
 		} finally {
@@ -186,6 +197,7 @@ final class Runner {
 		if ( $result->done ) {
 			$log->info( sprintf( '%s: %s', $name, $result->message ) );
 			$job->advance();
+			$this->end_request = $step instanceof EndsRequest;
 
 			if ( Job::DONE === $job->status() ) {
 				$log->info( 'Job finished.' );

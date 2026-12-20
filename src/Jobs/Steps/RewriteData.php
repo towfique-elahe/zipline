@@ -124,4 +124,42 @@ final class RewriteData extends AbstractStep {
 			)
 		);
 	}
+
+	/**
+	 * The replacements an import makes, for people: the source's address and
+	 * folders and what each becomes here. ReplacePairs adds the http/https,
+	 * www, JSON-escaped and URL-encoded forms of each on top.
+	 *
+	 * @param array<string, mixed> $manifest Archive manifest.
+	 * @return list<array{kind: string, from: string, to: string}>
+	 */
+	public static function preview( array $manifest ): array {
+		$site    = (array) ( $manifest['site'] ?? array() );
+		$uploads = wp_upload_dir( null, false );
+		$home    = (string) ( $site['home'] ?? '' );
+		$rows    = array(
+			array( 'url', $home, home_url() ),
+			array( 'url', (string) ( $site['siteurl'] ?? $home ), site_url() ),
+			array( 'path', (string) ( $site['path'] ?? '' ), ABSPATH ),
+			array( 'path', (string) ( $site['uploads_path'] ?? '' ), (string) $uploads['basedir'] ),
+		);
+		$preview = array();
+
+		foreach ( $rows as [ $kind, $from, $to ] ) {
+			$from = untrailingslashit( $from );
+			$to   = untrailingslashit( $to );
+
+			if ( '' === $from || $from === $to || in_array( $from, array_column( $preview, 'from' ), true ) ) {
+				continue;
+			}
+
+			$preview[] = array(
+				'kind' => $kind,
+				'from' => $from,
+				'to'   => $to,
+			);
+		}
+
+		return $preview;
+	}
 }

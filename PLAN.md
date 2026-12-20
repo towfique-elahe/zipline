@@ -183,8 +183,8 @@ A Studio site usually sits behind NAT, so **the local side always starts the tra
 - `GET /jobs` lists jobs. `POST /jobs` takes `{type, options}` and returns the job with its one-time token; an import needs `options.archive` (a file name in the storage folder, never a path) and `options.confirm: true`.
 - `GET /jobs/{id}`, `POST /jobs/{id}/tick`, `POST /jobs/{id}/cancel` and `GET /jobs/{id}/log` also accept the job token in `X-Zipline-Job-Token`, sent without the nonce, so an import keeps running after the swap logs the admin out. The token works for its own job only, is stored hashed, and expires an hour after the job stops. `DELETE /jobs/{id}` (admins only) removes a stopped job's working files.
 - Job responses carry `Cache-Control: no-store`; a busy job answers 409 with `Retry-After`. `POST /jobs/{id}/tick?seconds=N` asks for a shorter slice (the admin screen uses 5 s, for livelier progress).
-- `POST /uploads` takes chunks.
-- `GET /archives/{name}/download` streams an archive to an admin; the link carries the REST nonce as `?_wpnonce=` (added in 2.7 for the export screen). `GET /archives`, `DELETE /archives/{name}`, signed short-lived links and resumable (Range) downloads follow in 3.4.
+- `POST /uploads` `{name, size}` starts an upload; `POST /uploads/{id}?offset=N` takes one chunk as the raw body (sized under `post_max_size`; the browser halves it on 413); a chunk at the wrong offset gets 409 with the server's offset, so uploads resume, even after a reload. The last chunk turns it into an archive in storage `uploads/`. Per-chunk sha256 follows in 3.1.
+- `GET /archives` lists archives in storage; `GET /archives/{name}` reads one archive's manifest for the import review (source and destination, counts, warnings, address/folder replacements); `GET /archives/{name}/download` streams it, with the REST nonce as `?_wpnonce=`. `DELETE /archives/{name}`, signed short-lived links and resumable (Range) downloads follow in 3.4.
 - `GET/POST/DELETE /connections` and `GET/POST /settings`.
 
 ## 9. WP-CLI

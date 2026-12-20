@@ -15,6 +15,7 @@ use Zipline\Cli\Command;
 use Zipline\Rest\ArchivesController;
 use Zipline\Rest\JobsController;
 use Zipline\Rest\SiteController;
+use Zipline\Rest\UploadsController;
 use Zipline\Support\Storage;
 
 defined( 'ABSPATH' ) || exit;
@@ -48,6 +49,7 @@ final class Plugin {
 		( new SiteController() )->register_routes();
 		( new JobsController() )->register_routes();
 		( new ArchivesController() )->register_routes();
+		( new UploadsController() )->register_routes();
 	}
 
 	/**

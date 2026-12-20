@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   AlertTriangleIcon,
   CheckIcon,
@@ -261,6 +261,12 @@ function StepIcon({ state }: { state: StepState }) {
 /** The job's recent log lines, newest last; warnings and errors stand out. */
 export function JobActivity({ log }: { log: JobLogEntry[] }) {
   const warnings = log.filter((entry) => entry.level !== "info").length
+  const list = useRef<HTMLOListElement>(null)
+
+  // Keep the newest line in view as the job goes on.
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight })
+  }, [log.length])
 
   return (
     <Card>
@@ -276,7 +282,10 @@ export function JobActivity({ log }: { log: JobLogEntry[] }) {
         {log.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nothing yet.</p>
         ) : (
-          <ol className="flex max-h-96 flex-col gap-2 overflow-y-auto text-sm">
+          <ol
+            ref={list}
+            className="flex max-h-96 flex-col gap-2 overflow-y-auto text-sm"
+          >
             {log.map((entry, index) => (
               <li key={index} className="flex items-start gap-2">
                 {entry.level === "info" ? (

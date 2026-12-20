@@ -13,6 +13,7 @@ namespace Zipline\Jobs\Steps;
 use Zipline\Database\Importer;
 use Zipline\Database\TableSwapper;
 use Zipline\Database\Target\Targets;
+use Zipline\Jobs\EndsRequest;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Logger;
@@ -29,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @phpstan-import-type Cursor from Importer as ImportCursor
  */
-final class SwapTables extends AbstractStep {
+final class SwapTables extends AbstractStep implements EndsRequest {
 
 	public const NAME = 'swap';
 

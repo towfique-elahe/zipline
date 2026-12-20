@@ -5,6 +5,7 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import { useRoute } from "@/lib/router"
 import { ComingSoon } from "@/screens/coming-soon"
 import { Export } from "@/screens/export"
+import { Import } from "@/screens/import"
 import { Overview } from "@/screens/overview"
 
 // wp-admin's own title, e.g. "Zipline ‹ My Site — WordPress".
@@ -37,6 +38,8 @@ export function App() {
             <Overview />
           ) : route.id === "export" ? (
             <Export />
+          ) : route.id === "import" ? (
+            <Import />
           ) : (
             <ComingSoon route={route} />
           )}

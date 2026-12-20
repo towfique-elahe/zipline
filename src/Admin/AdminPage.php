@@ -70,6 +70,12 @@ final class AdminPage {
 		add_filter( 'admin_body_class', array( self::class, 'body_class' ) );
 		add_filter( 'admin_footer_text', '__return_empty_string' );
 		add_filter( 'update_footer', '__return_empty_string', 11 );
+
+		// An import logs everyone out when it swaps in the new users table.
+		// WordPress would then cover the progress screen with its "Please log
+		// in again" dialog; Zipline keeps going with the job token and offers
+		// its own way to log in when the import is done.
+		add_filter( 'wp_auth_check_load', '__return_false' );
 	}
 
 	/**
@@ -169,6 +175,7 @@ final class AdminPage {
 			'restUrl'  => esc_url_raw( rest_url( 'zipline/v1/' ) ),
 			'nonce'    => wp_create_nonce( 'wp_rest' ),
 			'adminUrl' => esc_url_raw( admin_url() ),
+			'loginUrl' => esc_url_raw( wp_login_url( admin_url( 'admin.php?page=' . self::SLUG ) ) ),
 			'site'     => array(
 				'name' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 				'url'  => esc_url_raw( home_url( '/' ) ),

@@ -63,4 +63,67 @@ final class Archives {
 
 		return null;
 	}
+
+	/**
+	 * Every archive in the storage folder, newest first. A name in both
+	 * folders is listed once, as find() would resolve it.
+	 *
+	 * @param string|null $root Storage folder (default: Storage::path()).
+	 * @return list<array{name: string, folder: string, path: string, size: int, modified: int}>
+	 */
+	public static function all( ?string $root = null ): array {
+		$root     = rtrim( $root ?? Storage::path(), '/' );
+		$archives = array();
+
+		foreach ( self::FOLDERS as $folder ) {
+			foreach ( (array) glob( $root . '/' . $folder . '/*.zipline' ) as $file ) {
+				$file = (string) $file;
+				$name = basename( $file );
+
+				if ( isset( $archives[ $name ] ) || ! self::is_valid_name( $name ) || ! is_file( $file ) || is_link( $file ) ) {
+					continue;
+				}
+
+				$archives[ $name ] = array(
+					'name'     => $name,
+					'folder'   => $folder,
+					'path'     => $file,
+					'size'     => (int) filesize( $file ),
+					'modified' => (int) filemtime( $file ),
+				);
+			}
+		}
+
+		$archives = array_values( $archives );
+
+		usort(
+			$archives,
+			static fn( array $a, array $b ): int => array( $b['modified'], $a['name'] ) <=> array( $a['modified'], $b['name'] )
+		);
+
+		return $archives;
+	}
+
+	/**
+	 * A safe file name for an archive someone uploads, not yet used in the
+	 * storage folder: "My Site (2).zipline" becomes "My-Site-2.zipline", then
+	 * "My-Site-2-2.zipline" if that is taken.
+	 *
+	 * @param string      $wanted Original file name.
+	 * @param string|null $root   Storage folder (default: Storage::path()).
+	 */
+	public static function unique_name( string $wanted, ?string $root = null ): string {
+		$base = (string) preg_replace( '/\.zipline$/i', '', basename( str_replace( '\\', '/', $wanted ) ) );
+		$base = trim( (string) preg_replace( '/[^A-Za-z0-9._-]+/', '-', $base ), '.-_' );
+		$base = (string) preg_replace( '/\.{2,}/', '.', $base );
+		$base = '' === $base ? 'upload' : substr( $base, 0, 180 );
+
+		for ( $copy = 1; ; $copy++ ) {
+			$name = $base . ( $copy > 1 ? '-' . $copy : '' ) . '.zipline';
+
+			if ( null === self::find( $name, $root ) ) {
+				return $name;
+			}
+		}
+	}
 }

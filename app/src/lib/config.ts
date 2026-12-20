@@ -6,6 +6,8 @@ export type ZiplineConfig = {
   restUrl: string
   nonce: string
   adminUrl: string
+  /** Login screen that returns to Zipline (used after an import). */
+  loginUrl: string
   site: {
     name: string
     url: string
@@ -24,6 +26,7 @@ const PREVIEW_CONFIG: ZiplineConfig = {
   restUrl: "/wp-json/zipline/v1/",
   nonce: "",
   adminUrl: "/wp-admin/",
+  loginUrl: "/wp-login.php",
   site: {
     name: "Local preview",
     url: window.location.origin,

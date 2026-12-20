@@ -21,3 +21,4 @@ foreach ( array( 'OBJECT', 'ARRAY_A', 'ARRAY_N' ) as $zipline_constant ) {
 }
 
 require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
+require_once __DIR__ . '/Support/wp-functions.php';
