@@ -27,8 +27,10 @@ use Zipline\Jobs\Steps\SwapTables;
 use Zipline\Jobs\Steps\WriteManifest;
 use Zipline\Replace\ReplacePairs;
 use Zipline\Replace\TableReplacer;
+use Zipline\Support\Archives;
 use Zipline\Support\Backups;
 use Zipline\Support\Bytes;
+use Zipline\Support\DownloadLinks;
 use Zipline\Support\Storage;
 use Zipline\Support\SwapRecords;
 
@@ -609,6 +611,121 @@ final class Command {
 		$job     = self::follow( self::start( Pipelines::ROLLBACK, array( 'backup' => $prefix ) ) );
 
 		self::report( $job, $started, null );
+	}
+
+	/**
+	 * Lists, links to and deletes archives in Zipline's storage folder.
+	 *
+	 * A link downloads the archive without logging in until it expires, for
+	 * example with wget on the new server. Revoking makes every link stop
+	 * working.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<action>]
+	 * : What to do.
+	 * ---
+	 * default: list
+	 * options:
+	 *   - list
+	 *   - link
+	 *   - delete
+	 *   - revoke-links
+	 * ---
+	 *
+	 * [<name>]
+	 * : Archive file name, for link and delete.
+	 *
+	 * [--ttl=<seconds>]
+	 * : How long a link works.
+	 * ---
+	 * default: 3600
+	 * ---
+	 *
+	 * [--yes]
+	 * : Do not ask for confirmation when deleting or revoking.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     $ wp zipline archives
+	 *     $ wp zipline archives link example-com-20261220-101500.zipline --ttl=900
+	 *     $ wp zipline archives delete example-com-20261220-101500.zipline --yes
+	 *     $ wp zipline archives revoke-links
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Options.
+	 * @phpstan-param list<string> $args
+	 * @phpstan-param array<string, string|bool> $assoc_args
+	 */
+	public function archives( array $args, array $assoc_args ): void {
+		$action = $args[0] ?? 'list';
+
+		if ( 'revoke-links' === $action ) {
+			\WP_CLI::confirm( 'Make every download link handed out so far stop working?', $assoc_args );
+			DownloadLinks::rotate();
+			\WP_CLI::success( 'Every earlier download link has stopped working.' );
+			return;
+		}
+
+		if ( 'list' === $action ) {
+			$items = array();
+
+			foreach ( Archives::all() as $archive ) {
+				$items[] = array(
+					'name'     => $archive['name'],
+					'origin'   => 'archives' === $archive['folder'] ? 'export' : 'upload',
+					'size'     => Bytes::format( $archive['size'], 1 ),
+					'modified' => gmdate( 'Y-m-d H:i', $archive['modified'] ) . ' UTC',
+				);
+			}
+
+			if ( array() === $items ) {
+				\WP_CLI::log( 'No archives.' );
+				return;
+			}
+
+			\WP_CLI\Utils\format_items( 'table', $items, array( 'name', 'origin', 'size', 'modified' ) );
+			return;
+		}
+
+		$name    = (string) ( $args[1] ?? '' );
+		$archive = null;
+
+		foreach ( Archives::all() as $candidate ) {
+			if ( $candidate['name'] === $name ) {
+				$archive = $candidate;
+			}
+		}
+
+		if ( null === $archive ) {
+			\WP_CLI::error( sprintf( 'No archive named "%s". See: wp zipline archives', $name ) );
+		}
+
+		if ( 'delete' === $action ) {
+			\WP_CLI::confirm( sprintf( 'Delete %s (%s)?', $archive['name'], Bytes::format( $archive['size'], 1 ) ), $assoc_args );
+
+			try {
+				Archives::delete( $archive['path'] );
+			} catch ( \RuntimeException $e ) {
+				\WP_CLI::error( $e->getMessage() );
+			}
+
+			\WP_CLI::success( sprintf( 'Deleted %s.', $archive['name'] ) );
+			return;
+		}
+
+		$ttl  = max( DownloadLinks::MIN_TTL, min( DownloadLinks::MAX_TTL, (int) ( $assoc_args['ttl'] ?? DownloadLinks::DEFAULT_TTL ) ) );
+		$link = DownloadLinks::site()->create( $archive, $ttl );
+		$url  = add_query_arg(
+			array(
+				'expires'   => $link['expires'],
+				'signature' => $link['signature'],
+			),
+			rest_url( 'zipline/v1/archives/' . rawurlencode( $archive['name'] ) . '/download' )
+		);
+
+		\WP_CLI::log( $url );
+		\WP_CLI::log( sprintf( 'Works without logging in until %s UTC. Download it with: wget -c -O %s \'%s\'', gmdate( 'Y-m-d H:i', $link['expires'] ), $archive['name'], $url ) );
 	}
 
 	/**

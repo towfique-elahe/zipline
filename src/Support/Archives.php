@@ -10,6 +10,9 @@ declare( strict_types=1 );
 
 namespace Zipline\Support;
 
+use Zipline\Jobs\JobStore;
+use Zipline\Jobs\Steps\Preflight;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -62,6 +65,26 @@ final class Archives {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Deletes an archive, unless a job in progress is reading or writing it.
+	 *
+	 * @param string        $path  Full path, as find() returns it.
+	 * @param JobStore|null $store Jobs (default: the storage folder's).
+	 * @throws ArchiveInUseException When the active job uses it.
+	 * @throws \RuntimeException When it cannot be deleted.
+	 */
+	public static function delete( string $path, ?JobStore $store = null ): void {
+		$active = ( $store ?? new JobStore() )->active();
+
+		if ( null !== $active && in_array( $path, array( $active->option( 'archive' ), $active->state( Preflight::NAME )['archive'] ?? null ), true ) ) {
+			throw new ArchiveInUseException( $active->id() );
+		}
+
+		if ( is_file( $path ) && ! unlink( $path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Private storage folder.
+			throw new \RuntimeException( sprintf( 'Cannot delete %s.', basename( $path ) ) );
+		}
 	}
 
 	/**

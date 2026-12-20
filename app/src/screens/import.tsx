@@ -11,6 +11,7 @@ import {
   FolderIcon,
   GlobeIcon,
   LogInIcon,
+  Trash2Icon,
   Undo2Icon,
   UploadIcon,
 } from "lucide-react"
@@ -61,6 +62,7 @@ import { Switch } from "@/components/ui/switch"
 import { useJobRunner } from "@/hooks/use-job-runner"
 import {
   ARCHIVES_KEY,
+  deleteArchive,
   getArchive,
   listArchives,
   type ArchiveSummary,
@@ -367,10 +369,77 @@ function ArchiveList({
             >
               Review
             </Button>
+            <DeleteArchive archive={archive} />
           </div>
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Deletes an archive after asking; refused while a job uses it. */
+function DeleteArchive({ archive }: { archive: ArchiveSummary }) {
+  const queryClient = useQueryClient()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const remove = async () => {
+    setBusy(true)
+    setError(null)
+
+    try {
+      await deleteArchive(archive.name)
+      await queryClient.invalidateQueries({ queryKey: ARCHIVES_KEY })
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : String(failure))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <AlertDialog onOpenChange={(open) => !open && setError(null)}>
+      <AlertDialogTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Delete ${archive.name}`}
+          >
+            <Trash2Icon />
+          </Button>
+        }
+      />
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete this archive?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {archive.name} ({formatBytes(archive.size)}) is removed from this
+            server, and download links to it stop working. Copies you downloaded
+            are not affected.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && (
+          <Alert variant="destructive">
+            <AlertCircleIcon />
+            <AlertTitle>Couldn’t delete it</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          {!error && (
+            <AlertDialogAction
+              variant="destructive"
+              disabled={busy}
+              onClick={remove}
+            >
+              {busy && <Spinner data-icon="inline-start" />}
+              Delete archive
+            </AlertDialogAction>
+          )}
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 

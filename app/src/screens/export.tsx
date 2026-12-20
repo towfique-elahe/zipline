@@ -10,6 +10,7 @@ import {
   ShieldCheckIcon,
 } from "lucide-react"
 
+import { ArchiveLinkButton } from "@/components/archive-link"
 import { JobActivity, JobProgress } from "@/components/job-progress"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -535,6 +536,7 @@ function ExportJob({
               <Button size="lg" variant="secondary" onClick={startOver}>
                 New export
               </Button>
+              <ArchiveLinkButton name={archive.name} />
             </CardFooter>
           </Card>
         )}

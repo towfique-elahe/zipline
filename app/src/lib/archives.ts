@@ -48,3 +48,29 @@ export function listArchives(): Promise<ArchiveSummary[]> {
 export function getArchive(name: string): Promise<ArchiveDetails> {
   return apiFetch<ArchiveDetails>(`archives/${encodeURIComponent(name)}`)
 }
+
+/** A signed link that downloads an archive without logging in, until it expires. */
+export type ArchiveLink = {
+  name: string
+  url: string
+  /** Unix time. */
+  expires: number
+}
+
+/** Default lifetime of a download link, in seconds (the server's default). */
+export const LINK_TTL = 3600
+
+export function createArchiveLink(
+  name: string,
+  ttl = LINK_TTL
+): Promise<ArchiveLink> {
+  return apiFetch<ArchiveLink>(`archives/${encodeURIComponent(name)}/link`, {
+    method: "POST",
+    params: { ttl: String(ttl) },
+  })
+}
+
+/** Deletes an archive. The server refuses (409) while a job uses it. */
+export async function deleteArchive(name: string): Promise<void> {
+  await apiFetch(`archives/${encodeURIComponent(name)}`, { method: "DELETE" })
+}
