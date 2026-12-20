@@ -46,6 +46,7 @@ final class Exclusions {
 		'wp-content/litespeed/',
 		'wp-content/wflogs/',
 		'wp-content/debug.log',
+		'wp-content/uploads/wc-logs/',
 		'**/.git/',
 		'**/.svn/',
 		'**/.hg/',

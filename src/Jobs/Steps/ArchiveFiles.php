@@ -12,6 +12,7 @@ namespace Zipline\Jobs\Steps;
 
 use Zipline\Archive\Format;
 use Zipline\Archive\Writer;
+use Zipline\Filesystem\PathMap;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
 use Zipline\Support\Logger;
@@ -127,11 +128,12 @@ final class ArchiveFiles extends AbstractStep {
 	 *
 	 * @param Writer               $writer   Archive writer.
 	 * @param array<string, mixed> $state    Step state.
-	 * @param array<int, mixed>    $roots    Scan roots (path, as).
+	 * @param array                $roots    Scan roots (path, as).
 	 * @param string               $list_file File list path.
 	 * @param float                $deadline Deadline.
 	 * @return array<string, mixed>
 	 * @throws \RuntimeException When the file list cannot be read.
+	 * @phpstan-param list<array{path: string, as: string}> $roots
 	 */
 	private function add_files( Writer $writer, array $state, array $roots, string $list_file, float $deadline ): array {
 		$handle = is_file( $list_file ) ? fopen( $list_file, 'rb' ) : false;
@@ -139,6 +141,8 @@ final class ArchiveFiles extends AbstractStep {
 		if ( false === $handle ) {
 			throw new \RuntimeException( 'The file list is missing.' );
 		}
+
+		$map = new PathMap( $roots );
 
 		try {
 			fseek( $handle, (int) $state['list_offset'] );
@@ -171,7 +175,7 @@ final class ArchiveFiles extends AbstractStep {
 					continue;
 				}
 
-				$source = self::absolute( $path, $roots );
+				$source = $map->absolute( $path );
 
 				if ( null === $source || ! is_file( $source ) || ! is_readable( $source ) ) {
 					$state                = self::warn( $state, sprintf( 'Skipped %s: it was deleted or became unreadable after the scan.', $path ) );
@@ -201,26 +205,6 @@ final class ArchiveFiles extends AbstractStep {
 		}
 
 		return $state;
-	}
-
-	/**
-	 * The absolute path of an archive path, using the scan roots (longest match wins).
-	 *
-	 * @param string            $path  Archive path.
-	 * @param array<int, mixed> $roots Scan roots.
-	 */
-	private static function absolute( string $path, array $roots ): ?string {
-		$best = null;
-
-		foreach ( $roots as $root ) {
-			$as = (string) ( $root['as'] ?? '' );
-
-			if ( ( $path === $as || str_starts_with( $path, $as . '/' ) ) && ( null === $best || strlen( $as ) > strlen( (string) $best['as'] ) ) ) {
-				$best = $root;
-			}
-		}
-
-		return null === $best ? null : $best['path'] . substr( $path, strlen( (string) $best['as'] ) );
 	}
 
 	/**

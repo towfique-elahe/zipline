@@ -12,8 +12,16 @@ namespace Zipline\Jobs;
 
 use Zipline\Jobs\Steps\ArchiveFiles;
 use Zipline\Jobs\Steps\DumpDatabase;
+use Zipline\Jobs\Steps\ExtractFiles;
+use Zipline\Jobs\Steps\FinishImport;
+use Zipline\Jobs\Steps\ImportDatabase;
 use Zipline\Jobs\Steps\Preflight;
+use Zipline\Jobs\Steps\RewriteData;
 use Zipline\Jobs\Steps\ScanFiles;
+use Zipline\Jobs\Steps\SwapTables;
+use Zipline\Jobs\Steps\UnpackDatabase;
+use Zipline\Jobs\Steps\ValidateArchive;
+use Zipline\Jobs\Steps\VerifyData;
 use Zipline\Jobs\Steps\WriteManifest;
 use Zipline\Support\Storage;
 
@@ -26,6 +34,8 @@ final class Pipelines {
 
 	public const EXPORT = 'export';
 
+	public const IMPORT = 'import';
+
 	/**
 	 * Step names for a job type.
 	 *
@@ -36,6 +46,7 @@ final class Pipelines {
 	public static function steps_for( string $type ): array {
 		return match ( $type ) {
 			self::EXPORT => array( Preflight::NAME, ScanFiles::NAME, DumpDatabase::NAME, ArchiveFiles::NAME, WriteManifest::NAME ),
+			self::IMPORT => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME ),
 			default      => throw new JobException( sprintf( 'Unknown job type "%s".', $type ) ),
 		};
 	}
@@ -49,7 +60,23 @@ final class Pipelines {
 		$store = $store ?? new JobStore();
 		$steps = array();
 
-		foreach ( array( new Preflight( $store ), new ScanFiles( $store ), new DumpDatabase( $store ), new ArchiveFiles( $store ), new WriteManifest( $store ) ) as $step ) {
+		$all = array(
+			new Preflight( $store ),
+			new ScanFiles( $store ),
+			new DumpDatabase( $store ),
+			new ArchiveFiles( $store ),
+			new WriteManifest( $store ),
+			new ValidateArchive( $store ),
+			new UnpackDatabase( $store ),
+			new ImportDatabase( $store ),
+			new RewriteData( $store ),
+			new VerifyData( $store ),
+			new ExtractFiles( $store ),
+			new SwapTables( $store ),
+			new FinishImport( $store ),
+		);
+
+		foreach ( $all as $step ) {
 			$steps[ $step->name() ] = $step;
 		}
 

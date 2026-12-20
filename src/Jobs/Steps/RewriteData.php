@@ -1,0 +1,127 @@
+<?php
+/**
+ * Import step 4: rename the table prefix in data and replace URLs and paths.
+ *
+ * @package Zipline
+ * @author  Towfique Elahe <https://towfiqueelahe.com>
+ */
+
+declare( strict_types=1 );
+
+namespace Zipline\Jobs\Steps;
+
+use Zipline\Database\Importer;
+use Zipline\Database\PrefixRewriter;
+use Zipline\Database\Target\Targets;
+use Zipline\Jobs\Job;
+use Zipline\Jobs\StepResult;
+use Zipline\Replace\ReplacePairs;
+use Zipline\Replace\TableReplacer;
+use Zipline\Support\Logger;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Runs PrefixRewriter once, then TableReplacer over the temporary tables,
+ * replacing the source's URLs and paths (from the manifest) with this site's.
+ *
+ * @phpstan-import-type Cursor from Importer as ImportCursor
+ * @phpstan-import-type Cursor from TableReplacer as ReplaceCursor
+ */
+final class RewriteData extends AbstractStep {
+
+	public const NAME = 'rewrite';
+
+	/**
+	 * Step name.
+	 */
+	public function name(): string {
+		return self::NAME;
+	}
+
+	/**
+	 * Rewrites until done or the deadline.
+	 *
+	 * @param Job    $job      Job.
+	 * @param float  $deadline Deadline.
+	 * @param Logger $log      Log.
+	 * @throws \RuntimeException When the import has not run.
+	 */
+	public function run( Job $job, float $deadline, Logger $log ): StepResult {
+		$target = Targets::current();
+		$import = $job->state( ImportDatabase::NAME );
+		$state  = $job->state( self::NAME );
+
+		if ( null === $import ) {
+			throw new \RuntimeException( 'The database has not been imported for this job.' );
+		}
+
+		/**
+		 * Importer cursor.
+		 *
+		 * @phpstan-var ImportCursor $import
+		 */
+		if ( null === $state ) {
+			$renamed = PrefixRewriter::for_import( $import, $target );
+
+			if ( $renamed['options'] + $renamed['usermeta'] > 0 ) {
+				$log->info( sprintf( 'Renamed the table prefix in %d option(s) and %d user setting(s).', $renamed['options'], $renamed['usermeta'] ) );
+			}
+
+			$pairs = self::pairs( ValidateArchive::manifest( $job ) );
+			$state = array( 'replace' => TableReplacer::for_import( $import, $target, $pairs, (bool) $job->option( 'replace_guids', false ) ) );
+
+			$log->info( sprintf( 'Replacing %d URL and path patterns.', count( $pairs ) ) );
+			$job->set_state( self::NAME, $state );
+
+			return StepResult::more( 0.0, 'Updating URLs and paths' );
+		}
+
+		/**
+		 * Replacer cursor saved by an earlier slice.
+		 *
+		 * @phpstan-var ReplaceCursor $replace
+		 */
+		$replace          = $state['replace'];
+		$replace          = TableReplacer::step( $replace, $target, $deadline );
+		$state['replace'] = $replace;
+		$job->set_state( self::NAME, $state );
+
+		if ( ! $replace['done'] ) {
+			return StepResult::more( TableReplacer::progress( $replace ), sprintf( 'Updating URLs and paths: %d%%', (int) floor( TableReplacer::progress( $replace ) * 100 ) ) );
+		}
+
+		foreach ( $replace['warnings'] as $warning ) {
+			$log->warning( $warning );
+		}
+
+		if ( $replace['skipped_serialized'] > 0 ) {
+			$log->warning( sprintf( '%d stored value(s) were already damaged serialized data and were left unchanged.', $replace['skipped_serialized'] ) );
+		}
+
+		return StepResult::done( sprintf( 'Updated %s rows for this site’s URL and folders.', number_format( array_sum( $replace['rows_changed'] ) ) ) );
+	}
+
+	/**
+	 * Search/replace pairs from the source (manifest) to this site.
+	 *
+	 * @param array<string, mixed> $manifest Manifest.
+	 * @return array<string, string>
+	 */
+	public static function pairs( array $manifest ): array {
+		$site    = (array) ( $manifest['site'] ?? array() );
+		$uploads = wp_upload_dir( null, false );
+		$home    = (string) ( $site['home'] ?? '' );
+
+		return ReplacePairs::build(
+			array(
+				array( $home, home_url() ),
+				array( (string) ( $site['siteurl'] ?? $home ), site_url() ),
+			),
+			array(
+				array( (string) ( $site['path'] ?? '' ), ABSPATH ),
+				array( (string) ( $site['uploads_path'] ?? '' ), (string) $uploads['basedir'] ),
+			)
+		);
+	}
+}

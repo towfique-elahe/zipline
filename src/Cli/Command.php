@@ -20,6 +20,7 @@ use Zipline\Database\Target\Targets;
 use Zipline\Replace\ReplacePairs;
 use Zipline\Replace\TableReplacer;
 use Zipline\Support\Storage;
+use Zipline\Support\SwapRecords;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -244,7 +245,7 @@ final class Command {
 			$swap    = TableSwapper::swap( $cursor, $target, ZIPLINE_BASENAME );
 			$swapped = true;
 
-			self::save_swap( $swap, $old_home );
+			SwapRecords::save( $swap, $old_home );
 			Importer::discard( $cursor, $target );
 		} catch ( \Throwable $e ) {
 			if ( null !== $cursor && ! $swapped ) {
@@ -294,7 +295,7 @@ final class Command {
 	 * @phpstan-param array<string, string|bool> $assoc_args
 	 */
 	public function rollback( array $args, array $assoc_args ): void {
-		$records = self::swap_records();
+		$records = SwapRecords::all();
 		$prefix  = $args[0] ?? (string) array_key_first( $records );
 
 		if ( ! isset( $records[ $prefix ] ) ) {
@@ -311,7 +312,7 @@ final class Command {
 			\WP_CLI::error( 'Rollback failed: ' . $e->getMessage() );
 		}
 
-		wp_delete_file( self::swap_file( $prefix ) );
+		SwapRecords::delete( $prefix );
 		wp_cache_flush();
 
 		\WP_CLI::success( 'The database is back to how it was before that import.' );
@@ -354,12 +355,12 @@ final class Command {
 				\WP_CLI::error( $e->getMessage() );
 			}
 
-			wp_delete_file( self::swap_file( $prefix ) );
+			SwapRecords::delete( $prefix );
 			\WP_CLI::success( sprintf( 'Deleted %d backup tables.', $dropped ) );
 			return;
 		}
 
-		$records = self::swap_records();
+		$records = SwapRecords::all();
 		$counts  = array();
 
 		foreach ( $target->tables_with_prefix( 'zlb_' ) as $table ) {
@@ -460,57 +461,6 @@ final class Command {
 		}
 
 		return $replace;
-	}
-
-	/**
-	 * Stores what rollback needs in the storage folder, which survives the swap.
-	 *
-	 * @param array  $swap   Swap record.
-	 * @param string $source Imported site's URL.
-	 * @phpstan-param array<string, mixed> $swap
-	 */
-	private static function save_swap( array $swap, string $source ): void {
-		$record = array(
-			'created' => time(),
-			'source'  => $source,
-			'swap'    => $swap,
-		);
-
-		file_put_contents( self::swap_file( (string) $swap['backup_prefix'] ), (string) wp_json_encode( $record ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Private storage folder.
-	}
-
-	/**
-	 * Rollback records, newest first, by backup prefix.
-	 *
-	 * @return array<string, array{created: int, source: string, swap: array<string, mixed>}>
-	 */
-	private static function swap_records(): array {
-		$records = array();
-
-		foreach ( (array) glob( Storage::path( 'jobs/swap-zlb_*.json' ) ) as $file ) {
-			$data = json_decode( (string) file_get_contents( (string) $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file.
-
-			if ( is_array( $data ) && isset( $data['swap']['backup_prefix'], $data['created'] ) ) {
-				$records[ (string) $data['swap']['backup_prefix'] ] = array(
-					'created' => (int) $data['created'],
-					'source'  => (string) ( $data['source'] ?? '' ),
-					'swap'    => (array) $data['swap'],
-				);
-			}
-		}
-
-		uasort( $records, static fn( array $a, array $b ): int => $b['created'] <=> $a['created'] );
-
-		return $records;
-	}
-
-	/**
-	 * Path of a rollback record.
-	 *
-	 * @param string $backup_prefix Backup prefix.
-	 */
-	private static function swap_file( string $backup_prefix ): string {
-		return Storage::path( 'jobs/swap-' . preg_replace( '/[^a-z0-9_]/', '', $backup_prefix ) . '.json' );
 	}
 
 	/**

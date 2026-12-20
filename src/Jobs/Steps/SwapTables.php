@@ -1,0 +1,72 @@
+<?php
+/**
+ * Import step 7: make the imported tables live.
+ *
+ * @package Zipline
+ * @author  Towfique Elahe <https://towfiqueelahe.com>
+ */
+
+declare( strict_types=1 );
+
+namespace Zipline\Jobs\Steps;
+
+use Zipline\Database\Importer;
+use Zipline\Database\TableSwapper;
+use Zipline\Database\Target\Targets;
+use Zipline\Jobs\Job;
+use Zipline\Jobs\StepResult;
+use Zipline\Support\Logger;
+use Zipline\Support\SwapRecords;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Runs TableSwapper and stores the rollback record in the storage folder.
+ *
+ * From here on the site runs on the imported database, so the admin who
+ * started the job is logged out; the admin screen keeps going with the job's
+ * token. TableSwapper is safe to call again after a crash.
+ *
+ * @phpstan-import-type Cursor from Importer as ImportCursor
+ */
+final class SwapTables extends AbstractStep {
+
+	public const NAME = 'swap';
+
+	/**
+	 * Step name.
+	 */
+	public function name(): string {
+		return self::NAME;
+	}
+
+	/**
+	 * Swaps in one slice.
+	 *
+	 * @param Job    $job      Job.
+	 * @param float  $deadline Deadline.
+	 * @param Logger $log      Log.
+	 * @throws \RuntimeException When the import has not run.
+	 */
+	public function run( Job $job, float $deadline, Logger $log ): StepResult {
+		$import = $job->state( ImportDatabase::NAME );
+
+		if ( null === $import ) {
+			throw new \RuntimeException( 'The database has not been imported for this job.' );
+		}
+
+		/**
+		 * Importer cursor.
+		 *
+		 * @phpstan-var ImportCursor $import
+		 */
+		$swap = TableSwapper::swap( $import, Targets::current(), defined( 'ZIPLINE_BASENAME' ) ? ZIPLINE_BASENAME : '' );
+
+		SwapRecords::save( $swap, (string) ( ValidateArchive::manifest( $job )['site']['home'] ?? '' ) );
+		$job->set_state( self::NAME, $swap );
+
+		$log->info( sprintf( 'Swapped %d tables in. The previous database is kept as %s* for rollback.', count( $swap['tables'] ), $swap['backup_prefix'] ) );
+
+		return StepResult::done( 'The imported database is live.' );
+	}
+}
