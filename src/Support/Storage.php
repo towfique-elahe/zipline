@@ -35,7 +35,7 @@ final class Storage {
 	/**
 	 * Sub-folders created inside the storage root.
 	 */
-	public const SUBDIRS = array( 'jobs', 'archives', 'uploads', 'logs', 'backups' );
+	public const SUBDIRS = array( 'jobs', 'archives', 'uploads', 'logs', 'backups', 'remote' );
 
 	private const HTACCESS = <<<'HTACCESS'
 # Zipline: block all direct web access to this folder.

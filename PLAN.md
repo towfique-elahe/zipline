@@ -179,8 +179,17 @@ Only the content folder travels (`wp-content`, plus plugins or uploads folders a
 A Studio site usually sits behind NAT, so **the local side always starts the transfer**:
 - **Push:** the local site exports, uploads the archive in chunks to the server, and tells the server to import.
 - **Pull:** the local site tells the server to export, downloads the chunks, and imports them locally.
-- **Connection key:** the destination generates it as `base64(url + key id + secret)`, shown in a card with a copy button. It can be rotated and revoked, and it can be set to expire.
-- **Signing:** each remote request is HMAC-SHA256 signed over the method, path, timestamp, nonce and body hash. Timestamps more than ±5 minutes off and reused nonces are rejected, and requests are rate-limited.
+- **Connection key:** the destination generates it as `zipline1_` + base64url JSON of its API address, key id, a 32-byte secret and the expiry, shown in a card with a copy button. It can be replaced and revoked, and it can expire after 1 hour, 1 day, 7 days or 30 days.
+  - Done in 4.1: `GET/POST/DELETE /connection-key` (administrators). The key is shown only in the answer that creates it. One key at a time, in `zipline_remote_key` (not autoloaded).
+  - Exports never include `zipline_remote_key`, `zipline_connections` or `zipline_link_secret`, so an archive carries no secrets. An import keeps the destination's own key, so a connection survives a push.
+- **Signing:** each remote request is HMAC-SHA256 signed over the key id, method, REST route, sorted query, timestamp, nonce and body hash, in `X-Zipline-*` headers (hosts often strip `Authorization`). The route rather than the URL path is signed, so `/wp-json/` and `?rest_route=` sign the same.
+  - Done in 4.1 (`Remote\Signer`, `Verifier`, `Auth`). Refusals:
+    - timestamps more than ±5 minutes off (401, with the server's time)
+    - a changed body (400) or a bad signature (401)
+    - a replaced, revoked or expired key, each with its own code
+    - reused nonces (401); nonces are kept as files per 5-minute window, so they survive the table swap
+  - Rate limits: 10 failed attempts lock an address out for 5 minutes (429 with `Retry-After`). Unsigned requests, and any request to a site without a key, are not counted. A key may make 3,000 requests a minute.
+  - The answer to a signed request is signed too (over the request's nonce, the status and the body), so the client can trust it over plain HTTP. Answers to signed requests are `no-store`.
 - **Remote endpoints:**
   - `POST /zipline/v1/remote/handshake` returns engine, versions, prefix, free disk, maximum chunk size and the Zipline version.
   - `POST /remote/upload?offset=` takes a chunk with a sha256. Chunk size adapts to `upload_max_filesize` and `post_max_size`, and the receiver reports its offset so an interrupted upload can resume.

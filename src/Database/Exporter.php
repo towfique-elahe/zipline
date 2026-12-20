@@ -78,6 +78,15 @@ final class Exporter {
 	 */
 	private const ZIPLINE_TABLE_PREFIXES = array( 'zlt_', 'zlb_' );
 
+	/**
+	 * Options holding secrets, never exported: this site's connection key,
+	 * the keys of sites it connects to, and the download-link secret. An
+	 * archive can be downloaded, shared and kept for years; these must not
+	 * travel in it. (An import keeps the destination's own zipline_* options
+	 * anyway; see TableSwapper.)
+	 */
+	public const PRIVATE_OPTIONS = array( 'zipline_remote_key', 'zipline_connections', 'zipline_link_secret' );
+
 	private const STAGE_SCHEMA = 'schema';
 	private const STAGE_ROWS   = 'rows';
 
@@ -125,7 +134,7 @@ final class Exporter {
 			'tables'   => $tables,
 			'options'  => array(
 				'structure_only' => $options['structure_only'] ?? array(),
-				'where'          => $options['where'] ?? array(),
+				'where'          => self::without_private_options( $options['where'] ?? array(), $wpdb->base_prefix . 'options' ),
 			),
 			'index'    => 0,
 			'stage'    => self::STAGE_SCHEMA,
@@ -139,6 +148,21 @@ final class Exporter {
 			'done'     => false,
 			'warnings' => $warnings,
 		);
+	}
+
+	/**
+	 * Adds the condition that leaves PRIVATE_OPTIONS out of the options table.
+	 *
+	 * @param array<string, string> $where   Row conditions per table.
+	 * @param string                $options Options table name.
+	 * @return array<string, string>
+	 */
+	private static function without_private_options( array $where, string $options ): array {
+		$private = '`option_name` NOT IN (' . implode( ', ', array_map( array( RowEscaper::class, 'value' ), self::PRIVATE_OPTIONS ) ) . ')';
+
+		$where[ $options ] = isset( $where[ $options ] ) ? '(' . $where[ $options ] . ') AND ' . $private : $private;
+
+		return $where;
 	}
 
 	/**

@@ -13,7 +13,9 @@ namespace Zipline;
 use Zipline\Admin\AdminPage;
 use Zipline\Cli\Command;
 use Zipline\Rest\ArchivesController;
+use Zipline\Remote\Auth;
 use Zipline\Rest\BackupsController;
+use Zipline\Rest\ConnectionKeyController;
 use Zipline\Rest\SettingsController;
 use Zipline\Rest\JobsController;
 use Zipline\Rest\SiteController;
@@ -33,6 +35,7 @@ final class Plugin {
 	public static function boot(): void {
 		add_action( 'init', array( self::class, 'load_textdomain' ) );
 		add_action( 'rest_api_init', array( self::class, 'register_routes' ) );
+		Auth::register();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'zipline', Command::class );
@@ -54,6 +57,7 @@ final class Plugin {
 		( new UploadsController() )->register_routes();
 		( new BackupsController() )->register_routes();
 		( new SettingsController() )->register_routes();
+		( new ConnectionKeyController() )->register_routes();
 	}
 
 	/**
