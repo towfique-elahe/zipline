@@ -14,6 +14,7 @@ use Zipline\Archive\Format;
 use Zipline\Archive\Reader;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
+use Zipline\Support\Bytes;
 use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -76,8 +77,8 @@ final class UnpackDatabase extends AbstractStep {
 		$job->set_state( self::NAME, $state );
 
 		return $done
-			? StepResult::done( sprintf( 'Unpacked the database (%s).', size_format( (int) $state['bytes'], 1 ) ) )
-			: StepResult::more( 0.5, sprintf( 'Unpacking the database: %s', size_format( (int) $state['bytes'], 1 ) ) );
+			? StepResult::done( sprintf( 'Unpacked the database (%s).', Bytes::format( (int) $state['bytes'], 1 ) ) )
+			: StepResult::more( 0.5, sprintf( 'Unpacking the database: %s', Bytes::format( (int) $state['bytes'], 1 ) ) );
 	}
 
 	/**

@@ -182,9 +182,9 @@ A Studio site usually sits behind NAT, so **the local side always starts the tra
 - `GET /site` returns the engine, size breakdown and environment.
 - `GET /jobs` lists jobs. `POST /jobs` takes `{type, options}` and returns the job with its one-time token; an import needs `options.archive` (a file name in the storage folder, never a path) and `options.confirm: true`.
 - `GET /jobs/{id}`, `POST /jobs/{id}/tick`, `POST /jobs/{id}/cancel` and `GET /jobs/{id}/log` also accept the job token in `X-Zipline-Job-Token`, sent without the nonce, so an import keeps running after the swap logs the admin out. The token works for its own job only, is stored hashed, and expires an hour after the job stops. `DELETE /jobs/{id}` (admins only) removes a stopped job's working files.
-- Job responses carry `Cache-Control: no-store`; a busy job answers 409 with `Retry-After`.
+- Job responses carry `Cache-Control: no-store`; a busy job answers 409 with `Retry-After`. `POST /jobs/{id}/tick?seconds=N` asks for a shorter slice (the admin screen uses 5 s, for livelier progress).
 - `POST /uploads` takes chunks.
-- `GET /archives`, `DELETE /archives/{id}`, and `GET /archives/{id}/download`, which streams the file with a signed, short-lived link.
+- `GET /archives/{name}/download` streams an archive to an admin; the link carries the REST nonce as `?_wpnonce=` (added in 2.7 for the export screen). `GET /archives`, `DELETE /archives/{name}`, signed short-lived links and resumable (Range) downloads follow in 3.4.
 - `GET/POST/DELETE /connections` and `GET/POST /settings`.
 
 ## 9. WP-CLI

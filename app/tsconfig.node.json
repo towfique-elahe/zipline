@@ -19,5 +19,10 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "vite-plugin-wp-scope.ts", "vite-plugin-wp-scope.test.ts"]
+  "include": [
+    "vite.config.ts",
+    "vite-plugin-wp-scope.ts",
+    "vite-plugin-wp-scope.test.ts",
+    "src/**/*.test.ts"
+  ]
 }

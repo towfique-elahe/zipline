@@ -16,6 +16,7 @@ use Zipline\Archive\Reader;
 use Zipline\Archive\Writer;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
+use Zipline\Support\Bytes;
 use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -102,6 +103,6 @@ final class WriteManifest extends AbstractStep {
 
 		$log->info( sprintf( 'Archive: %s', $archive ) );
 
-		return StepResult::done( sprintf( 'Archive ready: %s (%s).', basename( $archive ), size_format( $size, 1 ) ) );
+		return StepResult::done( sprintf( 'Archive ready: %s (%s).', basename( $archive ), Bytes::format( $size, 1 ) ) );
 	}
 }

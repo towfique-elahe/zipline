@@ -29,8 +29,9 @@ final class SiteSize {
 	private const TIME_BUDGET_SECONDS = 5.0;
 
 	/**
-	 * Folders never counted. They match Zipline's default export exclusions;
-	 * task M2.2 replaces this list with the shared Exclusions rules.
+	 * Folder names never counted, at any depth: the biggest of the default
+	 * export exclusions. Zipline's own plugin and storage folders are skipped
+	 * too, since exports leave them out.
 	 */
 	private const SKIP_DIRS = array( 'node_modules', '.git' );
 
@@ -145,11 +146,12 @@ final class SiteSize {
 			return $result;
 		}
 
+		$own       = array_filter( array( defined( 'ZIPLINE_PATH' ) ? rtrim( ZIPLINE_PATH, '/' ) : '', rtrim( Storage::path(), '/' ) ) );
 		$directory = new \RecursiveDirectoryIterator( $dir, \FilesystemIterator::SKIP_DOTS );
 		$filter    = new \RecursiveCallbackFilterIterator(
 			$directory,
-			static function ( \SplFileInfo $item ): bool {
-				return ! ( $item->isDir() && in_array( $item->getFilename(), self::SKIP_DIRS, true ) );
+			static function ( \SplFileInfo $item ) use ( $own ): bool {
+				return ! ( $item->isDir() && ( in_array( $item->getFilename(), self::SKIP_DIRS, true ) || in_array( $item->getPathname(), $own, true ) ) );
 			}
 		);
 		$files     = new \RecursiveIteratorIterator( $filter, \RecursiveIteratorIterator::LEAVES_ONLY, \RecursiveIteratorIterator::CATCH_GET_CHILD );

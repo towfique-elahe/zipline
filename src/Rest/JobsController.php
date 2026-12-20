@@ -16,6 +16,7 @@ use Zipline\Jobs\JobException;
 use Zipline\Jobs\JobStore;
 use Zipline\Jobs\Pipelines;
 use Zipline\Support\Archives;
+use Zipline\Support\Limits;
 use Zipline\Support\Storage;
 
 defined( 'ABSPATH' ) || exit;
@@ -30,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
  * - POST   /jobs                 start an export or import (administrators)
  * - GET    /jobs/{id}            one job (administrator or job token)
  * - DELETE /jobs/{id}            delete a stopped job's working files (administrators)
- * - POST   /jobs/{id}/tick       work on the job for one slice (administrator or job token)
+ * - POST   /jobs/{id}/tick       work on the job for one slice, optionally ?seconds=N (administrator or job token)
  * - POST   /jobs/{id}/cancel     cancel the job (administrator or job token)
  * - GET    /jobs/{id}/log        the job's log (administrator or job token)
  *
@@ -151,6 +152,14 @@ final class JobsController extends \WP_REST_Controller {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'tick_item' ),
 					'permission_callback' => array( $this, 'get_item_permissions_check' ),
+					'args'                => array(
+						'seconds' => array(
+							'description' => __( 'Work for at most this long. Shorter slices update progress more often; the server’s own limit still applies.', 'zipline' ),
+							'type'        => 'integer',
+							'minimum'     => 1,
+							'maximum'     => (int) Limits::MAX_SLICE_SECONDS,
+						),
+					),
 				),
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
@@ -366,7 +375,13 @@ final class JobsController extends \WP_REST_Controller {
 		wp_raise_memory_limit( 'zipline' );
 
 		try {
-			$job = Pipelines::runner( $this->store() )->tick( $job->id() );
+			$deadline = Limits::deadline();
+
+			if ( null !== $request['seconds'] ) {
+				$deadline = min( $deadline, microtime( true ) + (int) $request['seconds'] );
+			}
+
+			$job = Pipelines::runner( $this->store() )->tick( $job->id(), $deadline );
 		} catch ( JobBusyException $e ) {
 			$response = rest_convert_error_to_response(
 				self::error( 'zipline_job_busy', __( 'Another request is working on this job. Try again in a moment.', 'zipline' ), 409, array( 'retry_after' => self::RETRY_AFTER ) )

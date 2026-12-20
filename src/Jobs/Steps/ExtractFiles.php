@@ -15,6 +15,7 @@ use Zipline\Filesystem\Environment;
 use Zipline\Filesystem\PathMap;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
+use Zipline\Support\Bytes;
 use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -99,14 +100,14 @@ final class ExtractFiles extends AbstractStep {
 		$job->set_state( self::NAME, $state );
 
 		if ( ! $state['done'] ) {
-			return StepResult::more( min( 0.99, $state['bytes'] / $total ), sprintf( 'Writing files: %s of %s', size_format( (int) $state['bytes'], 1 ), size_format( $total, 1 ) ) );
+			return StepResult::more( min( 0.99, $state['bytes'] / $total ), sprintf( 'Writing files: %s of %s', Bytes::format( (int) $state['bytes'], 1 ), Bytes::format( $total, 1 ) ) );
 		}
 
 		if ( $state['protected'] > 0 ) {
 			$log->info( sprintf( 'Kept %d of this site’s own environment files.', $state['protected'] ) );
 		}
 
-		return StepResult::done( sprintf( 'Wrote %s files (%s).', number_format( (int) $state['files'] ), size_format( (int) $state['bytes'], 1 ) ) );
+		return StepResult::done( sprintf( 'Wrote %s files (%s).', number_format( (int) $state['files'] ), Bytes::format( (int) $state['bytes'], 1 ) ) );
 	}
 
 	/**

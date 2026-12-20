@@ -14,6 +14,7 @@ use Zipline\Database\EngineDetector;
 use Zipline\Filesystem\Exclusions;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
+use Zipline\Support\Bytes;
 use Zipline\Support\Logger;
 use Zipline\Support\SiteSize;
 use Zipline\Support\Storage;
@@ -82,11 +83,11 @@ final class Preflight extends AbstractStep {
 		$free     = function_exists( 'disk_free_space' ) ? @disk_free_space( Storage::path() ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
 
 		if ( false !== $free && $free < self::MIN_FREE_BYTES ) {
-			throw new \RuntimeException( sprintf( 'Only %s of disk space is free. Free up space and try again.', size_format( (int) $free ) ) );
+			throw new \RuntimeException( sprintf( 'Only %s of disk space is free. Free up space and try again.', Bytes::format( (int) $free ) ) );
 		}
 
 		if ( false !== $free && $free < $estimate ) {
-			$log->warning( sprintf( 'Free disk space (%s) may not be enough for this site (about %s before compression).', size_format( (int) $free ), size_format( $estimate ) ) );
+			$log->warning( sprintf( 'Free disk space (%s) may not be enough for this site (about %s before compression).', Bytes::format( (int) $free ), Bytes::format( $estimate ) ) );
 		}
 
 		$state = array(
@@ -120,7 +121,7 @@ final class Preflight extends AbstractStep {
 
 		$log->info( sprintf( 'Source: %s (%s, WordPress %s, PHP %s).', home_url(), $engine->label(), $wp_version, PHP_VERSION ) );
 
-		return StepResult::done( sprintf( 'Ready to export about %s.', size_format( $estimate ) ) );
+		return StepResult::done( sprintf( 'Ready to export about %s.', Bytes::format( $estimate ) ) );
 	}
 
 	/**

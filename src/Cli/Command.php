@@ -19,6 +19,7 @@ use Zipline\Database\Target\TargetInterface;
 use Zipline\Database\Target\Targets;
 use Zipline\Replace\ReplacePairs;
 use Zipline\Replace\TableReplacer;
+use Zipline\Support\Bytes;
 use Zipline\Support\Storage;
 use Zipline\Support\SwapRecords;
 
@@ -133,7 +134,7 @@ final class Command {
 				'Exported %d tables and %s rows (%s) in %s to %s',
 				count( $cursor['tables'] ),
 				number_format( array_sum( $cursor['rows'] ) ),
-				size_format( (int) filesize( $path ), 1 ),
+				Bytes::format( (int) filesize( $path ), 1 ),
 				self::elapsed( $started ),
 				$path
 			)

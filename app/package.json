@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "watch": "vite build --watch",
-    "test": "node --test vite-plugin-wp-scope.test.ts",
+    "test": "node --test vite-plugin-wp-scope.test.ts src/lib/lib.test.ts",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",

@@ -15,6 +15,7 @@ use Zipline\Filesystem\Exclusions;
 use Zipline\Filesystem\Scanner;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
+use Zipline\Support\Bytes;
 use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -70,7 +71,7 @@ final class ScanFiles extends AbstractStep {
 			$log->warning( $warning );
 		}
 
-		return StepResult::done( sprintf( 'Found %s files (%s).', number_format( $cursor['files'] ), size_format( $cursor['bytes'], 1 ) ) );
+		return StepResult::done( sprintf( 'Found %s files (%s).', number_format( $cursor['files'] ), Bytes::format( $cursor['bytes'], 1 ) ) );
 	}
 
 	/**

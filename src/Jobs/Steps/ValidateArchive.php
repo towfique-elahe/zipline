@@ -15,6 +15,7 @@ use Zipline\Archive\Reader;
 use Zipline\Database\EngineDetector;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
+use Zipline\Support\Bytes;
 use Zipline\Support\Logger;
 use Zipline\Support\Storage;
 
@@ -88,7 +89,7 @@ final class ValidateArchive extends AbstractStep {
 		$free = function_exists( 'disk_free_space' ) ? @disk_free_space( Storage::path() ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
 
 		if ( false !== $free && $free < $bytes ) {
-			throw new \RuntimeException( sprintf( 'The site’s files need %s, but only %s of disk space is free here.', size_format( $bytes ), size_format( (int) $free ) ) );
+			throw new \RuntimeException( sprintf( 'The site’s files need %s, but only %s of disk space is free here.', Bytes::format( $bytes ), Bytes::format( (int) $free ) ) );
 		}
 
 		$warnings = array();
@@ -134,7 +135,7 @@ final class ValidateArchive extends AbstractStep {
 			)
 		);
 
-		return StepResult::done( sprintf( 'Archive checked: %s files (%s) and %d tables.', number_format( $files ), size_format( $bytes, 1 ), (int) $manifest->get( 'database.tables', 0 ) ) );
+		return StepResult::done( sprintf( 'Archive checked: %s files (%s) and %d tables.', number_format( $files ), Bytes::format( $bytes, 1 ), (int) $manifest->get( 'database.tables', 0 ) ) );
 	}
 
 	/**

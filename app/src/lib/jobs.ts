@@ -1,4 +1,5 @@
-import { apiFetch } from "@/lib/api"
+import { apiFetch, apiUrl } from "@/lib/api"
+import { config } from "@/lib/config"
 
 /** Job types and statuses, as src/Jobs/Pipelines.php and Job.php define them. */
 export type JobType = "export" | "import"
@@ -122,10 +123,14 @@ export function getJob(id: string): Promise<Job> {
   return apiFetch<Job>(`jobs/${id}`, { jobToken: jobToken(id) })
 }
 
-/** Works on the job for one slice (up to about 20 seconds). */
-export function tickJob(id: string): Promise<Job> {
+/**
+ * Works on the job for one slice: up to `seconds`, or the server's own limit
+ * (about 20 seconds) when that is lower.
+ */
+export function tickJob(id: string, seconds?: number): Promise<Job> {
   return apiFetch<Job>(`jobs/${id}/tick`, {
     method: "POST",
+    params: seconds ? { seconds: String(seconds) } : undefined,
     jobToken: jobToken(id),
   })
 }
@@ -147,4 +152,14 @@ export function jobLog(id: string, lines = 200): Promise<JobLogEntry[]> {
 export async function deleteJob(id: string): Promise<void> {
   await apiFetch(`jobs/${id}`, { method: "DELETE" })
   forgetJobToken(id)
+}
+
+/**
+ * Link that downloads an archive. A link cannot send headers, so the REST
+ * nonce travels as ?_wpnonce=, which WordPress accepts the same way.
+ */
+export function archiveDownloadUrl(name: string): string {
+  return apiUrl(`archives/${encodeURIComponent(name)}/download`, {
+    _wpnonce: config.nonce,
+  })
 }

@@ -15,6 +15,7 @@ use Zipline\Archive\Writer;
 use Zipline\Filesystem\PathMap;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
+use Zipline\Support\Bytes;
 use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -98,7 +99,7 @@ final class ArchiveFiles extends AbstractStep {
 		if ( 'done' !== $state['phase'] ) {
 			return StepResult::more(
 				$state['total'] > 0 ? min( 0.99, $state['bytes'] / $state['total'] ) : 0.5,
-				sprintf( 'Packing files: %s of %s', size_format( (int) $state['bytes'], 1 ), size_format( (int) $state['total'], 1 ) )
+				sprintf( 'Packing files: %s of %s', Bytes::format( (int) $state['bytes'], 1 ), Bytes::format( (int) $state['total'], 1 ) )
 			);
 		}
 
@@ -106,7 +107,7 @@ final class ArchiveFiles extends AbstractStep {
 			$log->warning( (string) $warning );
 		}
 
-		return StepResult::done( sprintf( 'Packed %s files and the database (%s).', number_format( (int) $state['files'] ), size_format( (int) $state['bytes'], 1 ) ) );
+		return StepResult::done( sprintf( 'Packed %s files and the database (%s).', number_format( (int) $state['files'] ), Bytes::format( (int) $state['bytes'], 1 ) ) );
 	}
 
 	/**
