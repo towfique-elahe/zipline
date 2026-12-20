@@ -5,10 +5,12 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import { useRoute } from "@/lib/router"
 import { Backups } from "@/screens/backups"
 import { ComingSoon } from "@/screens/coming-soon"
+import { Connections } from "@/screens/connections"
 import { Export } from "@/screens/export"
 import { Import } from "@/screens/import"
 import { Logs } from "@/screens/logs"
 import { Overview } from "@/screens/overview"
+import { PushPull } from "@/screens/push-pull"
 import { Settings } from "@/screens/settings"
 
 // wp-admin's own title, e.g. "Zipline ‹ My Site — WordPress".
@@ -43,6 +45,10 @@ export function App() {
             <Export />
           ) : route.id === "import" ? (
             <Import />
+          ) : route.id === "push-pull" ? (
+            <PushPull />
+          ) : route.id === "connections" ? (
+            <Connections />
           ) : route.id === "backups" ? (
             <Backups />
           ) : route.id === "logs" ? (

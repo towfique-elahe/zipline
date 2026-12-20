@@ -206,7 +206,8 @@ final class Client {
 		$code    = is_array( $error ) && is_string( $error['code'] ?? null ) ? $error['code'] : null;
 		$message = is_array( $error ) && is_string( $error['message'] ?? null ) ? $error['message'] : '';
 		$data    = is_array( $error ) && is_array( $error['data'] ?? null ) ? $error['data'] : array();
-		$host    = (string) wp_parse_url( $this->key->api, PHP_URL_HOST );
+		$port    = wp_parse_url( $this->key->api, PHP_URL_PORT );
+		$host    = (string) wp_parse_url( $this->key->api, PHP_URL_HOST ) . ( is_int( $port ) ? ':' . $port : '' );
 
 		if ( $genuine && $status >= 200 && $status < 300 ) {
 			return $answer;

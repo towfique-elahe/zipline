@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
  * - DELETE /jobs/{id}            delete a stopped job's working files (administrators)
  * - POST   /jobs/{id}/tick       work on the job for one slice, optionally ?seconds=N (administrator or job token)
  * - POST   /jobs/{id}/cancel     cancel the job (administrator or job token)
- * - POST   /jobs/{id}/undo       roll back a finished import (administrator or that import's token)
+ * - POST   /jobs/{id}/undo       roll back a finished import or pull, or a push on the other site (administrator or that job's token)
  * - GET    /jobs/{id}/log        the job's log (administrator or job token)
  *
  * Job token: POST /jobs returns a token, once. Halfway through an import the
@@ -359,10 +359,31 @@ final class JobsController extends \WP_REST_Controller {
 			return $job;
 		}
 
+		// A push is undone on the other site, by a job that drives its rollback.
+		if ( Pipelines::PUSH === $job->type() ) {
+			$result = Pipelines::result( $job );
+
+			if ( Job::DONE !== $job->status() || empty( $result['swapped'] ) || ! is_string( $result['remoteJob'] ?? null ) ) {
+				return self::error( 'zipline_undo_unavailable', __( 'Only a finished push can be undone.', 'zipline' ), 409 );
+			}
+
+			if ( null === Connections::get( (string) $job->option( 'connection', '' ) ) ) {
+				return self::error( 'zipline_connection_not_found', __( 'The connection this push used has been removed. Add the other site again, or undo the import there from its Backups screen.', 'zipline' ), 404 );
+			}
+
+			return $this->start(
+				Pipelines::UNDO_PUSH,
+				array(
+					'connection' => (string) $job->option( 'connection', '' ),
+					'remote_job' => $result['remoteJob'],
+				)
+			);
+		}
+
 		$swap = $job->state( SwapTables::NAME );
 
 		if ( ! in_array( $job->type(), array( Pipelines::IMPORT, Pipelines::PULL ), true ) || Job::DONE !== $job->status() || null === $swap ) {
-			return self::error( 'zipline_undo_unavailable', __( 'Only a finished import or pull can be undone.', 'zipline' ), 409 );
+			return self::error( 'zipline_undo_unavailable', __( 'Only a finished import, pull or push can be undone.', 'zipline' ), 409 );
 		}
 
 		$options = self::rollback_options(

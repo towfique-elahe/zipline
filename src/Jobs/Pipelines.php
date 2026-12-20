@@ -23,6 +23,7 @@ use Zipline\Jobs\Steps\ImportDatabase;
 use Zipline\Jobs\Steps\Preflight;
 use Zipline\Jobs\Steps\RemoteExport;
 use Zipline\Jobs\Steps\RemoteImport;
+use Zipline\Jobs\Steps\RemoteRollback;
 use Zipline\Jobs\Steps\FinishRollback;
 use Zipline\Jobs\Steps\RestoreDatabase;
 use Zipline\Jobs\Steps\RestoreFiles;
@@ -74,6 +75,12 @@ final class Pipelines {
 	public const PULL = 'pull';
 
 	/**
+	 * Undoes a push on the other site (options "connection" and
+	 * "remote_job", the import the push started there).
+	 */
+	public const UNDO_PUSH = 'undo_push';
+
+	/**
 	 * Step names for a job type.
 	 *
 	 * @param string $type Job type.
@@ -86,6 +93,7 @@ final class Pipelines {
 			self::IMPORT   => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME ),
 			self::CHECK    => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, DiscardImport::NAME ),
 			self::ROLLBACK => array( RestoreFiles::NAME, RestoreDatabase::NAME, FinishRollback::NAME ),
+			self::UNDO_PUSH => array( ConnectRemote::NAME, RemoteRollback::NAME ),
 			self::PULL     => array( ConnectRemote::NAME, RemoteExport::NAME, DownloadArchive::NAME, ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME, FinishPull::NAME ),
 			self::PUSH     => array( ConnectRemote::NAME, Preflight::NAME, ScanFiles::NAME, DumpDatabase::NAME, ArchiveFiles::NAME, WriteManifest::NAME, UploadArchive::NAME, RemoteImport::NAME, FinishPush::NAME ),
 			default        => throw new JobException( sprintf( 'Unknown job type "%s".', $type ) ),
@@ -143,6 +151,25 @@ final class Pipelines {
 
 		if ( self::IMPORT === $job->type() || self::CHECK === $job->type() ) {
 			return self::import_result( $job );
+		}
+
+		if ( self::UNDO_PUSH === $job->type() ) {
+			$connect  = $job->state( ConnectRemote::NAME ) ?? array();
+			$rollback = $job->state( RemoteRollback::NAME ) ?? array();
+			$result   = is_array( $rollback['result'] ?? null ) ? $rollback['result'] : array();
+
+			return array(
+				'connection' => (string) $job->option( 'connection', '' ),
+				'remote'     => isset( $connect['home'] ) ? array(
+					'home'   => (string) $connect['home'],
+					'name'   => (string) ( $connect['name'] ?? '' ),
+					'engine' => (string) ( $connect['engine'] ?? '' ),
+				) : null,
+				'remoteJob'  => isset( $rollback['job'] ) ? (string) $rollback['job'] : null,
+				'restored'   => (int) ( $result['restored'] ?? 0 ),
+				'removed'    => (int) ( $result['removed'] ?? 0 ),
+				'database'   => ! empty( $result['database'] ),
+			);
 		}
 
 		if ( self::PULL === $job->type() ) {
@@ -237,6 +264,7 @@ final class Pipelines {
 			new RemoteExport( $store ),
 			new DownloadArchive( $store ),
 			new FinishPull( $store ),
+			new RemoteRollback( $store ),
 		);
 
 		foreach ( $all as $step ) {

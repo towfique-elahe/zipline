@@ -286,6 +286,12 @@ In Studio these run as `studio wp zipline …`. The commands run the same job st
    - the progress stepper, ending with a "Log in again" screen
 4. **Connections:** on the destination, generate the key in a copy field (as in the "share invite link" card). On the source, paste the key, test the connection, and show the remote site's info.
 5. **Push / Pull:** a wizard: pick the connection, choose options, run, follow progress, done.
+   - Done in 4.5:
+     - Connections shows this site's key (create with an expiry, shown once with a copy button; replace; revoke), the sites it connects to (check, push, pull, remove), and "Add a site", which checks a pasted key before saving it.
+     - Push & Pull has a direction toggle and a site picker, then a live handshake showing both sites (engine, WordPress, free disk, a busy job there), the export choices and a danger-zone confirm. It follows the job and ends with log-in links and "Undo this push/pull".
+     - Undoing a push is a job of its own (`undo_push`: connect, then `remote_rollback` drives the other site's rollback).
+     - Fallback to files: a connection that can't be reached explains how to export and import instead, and a push that fails after packing offers "Download archive instead" and a signed link.
+     - History marks jobs another site started.
 6. **Backups & History:**
    - backups with their kept files, roll back (the newest only) and delete
    - archives with download, a signed link and delete

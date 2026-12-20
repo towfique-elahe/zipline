@@ -60,6 +60,9 @@ const TYPE_LABEL: Record<Job["type"], string> = {
   import: "Import",
   check: "Check",
   rollback: "Rollback",
+  push: "Push",
+  pull: "Pull",
+  undo_push: "Undo push",
 }
 
 const jobLabel = (job: Job) =>
@@ -103,7 +106,7 @@ export function Logs() {
               </EmptyMedia>
               <EmptyTitle>No logs yet</EmptyTitle>
               <EmptyDescription>
-                Every export, import and rollback keeps a log here.
+                Every export, import, push, pull and rollback keeps a log here.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

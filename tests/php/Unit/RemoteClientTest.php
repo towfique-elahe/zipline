@@ -165,6 +165,9 @@ final class RemoteClientTest extends TestCase {
 		$this->assertSame( array( 'zipline_remote_unknown_key', 401, true, false ), array( $e->error, $e->status, $e->data['unverified'] ?? null, $e->retryable() ) );
 		$this->assertSame( 'remote.test has a new connection key. Copy it from its Connections screen and add it here again.', $e->getMessage() );
 
+		$local = new Client( new ConnectionKey( 'http://127.0.0.1:8893/index.php?rest_route=/zipline/v1', $this->key->id, ConnectionKey::generate( $this->key->api )->secret ), 0, $this->site );
+		$this->assertStringStartsWith( '127.0.0.1:8893 did not accept', $this->refused( fn() => $local->handshake() )->getMessage(), 'The host keeps its port.' );
+
 		$e = $this->refused( fn() => $client->call( 'GET', '/remote/nothing' ) );
 		$this->assertSame( array( 'zipline_remote_missing', 404 ), array( $e->error, $e->status ) );
 

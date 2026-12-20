@@ -48,8 +48,11 @@ const sleep = (ms: number) =>
  *
  * Give the component that uses this a `key` of the job ID, so a new job
  * starts with fresh state.
+ *
+ * Push and pull jobs pass longer slices: each of their ticks drives a tick
+ * on the other site, which must end a few seconds before this one does.
  */
-export function useJobRunner(id: string) {
+export function useJobRunner(id: string, sliceSeconds = SLICE_SECONDS) {
   const [job, setJob] = useState<Job | null>(null)
   const [log, setLog] = useState<JobLogEntry[]>([])
   const [connection, setConnection] = useState<Connection>("ok")
@@ -82,9 +85,7 @@ export function useJobRunner(id: string) {
       while (active) {
         try {
           // Show the saved state at once, then tick until the job stops.
-          current = current
-            ? await tickJob(id, SLICE_SECONDS)
-            : await getJob(id)
+          current = current ? await tickJob(id, sliceSeconds) : await getJob(id)
 
           if (!active) {
             return
@@ -166,7 +167,7 @@ export function useJobRunner(id: string) {
     return () => {
       active = false
     }
-  }, [id, run])
+  }, [id, run, sliceSeconds])
 
   const running = job !== null && !isFinished(job) && connection !== "lost"
 

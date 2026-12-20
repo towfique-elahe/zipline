@@ -444,6 +444,9 @@ const TYPE_LABEL: Record<JobType, string> = {
   import: "Import",
   check: "Check",
   rollback: "Rollback",
+  push: "Push",
+  pull: "Pull",
+  undo_push: "Undo push",
 }
 
 const STATUS: Record<
@@ -466,7 +469,8 @@ function History({ jobs }: { jobs: UseQueryResult<Job[]> }) {
       <CardHeader>
         <CardTitle>History</CardTitle>
         <CardDescription>
-          Every export, import and rollback, newest first. Finished jobs are
+          Every export, import, push, pull and rollback, newest first, including
+          those another site started here over a connection. Finished jobs are
           cleared after the time set in Settings.
         </CardDescription>
       </CardHeader>
@@ -483,7 +487,7 @@ function History({ jobs }: { jobs: UseQueryResult<Job[]> }) {
               </EmptyMedia>
               <EmptyTitle>Nothing yet</EmptyTitle>
               <EmptyDescription>
-                Exports, imports and rollbacks show up here.
+                Exports, imports, pushes, pulls and rollbacks show up here.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -536,7 +540,12 @@ function HistoryRow({ job }: { job: Job }) {
     <TableRow>
       <TableCell>
         <div className="flex flex-col">
-          <span className="font-medium">{TYPE_LABEL[job.type]}</span>
+          <span className="flex items-center gap-2 font-medium">
+            {TYPE_LABEL[job.type]}
+            {job.origin === "remote" && (
+              <Badge variant="outline">From another site</Badge>
+            )}
+          </span>
           <span className="text-xs text-muted-foreground">{job.id}</span>
           <span className="text-xs text-muted-foreground md:hidden">
             {formatRelativeTime(job.created)}

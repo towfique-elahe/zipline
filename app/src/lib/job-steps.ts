@@ -32,6 +32,15 @@ export const STEPS: Record<string, StepInfo> = {
   restore_files: { label: "Put files back", weight: 60 },
   restore_database: { label: "Restore the database", weight: 30 },
   finish_rollback: { label: "Clean up", weight: 10 },
+  // Push, pull and undoing a push: the other site's work is followed from here.
+  connect: { label: "Connect to the other site", weight: 1 },
+  upload: { label: "Send the archive", weight: 40 },
+  remote_import: { label: "Import on the other site", weight: 60 },
+  finish_push: { label: "Clean up", weight: 1 },
+  remote_export: { label: "Export the other site", weight: 60 },
+  download: { label: "Download the archive", weight: 40 },
+  finish_pull: { label: "Clean up", weight: 1 },
+  remote_rollback: { label: "Roll back the other site", weight: 50 },
 }
 
 export function stepLabel(name: string): string {

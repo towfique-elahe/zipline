@@ -37,7 +37,7 @@ import {
   type SizePartKey,
 } from "@/hooks/use-site"
 import { formatBytes, formatNumber, formatRelativeTime } from "@/lib/format"
-import { routeHref } from "@/lib/router"
+import { routeHref, screenHref } from "@/lib/router"
 import type { RouteId } from "@/routes"
 
 export function Overview() {
@@ -250,6 +250,7 @@ const ACTIONS: {
   description: string
   icon: LucideIcon
   route: RouteId
+  params?: Record<string, string>
   primary?: boolean
 }[] = [
   {
@@ -270,12 +271,14 @@ const ACTIONS: {
     description: "Send this site straight to your live host.",
     icon: ArrowUpFromLineIcon,
     route: "push-pull",
+    params: { mode: "push" },
   },
   {
     title: "Pull",
     description: "Bring a live site down into this one.",
     icon: ArrowDownToLineIcon,
     route: "push-pull",
+    params: { mode: "pull" },
   },
 ]
 
@@ -296,7 +299,15 @@ function QuickActions() {
               className="w-full"
               variant={action.primary ? "default" : "secondary"}
               nativeButton={false}
-              render={<a href={routeHref(action.route)} />}
+              render={
+                <a
+                  href={
+                    action.params
+                      ? screenHref(action.route, action.params)
+                      : routeHref(action.route)
+                  }
+                />
+              }
             >
               {action.title}
             </Button>
