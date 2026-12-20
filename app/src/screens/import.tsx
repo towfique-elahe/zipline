@@ -11,11 +11,23 @@ import {
   FolderIcon,
   GlobeIcon,
   LogInIcon,
+  Undo2Icon,
   UploadIcon,
 } from "lucide-react"
 
 import { JobActivity, JobProgress } from "@/components/job-progress"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -62,7 +74,13 @@ import {
   formatRelativeTime,
   formatTimeLeft,
 } from "@/lib/format"
-import { createJob, isFinished, listJobs, type Job } from "@/lib/jobs"
+import {
+  createJob,
+  isFinished,
+  listJobs,
+  undoImport,
+  type Job,
+} from "@/lib/jobs"
 import { cancelUpload, uploadArchive, type UploadProgress } from "@/lib/uploads"
 import { cn } from "@/lib/utils"
 
@@ -73,6 +91,7 @@ type Stage =
   | { kind: "upload"; file: File }
   | { kind: "review"; archive: string }
   | { kind: "job"; id: string }
+  | { kind: "rollback"; id: string }
 
 const host = (url: string) => {
   try {
@@ -111,7 +130,9 @@ export function Import() {
     stage ??
     (active?.type === "import"
       ? { kind: "job", id: active.id }
-      : { kind: "choose" })
+      : active?.type === "rollback"
+        ? { kind: "rollback", id: active.id }
+        : { kind: "choose" })
   const choose = () => setStage({ kind: "choose" })
 
   switch (current.kind) {
@@ -133,7 +154,23 @@ export function Import() {
         />
       )
     case "job":
-      return <ImportJob key={current.id} id={current.id} onBack={choose} />
+      return (
+        <ImportJob
+          key={current.id}
+          id={current.id}
+          onBack={choose}
+          onUndo={(id) => setStage({ kind: "rollback", id })}
+        />
+      )
+    case "rollback":
+      return (
+        <RollbackJob
+          key={current.id}
+          id={current.id}
+          onBack={choose}
+          onRestart={(id) => setStage({ kind: "rollback", id })}
+        />
+      )
     default:
       return (
         <ChooseStage
@@ -822,7 +859,16 @@ function SitePanel({ label, site }: { label: string; site: SiteFacts }) {
   )
 }
 
-function ImportJob({ id, onBack }: { id: string; onBack: () => void }) {
+function ImportJob({
+  id,
+  onBack,
+  onUndo,
+}: {
+  id: string
+  onBack: () => void
+  /** Called with the rollback job once the user chose to undo the import. */
+  onUndo: (id: string) => void
+}) {
   const queryClient = useQueryClient()
   const runner = useJobRunner(id)
   const { job } = runner
@@ -905,13 +951,7 @@ function ImportJob({ id, onBack }: { id: string; onBack: () => void }) {
                 <LogInIcon data-icon="inline-start" />
                 Log in again
               </Button>
-              {job.result.backup && (
-                <p className="text-xs text-muted-foreground">
-                  The previous database is kept (tables starting{" "}
-                  <code>{job.result.backup}</code>). To go back, run{" "}
-                  <code>wp zipline rollback</code>.
-                </p>
-              )}
+              {job.result.backup && <UndoImport job={job} onStarted={onUndo} />}
             </CardFooter>
           </Card>
         )}
@@ -988,6 +1028,230 @@ function ImportJob({ id, onBack }: { id: string; onBack: () => void }) {
               ? "This site keeps its current database. Files already written from the archive stay."
               : "This site stays exactly as it is."
           }
+        />
+      </div>
+
+      <JobActivity log={runner.log} />
+    </div>
+  )
+}
+
+/**
+ * Undoes the import that just finished. Works with the import's token, so
+ * it works although the import logged the administrator out.
+ */
+function UndoImport({
+  job,
+  onStarted,
+}: {
+  job: Job
+  onStarted: (id: string) => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const replaced = formatNumber(job.result.replaced ?? 0)
+  const added = formatNumber(job.result.added ?? 0)
+
+  const undo = async () => {
+    setBusy(true)
+    setError(null)
+
+    try {
+      onStarted((await undoImport(job.id)).id)
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : String(failure))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <p className="text-sm text-muted-foreground">
+        Not what you expected? This site’s previous database and the {replaced}{" "}
+        files the import replaced are kept, so you can undo it.
+      </p>
+      <AlertDialog>
+        <AlertDialogTrigger
+          render={
+            <Button variant="outline" disabled={busy}>
+              {busy ? (
+                <Spinner data-icon="inline-start" />
+              ) : (
+                <Undo2Icon data-icon="inline-start" />
+              )}
+              Undo this import
+            </Button>
+          }
+        />
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Undo this import?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Zipline restores this site’s previous database, puts back the{" "}
+              {replaced} files the import replaced and removes the {added} it
+              added. Anything changed on the site since the import is lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep the import</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={undo}>
+              Undo import
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircleIcon />
+          <AlertTitle>Couldn’t start undoing the import</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+    </>
+  )
+}
+
+/** A rollback in progress, then how it ended. */
+function RollbackJob({
+  id,
+  onBack,
+  onRestart,
+}: {
+  id: string
+  onBack: () => void
+  onRestart: (id: string) => void
+}) {
+  const queryClient = useQueryClient()
+  const runner = useJobRunner(id)
+  const { job } = runner
+  const [restarting, setRestarting] = useState(false)
+  const [restartError, setRestartError] = useState<string | null>(null)
+
+  const back = () => {
+    void queryClient.invalidateQueries({ queryKey: JOBS_KEY })
+    onBack()
+  }
+
+  if (runner.fatal) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircleIcon />
+        <AlertTitle>Zipline can’t follow this rollback</AlertTitle>
+        <AlertDescription>
+          <p>{runner.fatal.message}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<a href={config.loginUrl} />}
+          >
+            Log in
+          </Button>
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
+  if (!job) {
+    return <ImportSkeleton />
+  }
+
+  const restored = formatNumber(job.result.restored ?? 0)
+  const removed = formatNumber(job.result.removed ?? 0)
+  const databaseBack = job.result.database === true
+
+  const restart = async () => {
+    setRestarting(true)
+    setRestartError(null)
+
+    try {
+      const next = await createJob({
+        type: "rollback",
+        options: { backup: job.result.backup ?? "", confirm: true },
+      })
+      onRestart(next.id)
+    } catch (failure) {
+      setRestartError(
+        failure instanceof Error ? failure.message : String(failure)
+      )
+      setRestarting(false)
+    }
+  }
+
+  return (
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+        {job.status === "done" && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CircleCheckIcon className="size-5" />
+                Import undone
+              </CardTitle>
+              <CardDescription>
+                This site is back to how it was before the import: {restored}{" "}
+                files put back, {removed} removed, and its previous database
+                restored. Log in with this site’s own accounts.
+              </CardDescription>
+            </CardHeader>
+            <CardFooter className="gap-2">
+              <Button
+                size="lg"
+                nativeButton={false}
+                render={<a href={config.loginUrl} />}
+              >
+                <LogInIcon data-icon="inline-start" />
+                Log in
+              </Button>
+              <Button variant="outline" size="lg" onClick={back}>
+                Back to import
+              </Button>
+            </CardFooter>
+          </Card>
+        )}
+
+        {databaseBack && !isFinished(job) && (
+          <Alert>
+            <LogInIcon />
+            <AlertTitle>The previous database is live again</AlertTitle>
+            <AlertDescription>
+              Its own users are back, so this tab may show you as logged out.
+              Keep it open while Zipline finishes.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {job.status === "failed" && (
+          <Alert variant="destructive">
+            <AlertCircleIcon />
+            <AlertTitle>The rollback stopped</AlertTitle>
+            <AlertDescription>
+              <p>{job.error}</p>
+              <p>
+                The backup is still there, and running the rollback again
+                carries on safely from where it stopped. You can also run{" "}
+                <code>wp zipline rollback</code>.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={restarting}
+                onClick={restart}
+              >
+                {restarting && <Spinner data-icon="inline-start" />}
+                Try again
+              </Button>
+              {restartError && <p>{restartError}</p>}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <JobProgress
+          job={job}
+          title="Undoing the import"
+          connection={runner.connection}
+          retryAt={runner.retryAt}
+          onRetry={runner.retry}
         />
       </div>
 

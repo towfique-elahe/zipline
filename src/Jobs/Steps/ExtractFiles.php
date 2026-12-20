@@ -12,9 +12,11 @@ namespace Zipline\Jobs\Steps;
 
 use Zipline\Archive\Reader;
 use Zipline\Filesystem\Environment;
+use Zipline\Filesystem\FileSnapshot;
 use Zipline\Filesystem\PathMap;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
+use Zipline\Support\Backups;
 use Zipline\Support\Bytes;
 use Zipline\Support\Limits;
 use Zipline\Support\Logger;
@@ -31,6 +33,11 @@ defined( 'ABSPATH' ) || exit;
  * site's environment files (wp-config.php, the SQLite drop-in and
  * mu-plugins, host caching drop-ins, Zipline and its storage folder) are
  * never overwritten.
+ *
+ * Every file it replaces is first moved aside into a snapshot, and every
+ * file and folder it adds is noted there (see FileSnapshot). If the import
+ * stops before the swap, cleanup() puts the files back; after the swap the
+ * snapshot is kept with the database backup, for rollback.
  */
 final class ExtractFiles extends AbstractStep {
 
@@ -60,9 +67,18 @@ final class ExtractFiles extends AbstractStep {
 			'protected' => 0,
 			'done'      => false,
 		);
+		$state    += array(
+			'journal'  => 0,
+			'replaced' => 0,
+			'added'    => 0,
+			'kept'     => 0,
+		);
 		$reader    = new Reader( (string) $job->option( 'archive' ) );
 		$map       = PathMap::site();
 		$protected = Environment::protected_paths( Environment::current() );
+		$snapshot  = Backups::snapshot( $job->id() );
+
+		$snapshot->open( (int) $state['journal'] );
 
 		$state['done'] = true;
 		$first         = true;
@@ -93,6 +109,14 @@ final class ExtractFiles extends AbstractStep {
 				continue;
 			}
 
+			if ( 0 === $entry->part_offset ) {
+				[ $kind, $kept ] = $snapshot->before_write( $target, $entry->path, $entry->is_directory() );
+
+				$state['replaced'] += FileSnapshot::REPLACED === $kind ? 1 : 0;
+				$state['added']    += FileSnapshot::ADDED === $kind ? 1 : 0;
+				$state['kept']     += $kept;
+			}
+
 			$reader->extract( $entry, $target );
 			$state['bytes'] += $entry->part_length;
 
@@ -101,6 +125,7 @@ final class ExtractFiles extends AbstractStep {
 			}
 		}
 
+		$state['journal'] = $snapshot->size();
 		$job->set_state( self::NAME, $state );
 
 		if ( ! $state['done'] ) {
@@ -111,19 +136,33 @@ final class ExtractFiles extends AbstractStep {
 			$log->info( sprintf( 'Kept %d of this site’s own environment files.', $state['protected'] ) );
 		}
 
+		$snapshot->write_summary( (int) $state['replaced'], (int) $state['added'], (int) $state['kept'] );
+		$log->info( sprintf( 'Kept the %s files this import replaced (%s) and noted the %s it added, for rollback.', number_format( (int) $state['replaced'] ), Bytes::format( (int) $state['kept'], 1 ), number_format( (int) $state['added'] ) ) );
+
 		return StepResult::done( sprintf( 'Wrote %s files (%s).', number_format( (int) $state['files'] ), Bytes::format( (int) $state['bytes'], 1 ) ) );
 	}
 
 	/**
-	 * Files cannot be put back yet (destination file backups arrive later); say so.
+	 * When the import stops before the swap, puts back every file it replaced
+	 * and removes every file it added, so the site is as it was. After the
+	 * swap the snapshot stays, for rollback.
 	 *
 	 * @param Job    $job Job.
 	 * @param Logger $log Log.
 	 */
 	public function cleanup( Job $job, Logger $log ): void {
-		if ( null !== $job->state( self::NAME ) && null === $job->state( SwapTables::NAME ) ) {
-			$log->warning( 'Files already written from the archive were left in place; the database was not changed.' );
+		$snapshot = Backups::snapshot( $job->id() );
+
+		// The journal, not the saved progress, says what changed: a request
+		// that died in this step's first slice saved no progress at all.
+		if ( null !== $job->state( SwapTables::NAME ) || ! $snapshot->exists() ) {
+			return;
 		}
+
+		$cursor = $snapshot->restore( FileSnapshot::start(), INF );
+
+		$snapshot->delete();
+		$log->info( sprintf( 'Put back %s files the import had replaced and removed %s it had added.', number_format( $cursor['restored'] ), number_format( $cursor['removed'] ) ) );
 	}
 
 	/**

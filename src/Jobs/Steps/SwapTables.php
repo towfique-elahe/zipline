@@ -64,10 +64,10 @@ final class SwapTables extends AbstractStep implements EndsRequest {
 		 */
 		$swap = TableSwapper::swap( $import, Targets::current(), defined( 'ZIPLINE_BASENAME' ) ? ZIPLINE_BASENAME : '' );
 
-		SwapRecords::save( $swap, (string) ( ValidateArchive::manifest( $job )['site']['home'] ?? '' ) );
+		SwapRecords::save( $swap, (string) ( ValidateArchive::manifest( $job )['site']['home'] ?? '' ), $job->id() );
 		$job->set_state( self::NAME, $swap );
 
-		$log->info( sprintf( 'Swapped %d tables in. The previous database is kept as %s* for rollback.', count( $swap['tables'] ), $swap['backup_prefix'] ) );
+		$log->info( sprintf( 'Swapped %d tables in. The previous database is kept as %s* for rollback, with the replaced files.', count( $swap['tables'] ), $swap['backup_prefix'] ) );
 
 		return StepResult::done( 'The imported database is live.' );
 	}

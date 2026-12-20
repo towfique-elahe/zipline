@@ -27,6 +27,7 @@ use Zipline\Jobs\Steps\SwapTables;
 use Zipline\Jobs\Steps\WriteManifest;
 use Zipline\Replace\ReplacePairs;
 use Zipline\Replace\TableReplacer;
+use Zipline\Support\Backups;
 use Zipline\Support\Bytes;
 use Zipline\Support\Storage;
 use Zipline\Support\SwapRecords;
@@ -550,12 +551,17 @@ final class Command {
 	}
 
 	/**
-	 * Restores the database as it was before an import.
+	 * Undoes the most recent import: puts back the files it replaced, removes
+	 * the files it added, and restores the database from before it.
+	 *
+	 * Only the newest backup can be rolled back to; roll back later imports
+	 * first. Runs as a job, so an interrupted rollback continues with
+	 * `wp zipline resume`.
 	 *
 	 * ## OPTIONS
 	 *
 	 * [<backup>]
-	 * : Backup prefix such as zlb_ab12cd_, as `wp zipline backups` lists. Default: the most recent.
+	 * : Backup prefix such as zlb_ab12cd_, as `wp zipline backups` lists. Default: the newest.
 	 *
 	 * [--yes]
 	 * : Do not ask for confirmation.
@@ -574,28 +580,40 @@ final class Command {
 		$records = SwapRecords::all();
 		$prefix  = $args[0] ?? (string) array_key_first( $records );
 
-		if ( ! isset( $records[ $prefix ] ) ) {
-			\WP_CLI::error( '' === $prefix ? 'There is no import to roll back.' : sprintf( 'No rollback record for %s. See: wp zipline backups', $prefix ) );
+		if ( '' === $prefix ) {
+			\WP_CLI::error( 'There is no import to roll back.' );
+		}
+
+		$problem = Backups::rollback_problem( Targets::current(), $prefix );
+
+		if ( null !== $problem ) {
+			\WP_CLI::error( $problem . ' See: wp zipline backups' );
 		}
 
 		$record = $records[ $prefix ];
+		$files  = null === $record['job'] ? null : Backups::snapshot( $record['job'] )->summary();
 
-		\WP_CLI::confirm( sprintf( 'Restore the database from before the import of %s on %s?', $record['source'], gmdate( 'Y-m-d H:i', $record['created'] ) . ' UTC' ), $assoc_args );
+		\WP_CLI::confirm(
+			sprintf(
+				'Undo the import of %s from %s? %s',
+				'' === $record['source'] ? 'an archive' : $record['source'],
+				gmdate( 'Y-m-d H:i', $record['created'] ) . ' UTC',
+				null === $files
+					? 'Only the database can be restored: this import kept no copies of the files it replaced.'
+					: sprintf( 'This restores the database, puts back %s replaced files and removes %s added ones.', number_format( $files['replaced'] ), number_format( $files['added'] ) )
+			),
+			$assoc_args
+		);
 
-		try {
-			TableSwapper::rollback( $record['swap'], Targets::current() );
-		} catch ( \Throwable $e ) {
-			\WP_CLI::error( 'Rollback failed: ' . $e->getMessage() );
-		}
+		$started = microtime( true );
+		$job     = self::follow( self::start( Pipelines::ROLLBACK, array( 'backup' => $prefix ) ) );
 
-		SwapRecords::delete( $prefix );
-		wp_cache_flush();
-
-		\WP_CLI::success( 'The database is back to how it was before that import.' );
+		self::report( $job, $started, null );
 	}
 
 	/**
-	 * Lists the database backups kept by imports, or deletes one.
+	 * Lists the backups imports keep (database tables and replaced files), or
+	 * deletes one.
 	 *
 	 * ## OPTIONS
 	 *
@@ -626,42 +644,35 @@ final class Command {
 			\WP_CLI::confirm( sprintf( 'Delete backup %s? You will no longer be able to roll back to it.', $prefix ), $assoc_args );
 
 			try {
-				$dropped = TableSwapper::drop_backups( $target, $prefix );
+				$dropped = Backups::delete( $target, $prefix );
 			} catch ( \Throwable $e ) {
 				\WP_CLI::error( $e->getMessage() );
 			}
 
-			SwapRecords::delete( $prefix );
-			\WP_CLI::success( sprintf( 'Deleted %d backup tables.', $dropped ) );
-			return;
-		}
-
-		$records = SwapRecords::all();
-		$counts  = array();
-
-		foreach ( $target->tables_with_prefix( 'zlb_' ) as $table ) {
-			$prefix            = substr( $table, 0, 11 );
-			$counts[ $prefix ] = ( $counts[ $prefix ] ?? 0 ) + 1;
-		}
-
-		if ( array() === $counts ) {
-			\WP_CLI::log( 'No backups.' );
+			\WP_CLI::success( sprintf( 'Deleted %d backup tables and the files kept with them.', $dropped ) );
 			return;
 		}
 
 		$items = array();
-		foreach ( $counts as $prefix => $count ) {
-			$record  = $records[ $prefix ] ?? null;
+
+		foreach ( Backups::all( $target ) as $backup ) {
+			$files   = $backup['files'];
 			$items[] = array(
-				'backup'   => $prefix,
-				'tables'   => $count,
-				'created'  => null !== $record ? gmdate( 'Y-m-d H:i', $record['created'] ) . ' UTC' : '-',
-				'imported' => null !== $record ? $record['source'] : '-',
-				'rollback' => null !== $record ? 'yes' : 'no record',
+				'backup'   => $backup['backup'],
+				'created'  => null !== $backup['created'] ? gmdate( 'Y-m-d H:i', $backup['created'] ) . ' UTC' : '-',
+				'imported' => $backup['source'] ?? '-',
+				'tables'   => $backup['tables'],
+				'files'    => null === $files ? '-' : sprintf( '%s replaced (%s), %s added', number_format( $files['replaced'] ), Bytes::format( $files['bytes'], 1 ), number_format( $files['added'] ) ),
+				'rollback' => $backup['restorable'] ? 'yes' : ( null === $backup['created'] ? 'no record' : 'newer import first' ),
 			);
 		}
 
-		\WP_CLI\Utils\format_items( 'table', $items, array( 'backup', 'tables', 'created', 'imported', 'rollback' ) );
+		if ( array() === $items ) {
+			\WP_CLI::log( 'No backups.' );
+			return;
+		}
+
+		\WP_CLI\Utils\format_items( 'table', $items, array( 'backup', 'created', 'imported', 'tables', 'files', 'rollback' ) );
 	}
 
 	/**
@@ -859,6 +870,11 @@ final class Command {
 			return;
 		}
 
+		if ( Pipelines::ROLLBACK === $job->type() ) {
+			\WP_CLI::success( sprintf( 'Rolled back in %s: put back %s files, removed %s and restored the database. Log in with this site’s own accounts.', self::elapsed( $started ), number_format( (int) $result['restored'] ), number_format( (int) $result['removed'] ) ) );
+			return;
+		}
+
 		$source = (string) ( $result['source'] ?? 'the archive' );
 
 		if ( Pipelines::CHECK === $job->type() ) {
@@ -869,7 +885,7 @@ final class Command {
 		\WP_CLI::success( sprintf( 'Imported %s in %s. Log in with a user account from that site.', $source, self::elapsed( $started ) ) );
 
 		if ( ! empty( $result['backup'] ) ) {
-			\WP_CLI::log( sprintf( 'The previous database is kept as %1$s*. Undo the database part with: wp zipline rollback %1$s', (string) $result['backup'] ) );
+			\WP_CLI::log( sprintf( 'The previous database and the replaced files are kept as backup %1$s. Undo with: wp zipline rollback %1$s', (string) $result['backup'] ) );
 		}
 	}
 

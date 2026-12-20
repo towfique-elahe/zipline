@@ -28,6 +28,10 @@ export const STEPS: Record<string, StepInfo> = {
   finish: { label: "Clean up", weight: 5 },
   // Check (a dry-run import, from the command line).
   discard: { label: "Discard the trial import", weight: 2 },
+  // Rollback.
+  restore_files: { label: "Put files back", weight: 60 },
+  restore_database: { label: "Restore the database", weight: 30 },
+  finish_rollback: { label: "Clean up", weight: 10 },
 }
 
 export function stepLabel(name: string): string {

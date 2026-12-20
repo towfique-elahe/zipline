@@ -49,18 +49,7 @@ final class FinishImport extends AbstractStep {
 	 * @param Logger $log      Log.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
-		global $wpdb;
-
-		$transients = (int) $wpdb->query( "DELETE FROM {$wpdb->options} WHERE `option_name` LIKE '\\\\_transient\\\\_%' OR `option_name` LIKE '\\\\_site\\\\_transient\\\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE `option_name` IN ('rewrite_rules', '_elementor_global_css', 'elementor-custom-breakpoints-files')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
-		$elementor = (int) $wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE `meta_key` IN ('_elementor_css', '_elementor_element_cache', '_elementor_page_assets')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
-
-		$uploads = wp_upload_dir( null, false );
-		foreach ( (array) glob( $uploads['basedir'] . '/elementor/css/*.css' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
-
-		wp_cache_flush();
+		[ $transients, $elementor ] = self::refresh_site();
 
 		$import = $job->state( ImportDatabase::NAME );
 		if ( null !== $import ) {
@@ -77,5 +66,29 @@ final class FinishImport extends AbstractStep {
 		$log->info( sprintf( 'Cleared %d cached transients and %d Elementor CSS records; permalinks rebuild on the next visit.', $transients, $elementor ) );
 
 		return StepResult::done( 'Import complete. Log in with a user account from the imported site.' );
+	}
+
+	/**
+	 * Clears what the site's database or files cached about the site it was
+	 * before: transients, rewrite rules, Elementor's generated CSS, and the
+	 * object cache. Used after an import and after a rollback.
+	 *
+	 * @return array{0: int, 1: int} Transients and Elementor CSS records removed.
+	 */
+	public static function refresh_site(): array {
+		global $wpdb;
+
+		$transients = (int) $wpdb->query( "DELETE FROM {$wpdb->options} WHERE `option_name` LIKE '\\\\_transient\\\\_%' OR `option_name` LIKE '\\\\_site\\\\_transient\\\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE `option_name` IN ('rewrite_rules', '_elementor_global_css', 'elementor-custom-breakpoints-files')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
+		$elementor = (int) $wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE `meta_key` IN ('_elementor_css', '_elementor_element_cache', '_elementor_page_assets')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk cleanup after an import.
+
+		$uploads = wp_upload_dir( null, false );
+		foreach ( (array) glob( $uploads['basedir'] . '/elementor/css/*.css' ) as $file ) {
+			wp_delete_file( (string) $file );
+		}
+
+		wp_cache_flush();
+
+		return array( $transients, $elementor );
 	}
 }

@@ -17,7 +17,10 @@ defined( 'ABSPATH' ) || exit;
  * the database swap, unlike options, so the record is there when the user
  * wants to roll back.
  *
- * @phpstan-type Record array{created: int, source: string, swap: array<string, mixed>}
+ * A record also names the import job, whose folder in backups/ holds the
+ * files the import replaced (see Backups::snapshot()).
+ *
+ * @phpstan-type Record array{created: int, source: string, job: string|null, swap: array<string, mixed>}
  */
 final class SwapRecords {
 
@@ -26,11 +29,13 @@ final class SwapRecords {
 	 *
 	 * @param array<string, mixed> $swap   Record returned by TableSwapper::swap().
 	 * @param string               $source Imported site's URL.
+	 * @param string|null          $job    ID of the import job, which kept the replaced files.
 	 */
-	public static function save( array $swap, string $source ): void {
+	public static function save( array $swap, string $source, ?string $job = null ): void {
 		$record = array(
 			'created' => time(),
 			'source'  => $source,
+			'job'     => $job,
 			'swap'    => $swap,
 		);
 
@@ -40,7 +45,7 @@ final class SwapRecords {
 	/**
 	 * All records, newest first, by backup prefix.
 	 *
-	 * @return array<string, array{created: int, source: string, swap: array<string, mixed>}>
+	 * @return array<string, array{created: int, source: string, job: string|null, swap: array<string, mixed>}>
 	 */
 	public static function all(): array {
 		$records = array();
@@ -52,6 +57,7 @@ final class SwapRecords {
 				$records[ (string) $data['swap']['backup_prefix'] ] = array(
 					'created' => (int) $data['created'],
 					'source'  => (string) ( $data['source'] ?? '' ),
+					'job'     => is_string( $data['job'] ?? null ) ? $data['job'] : null,
 					'swap'    => (array) $data['swap'],
 				);
 			}

@@ -13,6 +13,7 @@ namespace Zipline;
 use Zipline\Admin\AdminPage;
 use Zipline\Cli\Command;
 use Zipline\Rest\ArchivesController;
+use Zipline\Rest\BackupsController;
 use Zipline\Rest\JobsController;
 use Zipline\Rest\SiteController;
 use Zipline\Rest\UploadsController;
@@ -50,6 +51,7 @@ final class Plugin {
 		( new JobsController() )->register_routes();
 		( new ArchivesController() )->register_routes();
 		( new UploadsController() )->register_routes();
+		( new BackupsController() )->register_routes();
 	}
 
 	/**

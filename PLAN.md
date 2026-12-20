@@ -111,6 +111,10 @@ Only the content folder travels (`wp-content`, plus plugins or uploads folders a
 2. Search-replace and the row-count checks run on the temporary tables.
 3. Zipline's own options and the connection key are copied in from the destination.
 4. **Swap:** the live tables become a `zlb_` backup prefix and the temporary tables become live. On MySQL this is one `RENAME TABLE a TO b, c TO d…`. On SQLite, where the driver cannot rename tables, each table is recreated under its new name and its rows copied, all in one transaction. The backup tables are kept until the user removes them, which gives a one-click rollback.
+   - **Files too:** before the import writes a file, `FileSnapshot` moves any existing file aside into `backups/<import job>/` and journals every file and folder it adds. The journal entry is written before the change happens.
+   - An import that stops before the swap (failure, cancel, or a request killed mid-write) puts the files back in `cleanup()`. After the swap, the snapshot is kept with the `zlb_` tables.
+   - **Rollback** is a resumable `rollback` job with three steps: put files back, swap the database back (`EndsRequest`), then clear caches and delete the used backup.
+   - Only the newest backup can be rolled back to. The import's done screen offers "Undo this import", authorized by the import's job token. `GET /backups` and `DELETE /backups/{prefix}` list and delete backups, and the CLI offers `wp zipline rollback` and `wp zipline backups`.
 5. Swapping replaces the users table and logs the user out. To keep going, the remaining job ticks authenticate with a **job-scoped token** stored in the job file, not with the cookie. Job state lives on disk, not in the database, so it survives the swap.
 6. Post-processing:
    - Flush rewrite rules and object cache (including a persistent cache such as Redis, if one is present).
@@ -161,7 +165,7 @@ Only the content folder travels (`wp-content`, plus plugins or uploads folders a
 - **Import steps:**
   1. receive the archive (chunked upload or push)
   2. validate the manifest and check compatibility (PHP, WP and engine warnings, free disk)
-  3. take an optional automatic backup of the destination
+  3. keep what the import replaces (old tables under `zlb_`, replaced files in a snapshot)
   4. extract the files, applying the environment rules
   5. import the database into the temp prefix
   6. search-replace

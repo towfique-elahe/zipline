@@ -10,12 +10,15 @@ declare( strict_types=1 );
 
 namespace Zipline\Rest;
 
+use Zipline\Database\Target\Targets;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\JobBusyException;
 use Zipline\Jobs\JobException;
 use Zipline\Jobs\JobStore;
 use Zipline\Jobs\Pipelines;
+use Zipline\Jobs\Steps\SwapTables;
 use Zipline\Support\Archives;
+use Zipline\Support\Backups;
 use Zipline\Support\Limits;
 use Zipline\Support\Storage;
 
@@ -28,11 +31,12 @@ defined( 'ABSPATH' ) || exit;
  *
  * Routes:
  * - GET    /jobs                 list jobs, newest first (administrators)
- * - POST   /jobs                 start an export or import (administrators)
+ * - POST   /jobs                 start an export, import or rollback (administrators)
  * - GET    /jobs/{id}            one job (administrator or job token)
  * - DELETE /jobs/{id}            delete a stopped job's working files (administrators)
  * - POST   /jobs/{id}/tick       work on the job for one slice, optionally ?seconds=N (administrator or job token)
  * - POST   /jobs/{id}/cancel     cancel the job (administrator or job token)
+ * - POST   /jobs/{id}/undo       roll back a finished import (administrator or that import's token)
  * - GET    /jobs/{id}/log        the job's log (administrator or job token)
  *
  * Job token: POST /jobs returns a token, once. Halfway through an import the
@@ -43,6 +47,9 @@ defined( 'ABSPATH' ) || exit;
  * longer matches the logged-in user before Zipline sees the request. The
  * token is stored hashed, works only for its own job, and stops working an
  * hour after the job stops.
+ *
+ * The same token lets the import screen undo the import it just ran (POST
+ * /jobs/{id}/undo), which starts a rollback job with a token of its own.
  */
 final class JobsController extends \WP_REST_Controller {
 
@@ -112,7 +119,7 @@ final class JobsController extends \WP_REST_Controller {
 						'type'    => array(
 							'description' => __( 'What the job does.', 'zipline' ),
 							'type'        => 'string',
-							'enum'        => array( Pipelines::EXPORT, Pipelines::IMPORT ),
+							'enum'        => array( Pipelines::EXPORT, Pipelines::IMPORT, Pipelines::ROLLBACK ),
 							'required'    => true,
 						),
 						'options' => array(
@@ -172,6 +179,19 @@ final class JobsController extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'cancel_item' ),
+					'permission_callback' => array( $this, 'get_item_permissions_check' ),
+				),
+				'schema' => array( $this, 'get_public_item_schema' ),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			$item . '/undo',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'undo_item' ),
 					'permission_callback' => array( $this, 'get_item_permissions_check' ),
 				),
 				'schema' => array( $this, 'get_public_item_schema' ),
@@ -304,14 +324,54 @@ final class JobsController extends \WP_REST_Controller {
 
 		if ( Pipelines::IMPORT === $type ) {
 			$options = self::import_options( $options );
-
-			if ( is_wp_error( $options ) ) {
-				return $options;
-			}
+		} elseif ( Pipelines::ROLLBACK === $type ) {
+			$options = self::rollback_options( $options );
 		} else {
 			$options = self::export_options( $options );
 		}
 
+		return is_wp_error( $options ) ? $options : $this->start( $type, $options );
+	}
+
+	/**
+	 * Undoes a finished import: starts a rollback job to the backup it made.
+	 * The import's token is enough, so the import screen can offer this
+	 * after the swap has logged the administrator out.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function undo_item( $request ) {
+		$job = $this->job( $request );
+
+		if ( ! $job instanceof Job ) {
+			return $job;
+		}
+
+		$swap = $job->state( SwapTables::NAME );
+
+		if ( Pipelines::IMPORT !== $job->type() || Job::DONE !== $job->status() || null === $swap ) {
+			return self::error( 'zipline_undo_unavailable', __( 'Only a finished import can be undone.', 'zipline' ), 409 );
+		}
+
+		$options = self::rollback_options(
+			array(
+				'backup'  => (string) ( $swap['backup_prefix'] ?? '' ),
+				'confirm' => true,
+			)
+		);
+
+		return is_wp_error( $options ) ? $options : $this->start( Pipelines::ROLLBACK, $options );
+	}
+
+	/**
+	 * Creates a job and returns it with its token.
+	 *
+	 * @param string               $type    Job type.
+	 * @param array<string, mixed> $options Checked options.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	private function start( string $type, array $options ) {
 		$active = $this->store()->active();
 
 		if ( null !== $active ) {
@@ -496,7 +556,7 @@ final class JobsController extends \WP_REST_Controller {
 				'id'       => $string + array( 'description' => __( 'Job ID.', 'zipline' ) ),
 				'type'     => array(
 					'type' => 'string',
-					'enum' => array( Pipelines::EXPORT, Pipelines::IMPORT, Pipelines::CHECK ),
+					'enum' => array( Pipelines::EXPORT, Pipelines::IMPORT, Pipelines::CHECK, Pipelines::ROLLBACK ),
 				),
 				'status'   => array(
 					'type' => 'string',
@@ -546,6 +606,22 @@ final class JobsController extends \WP_REST_Controller {
 	 */
 	private static function options_schema( string $type ): array {
 		$flag = array( 'type' => 'boolean' );
+
+		if ( Pipelines::ROLLBACK === $type ) {
+			return array(
+				'type'                 => 'object',
+				'additionalProperties' => false,
+				'required'             => array( 'backup', 'confirm' ),
+				'properties'           => array(
+					'backup'  => array(
+						'type'        => 'string',
+						'pattern'     => '^zlb_[a-z0-9]{6}_$',
+						'description' => __( 'Backup prefix, such as zlb_ab12cd_. Only the newest backup can be rolled back to.', 'zipline' ),
+					),
+					'confirm' => $flag + array( 'description' => __( 'Must be true: the rollback replaces this site’s database and files with the backup.', 'zipline' ) ),
+				),
+			);
+		}
 
 		if ( Pipelines::IMPORT === $type ) {
 			return array(
@@ -626,6 +702,27 @@ final class JobsController extends \WP_REST_Controller {
 			'archive'       => $archive,
 			'replace_guids' => ! empty( $options['replace_guids'] ),
 		);
+	}
+
+	/**
+	 * Rollback options, once the backup is known to be the newest and intact.
+	 *
+	 * @param array<string, mixed> $options Validated options.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	private static function rollback_options( array $options ) {
+		if ( true !== ( $options['confirm'] ?? false ) ) {
+			return self::error( 'zipline_confirm_required', __( 'A rollback replaces this site’s database and files with the backup. Confirm it to continue.', 'zipline' ), 400 );
+		}
+
+		$backup  = (string) ( $options['backup'] ?? '' );
+		$problem = Backups::rollback_problem( Targets::current(), $backup );
+
+		if ( null !== $problem ) {
+			return self::error( 'zipline_rollback_unavailable', $problem, 409 );
+		}
+
+		return array( 'backup' => $backup );
 	}
 
 	/**

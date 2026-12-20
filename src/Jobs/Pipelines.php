@@ -17,6 +17,9 @@ use Zipline\Jobs\Steps\ExtractFiles;
 use Zipline\Jobs\Steps\FinishImport;
 use Zipline\Jobs\Steps\ImportDatabase;
 use Zipline\Jobs\Steps\Preflight;
+use Zipline\Jobs\Steps\FinishRollback;
+use Zipline\Jobs\Steps\RestoreDatabase;
+use Zipline\Jobs\Steps\RestoreFiles;
 use Zipline\Jobs\Steps\RewriteData;
 use Zipline\Jobs\Steps\ScanFiles;
 use Zipline\Jobs\Steps\SwapTables;
@@ -44,6 +47,12 @@ final class Pipelines {
 	public const CHECK = 'check';
 
 	/**
+	 * Undoes the newest import: puts its replaced files back, then its
+	 * backed-up database (option "backup": the zlb_ prefix).
+	 */
+	public const ROLLBACK = 'rollback';
+
+	/**
 	 * Step names for a job type.
 	 *
 	 * @param string $type Job type.
@@ -52,10 +61,11 @@ final class Pipelines {
 	 */
 	public static function steps_for( string $type ): array {
 		return match ( $type ) {
-			self::EXPORT => array( Preflight::NAME, ScanFiles::NAME, DumpDatabase::NAME, ArchiveFiles::NAME, WriteManifest::NAME ),
-			self::IMPORT => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME ),
-			self::CHECK  => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, DiscardImport::NAME ),
-			default      => throw new JobException( sprintf( 'Unknown job type "%s".', $type ) ),
+			self::EXPORT   => array( Preflight::NAME, ScanFiles::NAME, DumpDatabase::NAME, ArchiveFiles::NAME, WriteManifest::NAME ),
+			self::IMPORT   => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME ),
+			self::CHECK    => array( ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, DiscardImport::NAME ),
+			self::ROLLBACK => array( RestoreFiles::NAME, RestoreDatabase::NAME, FinishRollback::NAME ),
+			default        => throw new JobException( sprintf( 'Unknown job type "%s".', $type ) ),
 		};
 	}
 
@@ -84,6 +94,7 @@ final class Pipelines {
 			$manifest = is_array( $validate['manifest'] ?? null ) ? $validate['manifest'] : array();
 			$site     = is_array( $manifest['site'] ?? null ) ? $manifest['site'] : array();
 			$swap     = $job->state( SwapTables::NAME );
+			$written  = $job->state( ExtractFiles::NAME ) ?? array();
 
 			return array(
 				'archive'  => basename( (string) $job->option( 'archive', '' ) ),
@@ -93,6 +104,19 @@ final class Pipelines {
 				'warnings' => array_values( array_map( 'strval', (array) ( $validate['warnings'] ?? array() ) ) ),
 				'swapped'  => null !== $swap,
 				'backup'   => null === $swap ? null : (string) ( $swap['backup_prefix'] ?? '' ),
+				'replaced' => (int) ( $written['replaced'] ?? 0 ),
+				'added'    => (int) ( $written['added'] ?? 0 ),
+			);
+		}
+
+		if ( self::ROLLBACK === $job->type() ) {
+			$files = $job->state( RestoreFiles::NAME ) ?? array();
+
+			return array(
+				'backup'   => (string) $job->option( 'backup', '' ),
+				'restored' => (int) ( $files['restored'] ?? 0 ),
+				'removed'  => (int) ( $files['removed'] ?? 0 ),
+				'database' => null !== $job->state( RestoreDatabase::NAME ),
 			);
 		}
 
@@ -123,6 +147,9 @@ final class Pipelines {
 			new SwapTables( $store ),
 			new FinishImport( $store ),
 			new DiscardImport( $store ),
+			new RestoreFiles( $store ),
+			new RestoreDatabase( $store ),
+			new FinishRollback( $store ),
 		);
 
 		foreach ( $all as $step ) {

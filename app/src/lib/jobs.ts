@@ -2,7 +2,7 @@ import { apiFetch, apiUrl } from "@/lib/api"
 import { config } from "@/lib/config"
 
 /** Job types and statuses, as src/Jobs/Pipelines.php and Job.php define them. */
-export type JobType = "export" | "import" | "check"
+export type JobType = "export" | "import" | "check" | "rollback"
 export type JobStatus = "queued" | "running" | "done" | "failed" | "cancelled"
 
 export type ExportResult = {
@@ -18,6 +18,18 @@ export type ImportResult = {
   /** Once true, the site runs on the imported users: everyone logs in again. */
   swapped: boolean
   backup: string | null
+  /** Files the import replaced (kept for rollback) and added. */
+  replaced: number
+  added: number
+}
+
+export type RollbackResult = {
+  backup: string
+  /** Files put back and files removed so far. */
+  restored: number
+  removed: number
+  /** Whether the database from before the import is live again. */
+  database: boolean
 }
 
 /** A job as GET /jobs/{id} returns it. */
@@ -39,7 +51,7 @@ export type Job = {
    * seconds until the next. Each retry runs at a slower pace.
    */
   retry: { attempt: number; of: number; in: number } | null
-  result: Partial<ExportResult & ImportResult>
+  result: Partial<ExportResult & ImportResult & RollbackResult>
 }
 
 export type ExportOptions = {
@@ -111,6 +123,7 @@ export async function createJob(
   request:
     | { type: "export"; options?: ExportOptions }
     | { type: "import"; options: ImportOptions }
+    | { type: "rollback"; options: { backup: string; confirm: true } }
 ): Promise<Job> {
   const job = await apiFetch<Job & { token: string }>("jobs", {
     method: "POST",
@@ -147,6 +160,23 @@ export function tickJob(id: string, seconds?: number): Promise<Job> {
     jobToken: jobToken(id),
     signal: AbortSignal.timeout(TICK_TIMEOUT_MS),
   })
+}
+
+/**
+ * Undoes a finished import: starts a rollback job to the backup the import
+ * made, and keeps that job's token. Works with the import's token, so it
+ * works after the import logged the administrator out.
+ */
+export async function undoImport(id: string): Promise<Job> {
+  const job = await apiFetch<Job & { token: string }>(`jobs/${id}/undo`, {
+    method: "POST",
+    jobToken: jobToken(id),
+  })
+  const { token, ...rest } = job
+
+  saveJobToken(rest.id, token)
+
+  return rest
 }
 
 export function cancelJob(id: string): Promise<Job> {

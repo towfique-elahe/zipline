@@ -14,6 +14,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\Pipelines;
+use Zipline\Jobs\Steps\ExtractFiles;
+use Zipline\Jobs\Steps\FinishRollback;
+use Zipline\Jobs\Steps\RestoreDatabase;
+use Zipline\Jobs\Steps\RestoreFiles;
 use Zipline\Jobs\Steps\SwapTables;
 use Zipline\Jobs\Steps\ValidateArchive;
 use Zipline\Jobs\Steps\WriteManifest;
@@ -172,6 +176,8 @@ final class JobsApiTest extends TestCase {
 				'warnings' => array(),
 				'swapped'  => false,
 				'backup'   => null,
+				'replaced' => 0,
+				'added'    => 0,
 			),
 			Pipelines::result( $job )
 		);
@@ -195,6 +201,54 @@ final class JobsApiTest extends TestCase {
 		$this->assertSame( array( 'The source’s wp-config.php sets WP_MEMORY_LIMIT.' ), $result['warnings'] );
 		$this->assertTrue( $result['swapped'] );
 		$this->assertSame( 'zlb_1a2b3c_', $result['backup'] );
+
+		$job->set_state(
+			ExtractFiles::NAME,
+			array(
+				'replaced' => 7,
+				'added'    => 2,
+			)
+		);
+		$this->assertSame( array( 7, 2 ), array( Pipelines::result( $job )['replaced'], Pipelines::result( $job )['added'] ) );
+	}
+
+	/**
+	 * A rollback puts files back, then the database, then tidies up; its
+	 * result counts the files.
+	 */
+	public function test_rollback_result(): void {
+		$this->assertSame( array( RestoreFiles::NAME, RestoreDatabase::NAME, FinishRollback::NAME ), Pipelines::steps_for( Pipelines::ROLLBACK ) );
+
+		[ $job ] = Job::create( Pipelines::ROLLBACK, Pipelines::steps_for( Pipelines::ROLLBACK ), array( 'backup' => 'zlb_1a2b3c_' ) );
+
+		$this->assertSame(
+			array(
+				'backup'   => 'zlb_1a2b3c_',
+				'restored' => 0,
+				'removed'  => 0,
+				'database' => false,
+			),
+			Pipelines::result( $job )
+		);
+
+		$job->set_state(
+			RestoreFiles::NAME,
+			array(
+				'restored' => 12,
+				'removed'  => 3,
+			)
+		);
+		$job->set_state( RestoreDatabase::NAME, array( 'tables' => 59 ) );
+
+		$this->assertSame(
+			array(
+				'backup'   => 'zlb_1a2b3c_',
+				'restored' => 12,
+				'removed'  => 3,
+				'database' => true,
+			),
+			Pipelines::result( $job )
+		);
 	}
 
 	/**
