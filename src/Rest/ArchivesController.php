@@ -225,8 +225,11 @@ final class ArchivesController extends \WP_REST_Controller {
 		} catch ( ArchiveInUseException $e ) {
 			return new \WP_Error(
 				'zipline_archive_in_use',
-				/* translators: %s: job ID. */
-				sprintf( __( 'Job %s is using this archive. Let it finish, or cancel it, first.', 'zipline' ), $e->job ),
+				sprintf(
+					/* translators: %s: job ID. */
+					__( 'Job %s is using this archive. Let it finish, or cancel it, first.', 'zipline' ),
+					$e->job
+				),
 				array( 'status' => 409 )
 			);
 		} catch ( \RuntimeException $e ) {

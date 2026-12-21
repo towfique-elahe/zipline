@@ -54,7 +54,7 @@ final class RewriteData extends AbstractStep {
 		$state  = $job->state( self::NAME );
 
 		if ( null === $import ) {
-			throw new FatalStepException( 'The database has not been imported for this job.' );
+			throw new FatalStepException( __( 'The database has not been imported for this job.', 'zipline' ) );
 		}
 
 		/**
@@ -66,16 +66,29 @@ final class RewriteData extends AbstractStep {
 			$renamed = PrefixRewriter::for_import( $import, $target );
 
 			if ( $renamed['options'] + $renamed['usermeta'] > 0 ) {
-				$log->info( sprintf( 'Renamed the table prefix in %d option(s) and %d user setting(s).', $renamed['options'], $renamed['usermeta'] ) );
+				$log->info(
+					sprintf(
+						/* translators: 1: number of options, 2: number of user settings. */
+						__( 'Renamed the table prefix in %1$d option(s) and %2$d user setting(s).', 'zipline' ),
+						$renamed['options'],
+						$renamed['usermeta']
+					)
+				);
 			}
 
 			$pairs = self::pairs( ValidateArchive::manifest( $job ) );
 			$state = array( 'replace' => TableReplacer::for_import( $import, $target, $pairs, (bool) $job->option( 'replace_guids', false ) ) );
 
-			$log->info( sprintf( 'Replacing %d URL and path patterns.', count( $pairs ) ) );
+			$log->info(
+				sprintf(
+					/* translators: %d: number of patterns. */
+					_n( 'Replacing %d URL and path pattern.', 'Replacing %d URL and path patterns.', count( $pairs ), 'zipline' ),
+					count( $pairs )
+				)
+			);
 			$job->set_state( self::NAME, $state );
 
-			return StepResult::more( 0.0, 'Updating URLs and paths' );
+			return StepResult::more( 0.0, __( 'Updating URLs and paths', 'zipline' ) );
 		}
 
 		/**
@@ -89,7 +102,14 @@ final class RewriteData extends AbstractStep {
 		$job->set_state( self::NAME, $state );
 
 		if ( ! $replace['done'] ) {
-			return StepResult::more( TableReplacer::progress( $replace ), sprintf( 'Updating URLs and paths: %d%%', (int) floor( TableReplacer::progress( $replace ) * 100 ) ) );
+			return StepResult::more(
+				TableReplacer::progress( $replace ),
+				sprintf(
+					/* translators: %d: percentage done. */
+					__( 'Updating URLs and paths: %d%%', 'zipline' ),
+					(int) floor( TableReplacer::progress( $replace ) * 100 )
+				)
+			);
 		}
 
 		foreach ( $replace['warnings'] as $warning ) {
@@ -97,10 +117,24 @@ final class RewriteData extends AbstractStep {
 		}
 
 		if ( $replace['skipped_serialized'] > 0 ) {
-			$log->warning( sprintf( '%d stored value(s) were already damaged serialized data and were left unchanged.', $replace['skipped_serialized'] ) );
+			$log->warning(
+				sprintf(
+					/* translators: %s: number of stored values. */
+					_n( '%s stored value was already damaged serialized data and was left unchanged.', '%s stored values were already damaged serialized data and were left unchanged.', (int) $replace['skipped_serialized'], 'zipline' ),
+					number_format_i18n( (int) $replace['skipped_serialized'] )
+				)
+			);
 		}
 
-		return StepResult::done( sprintf( 'Updated %s rows for this site’s URL and folders.', number_format( array_sum( $replace['rows_changed'] ) ) ) );
+		$rows = (int) array_sum( $replace['rows_changed'] );
+
+		return StepResult::done(
+			sprintf(
+				/* translators: %s: number of rows. */
+				_n( 'Updated %s row for this site’s URL and folders.', 'Updated %s rows for this site’s URL and folders.', $rows, 'zipline' ),
+				number_format_i18n( $rows )
+			)
+		);
 	}
 
 	/**

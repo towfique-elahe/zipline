@@ -205,8 +205,15 @@ final class UploadsController extends \WP_REST_Controller {
 		$checksum = trim( (string) $request->get_header( self::CHECKSUM_HEADER ) );
 
 		if ( 1 !== preg_match( '/^[a-f0-9]{64}$/i', $checksum ) ) {
-			/* translators: %s: HTTP header name. */
-			return new \WP_Error( 'zipline_upload_checksum_missing', sprintf( __( 'Send each chunk with its SHA-256 in the %s header.', 'zipline' ), self::CHECKSUM_HEADER ), array( 'status' => 400 ) );
+			return new \WP_Error(
+				'zipline_upload_checksum_missing',
+				sprintf(
+					/* translators: %s: HTTP header name, such as X-Zipline-Chunk-Sha256. */
+					__( 'Send each chunk with its SHA-256 in the %s header.', 'zipline' ),
+					self::CHECKSUM_HEADER
+				),
+				array( 'status' => 400 )
+			);
 		}
 
 		try {

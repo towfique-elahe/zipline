@@ -67,16 +67,29 @@ final class FinishImport extends AbstractStep {
 
 		self::remove( $this->work_file( $job, UnpackDatabase::DUMP_FILE ) );
 
-		$log->info( sprintf( 'Cleared %d cached transients; permalinks rebuild on the next visit.', $transients ) );
+		$log->info(
+			sprintf(
+				/* translators: %s: number of transients. */
+				_n( 'Cleared %s cached transient; permalinks rebuild on the next visit.', 'Cleared %s cached transients; permalinks rebuild on the next visit.', $transients, 'zipline' ),
+				number_format_i18n( $transients )
+			)
+		);
 
 		// Zipline's own options, settings included, survive the swap (see TableSwapper).
 		$keep = Settings::get()['keep_backups'];
 
 		foreach ( Backups::prune( Targets::current(), $keep ) as $old ) {
-			$log->info( sprintf( 'Deleted backup %s: the settings keep the newest %d.', $old, $keep ) );
+			$log->info(
+				sprintf(
+					/* translators: 1: backup name (a table prefix), 2: number of backups kept. */
+					_n( 'Deleted backup %1$s: the settings keep the newest %2$d.', 'Deleted backup %1$s: the settings keep the newest %2$d.', $keep, 'zipline' ),
+					$old,
+					$keep
+				)
+			);
 		}
 
-		return StepResult::done( 'Import complete. Log in with a user account from the imported site.' );
+		return StepResult::done( __( 'Import complete. Log in with a user account from the imported site.', 'zipline' ) );
 	}
 
 	/**

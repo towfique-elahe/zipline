@@ -64,14 +64,28 @@ final class ScanFiles extends AbstractStep {
 		$job->set_state( self::NAME, $cursor );
 
 		if ( ! $cursor['done'] ) {
-			return StepResult::more( 0.5, sprintf( 'Listing files: %s found so far', number_format( $cursor['files'] ) ) );
+			return StepResult::more(
+				0.5,
+				sprintf(
+					/* translators: %s: number of files found. */
+					__( 'Listing files: %s found so far', 'zipline' ),
+					number_format_i18n( $cursor['files'] )
+				)
+			);
 		}
 
 		foreach ( $cursor['warnings'] as $warning ) {
 			$log->warning( $warning );
 		}
 
-		return StepResult::done( sprintf( 'Found %s files (%s).', number_format( $cursor['files'] ), Bytes::format( $cursor['bytes'], 1 ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: number of files, 2: their size, such as 53.0 MB. */
+				_n( 'Found %1$s file (%2$s).', 'Found %1$s files (%2$s).', (int) $cursor['files'], 'zipline' ),
+				number_format_i18n( $cursor['files'] ),
+				Bytes::format( $cursor['bytes'], 1 )
+			)
+		);
 	}
 
 	/**

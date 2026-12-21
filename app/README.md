@@ -17,7 +17,7 @@ colours, Geist font, Lucide icons, inverted-translucent menu with a subtle accen
 
 ## Output
 
-`../build/` holds `zipline-admin.js` (one classic IIFE script), `zipline-admin.css`
+`../build/` holds `zipline-app.js` (one classic IIFE script), `zipline-app.css`
 and `assets/` (Geist font files, bundled locally: no CDN, so the screen also works
 offline in Studio). It is not committed; the release script builds it.
 

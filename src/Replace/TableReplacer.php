@@ -346,7 +346,11 @@ final class TableReplacer {
 		$cursor['batch']     = self::FIRST_BATCH_ROWS;
 
 		if ( array() !== $cursor['columns'] && array() === $cursor['key'] ) {
-			$cursor['warnings'][] = sprintf( '%s has no primary key, so URLs in it were not updated.', $table );
+			$cursor['warnings'][] = sprintf(
+				/* translators: %s: database table name. */
+				__( '%s has no primary key, so URLs in it were not updated.', 'zipline' ),
+				$table
+			);
 		}
 
 		return $cursor;

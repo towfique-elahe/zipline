@@ -13,6 +13,7 @@ namespace Zipline\Jobs\Steps;
 use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\JobStore;
+use Zipline\Jobs\Pipelines;
 use Zipline\Jobs\StepResult;
 use Zipline\Remote\Client;
 use Zipline\Remote\Connections;
@@ -94,7 +95,7 @@ abstract class RemoteStep extends AbstractStep {
 		}
 
 		if ( array() !== $wait ) {
-			$log->info( 'In touch with the other site again.' );
+			$log->info( __( 'In touch with the other site again.', 'zipline' ) );
 			$job->set_state( self::WAIT, array() );
 		}
 
@@ -130,7 +131,7 @@ abstract class RemoteStep extends AbstractStep {
 		$key = Connections::key( (string) $job->option( 'connection', '' ) );
 
 		if ( null === $key ) {
-			throw new FatalStepException( 'The connection to the other site has been removed. Add it again on the Connections screen and start over.' );
+			throw new FatalStepException( __( 'The connection to the other site has been removed. Add it again on the Connections screen and start over.', 'zipline' ) );
 		}
 
 		$connect = $job->state( ConnectRemote::NAME ) ?? array();
@@ -202,7 +203,7 @@ abstract class RemoteStep extends AbstractStep {
 	 *
 	 * @param Job    $job  Job.
 	 * @param string $key  Step state key holding the remote job.
-	 * @param string $what What the remote job does, for the log ("import").
+	 * @param string $what The remote job's type, for the log ("import").
 	 * @param Logger $log  Log.
 	 */
 	protected function cancel_remote( Job $job, string $key, string $what, Logger $log ): void {
@@ -214,21 +215,54 @@ abstract class RemoteStep extends AbstractStep {
 
 		try {
 			$this->client( $job )->call( 'POST', '/remote/jobs/' . $state['job'] . '/cancel', array(), null, 30 );
-			$log->info( sprintf( 'Asked %s to cancel its %s.', self::remote_name( $job ), $what ) );
+			$log->info(
+				sprintf(
+					/* translators: 1: the other site's address, 2: job type, such as import or export. */
+					__( 'Asked %1$s to cancel its %2$s.', 'zipline' ),
+					self::remote_name( $job ),
+					Pipelines::label( $what )
+				)
+			);
 		} catch ( \Throwable $e ) {
-			$log->warning( sprintf( 'Could not cancel the %s on %s: %s Cancel it there.', $what, self::remote_name( $job ), $e->getMessage() ) );
+			$log->warning(
+				sprintf(
+					/* translators: 1: job type, such as import or export, 2: the other site's address, 3: what went wrong, as a sentence. */
+					__( 'Could not cancel the %1$s on %2$s: %3$s Cancel it there.', 'zipline' ),
+					Pipelines::label( $what ),
+					self::remote_name( $job ),
+					$e->getMessage()
+				)
+			);
 		}
 	}
 
 	/**
-	 * The other site's name for messages.
+	 * The other site's address for messages: its home URL once the handshake
+	 * has told it, before that the host in the connection key.
 	 *
 	 * @param Job $job Job.
 	 */
 	protected static function remote_name( Job $job ): string {
+		$home = self::remote_home( $job );
+
+		if ( null !== $home ) {
+			return $home;
+		}
+
+		$key = Connections::key( (string) $job->option( 'connection', '' ) );
+
+		return null === $key ? '' : (string) wp_parse_url( $key->api, PHP_URL_HOST );
+	}
+
+	/**
+	 * The other site's home URL, once the handshake has told it.
+	 *
+	 * @param Job $job Job.
+	 */
+	protected static function remote_home( Job $job ): ?string {
 		$connect = $job->state( ConnectRemote::NAME ) ?? array();
 
-		return (string) ( $connect['home'] ?? 'the other site' );
+		return isset( $connect['home'] ) ? (string) $connect['home'] : null;
 	}
 
 	/**
@@ -251,12 +285,28 @@ abstract class RemoteStep extends AbstractStep {
 		$attempts = (int) ( $wait['attempts'] ?? 0 ) + 1;
 
 		if ( $now - $since >= self::MAX_OUTAGE ) {
-			throw new FatalStepException( sprintf( 'Lost contact with %s for more than %d minutes. %s', self::remote_name( $job ), intdiv( self::MAX_OUTAGE, 60 ), $e->getMessage() ) );
+			throw new FatalStepException( self::lost_message( $job, $e ) );
 		}
 
-		$retry   = $e->data['retry_after'] ?? null;
-		$delay   = is_int( $retry ) && $retry > 0 ? min( $retry, 300 ) : min( 30, 2 ** $attempts );
-		$message = sprintf( 'Waiting for %s: %s Trying again in %d s.', self::remote_name( $job ), rtrim( $e->getMessage(), '.' ) . '.', $delay );
+		$retry  = $e->data['retry_after'] ?? null;
+		$delay  = is_int( $retry ) && $retry > 0 ? min( $retry, 300 ) : min( 30, 2 ** $attempts );
+		$home   = self::remote_home( $job );
+		$reason = rtrim( $e->getMessage(), '.' ) . '.';
+
+		$message = null === $home
+			? sprintf(
+				/* translators: 1: what went wrong, as a sentence, 2: number of seconds. */
+				__( 'Waiting for the other site: %1$s Trying again in %2$d s.', 'zipline' ),
+				$reason,
+				$delay
+			)
+			: sprintf(
+				/* translators: 1: the other site's address, 2: what went wrong, as a sentence, 3: number of seconds. */
+				__( 'Waiting for %1$s: %2$s Trying again in %3$d s.', 'zipline' ),
+				$home,
+				$reason,
+				$delay
+			);
 
 		$job->set_state(
 			self::WAIT,
@@ -270,5 +320,33 @@ abstract class RemoteStep extends AbstractStep {
 		$log->warning( $message );
 
 		return StepResult::more( $this->progress( $job ), $message );
+	}
+
+	/**
+	 * Why the job fails after MAX_OUTAGE seconds without contact.
+	 *
+	 * @param Job             $job Job.
+	 * @param RemoteException $e   The last thing that went wrong.
+	 */
+	private static function lost_message( Job $job, RemoteException $e ): string {
+		$home    = self::remote_home( $job );
+		$minutes = intdiv( self::MAX_OUTAGE, 60 );
+
+		if ( null === $home ) {
+			return sprintf(
+				/* translators: 1: number of minutes, 2: what went wrong, as a sentence. */
+				_n( 'Lost contact with the other site for more than %1$d minute. %2$s', 'Lost contact with the other site for more than %1$d minutes. %2$s', $minutes, 'zipline' ),
+				$minutes,
+				$e->getMessage()
+			);
+		}
+
+		return sprintf(
+			/* translators: 1: the other site's address, 2: number of minutes, 3: what went wrong, as a sentence. */
+			_n( 'Lost contact with %1$s for more than %2$d minute. %3$s', 'Lost contact with %1$s for more than %2$d minutes. %3$s', $minutes, 'zipline' ),
+			$home,
+			$minutes,
+			$e->getMessage()
+		);
 	}
 }

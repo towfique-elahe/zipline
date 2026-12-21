@@ -83,7 +83,7 @@ final class ArchiveFiles extends AbstractStep {
 
 			if ( 'database' === $state['phase'] && ( ! $worked || Limits::within( $deadline ) ) ) {
 				if ( ! is_file( $dump ) ) {
-					throw new FatalStepException( 'The database dump is missing.' );
+					throw new FatalStepException( __( 'The database dump is missing.', 'zipline' ) );
 				}
 
 				do {
@@ -105,7 +105,12 @@ final class ArchiveFiles extends AbstractStep {
 		if ( 'done' !== $state['phase'] ) {
 			return StepResult::more(
 				$state['total'] > 0 ? min( 0.99, $state['bytes'] / $state['total'] ) : 0.5,
-				sprintf( 'Packing files: %s of %s', Bytes::format( (int) $state['bytes'], 1 ), Bytes::format( (int) $state['total'], 1 ) )
+				sprintf(
+					/* translators: 1: size packed so far, such as 12.3 MB, 2: total size. */
+					__( 'Packing files: %1$s of %2$s', 'zipline' ),
+					Bytes::format( (int) $state['bytes'], 1 ),
+					Bytes::format( (int) $state['total'], 1 )
+				)
 			);
 		}
 
@@ -113,7 +118,14 @@ final class ArchiveFiles extends AbstractStep {
 			$log->warning( (string) $warning );
 		}
 
-		return StepResult::done( sprintf( 'Packed %s files and the database (%s).', number_format( (int) $state['files'] ), Bytes::format( (int) $state['bytes'], 1 ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: number of files, 2: archive size, such as 53.0 MB. */
+				_n( 'Packed %1$s file and the database (%2$s).', 'Packed %1$s files and the database (%2$s).', (int) $state['files'], 'zipline' ),
+				number_format_i18n( (int) $state['files'] ),
+				Bytes::format( (int) $state['bytes'], 1 )
+			)
+		);
 	}
 
 	/**
@@ -148,7 +160,7 @@ final class ArchiveFiles extends AbstractStep {
 		$handle = is_file( $list_file ) ? fopen( $list_file, 'rb' ) : false;
 
 		if ( false === $handle ) {
-			throw new FatalStepException( 'The file list is missing.' );
+			throw new FatalStepException( __( 'The file list is missing.', 'zipline' ) );
 		}
 
 		$map = new PathMap( $roots );
@@ -192,7 +204,14 @@ final class ArchiveFiles extends AbstractStep {
 				$source = $map->absolute( $path );
 
 				if ( null === $source || ! is_file( $source ) || ! is_readable( $source ) ) {
-					$state                = self::warn( $state, sprintf( 'Skipped %s: it was deleted or became unreadable after the scan.', $path ) );
+					$state = self::warn(
+						$state,
+						sprintf(
+							/* translators: %s: file path. */
+							__( 'Skipped %s: it was deleted or became unreadable after the scan.', 'zipline' ),
+							$path
+						)
+					);
 					$state['list_offset'] = $next;
 					$state['from']        = 0;
 					continue;

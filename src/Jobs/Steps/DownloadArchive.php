@@ -66,7 +66,7 @@ final class DownloadArchive extends RemoteStep {
 		$where  = self::remote_name( $job );
 
 		if ( null === $remote || '' === $path ) {
-			throw new FatalStepException( 'There is no archive to download. Start the pull again.' );
+			throw new FatalStepException( __( 'There is no archive to download. Start the pull again.', 'zipline' ) );
 		}
 
 		$client = $this->client( $job );
@@ -86,10 +86,26 @@ final class DownloadArchive extends RemoteStep {
 		}
 
 		if ( ! $state['done'] ) {
-			return StepResult::more( $this->progress( $job ), sprintf( 'Downloading from %s: %s of %s', $where, Bytes::format( $state['offset'] ), Bytes::format( $state['size'] ) ) );
+			return StepResult::more(
+				$this->progress( $job ),
+				sprintf(
+					/* translators: 1: the other site's address, 2: size downloaded so far, such as 12.3 MB, 3: archive size. */
+					__( 'Downloading from %1$s: %2$s of %3$s', 'zipline' ),
+					$where,
+					Bytes::format( $state['offset'] ),
+					Bytes::format( $state['size'] )
+				)
+			);
 		}
 
-		return StepResult::done( sprintf( 'Downloaded %s from %s.', Bytes::format( $state['size'] ), $where ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: archive size, such as 53.0 MB, 2: the other site's address. */
+				__( 'Downloaded %1$s from %2$s.', 'zipline' ),
+				Bytes::format( $state['size'] ),
+				$where
+			)
+		);
 	}
 
 	/**
@@ -127,7 +143,14 @@ final class DownloadArchive extends RemoteStep {
 		try {
 			$this->remove_remote( $this->client( $job ), $remote['name'], self::remote_name( $job ), $log );
 		} catch ( \Throwable $e ) {
-			$log->warning( sprintf( 'Could not delete the archive on %s: %s', self::remote_name( $job ), $e->getMessage() ) );
+			$log->warning(
+				sprintf(
+					/* translators: 1: the other site's address, 2: what went wrong. */
+					__( 'Could not delete the archive on %1$s: %2$s', 'zipline' ),
+					self::remote_name( $job ),
+					$e->getMessage()
+				)
+			);
 		}
 	}
 
@@ -151,7 +174,13 @@ final class DownloadArchive extends RemoteStep {
 		$handle = ( is_dir( $dir ) || wp_mkdir_p( $dir ) ) ? fopen( $part, 'c' ) : false;
 
 		if ( false === $handle ) {
-			throw new FatalStepException( sprintf( 'Zipline cannot write %s. Check that its storage folder is writable.', basename( $part ) ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: file name. */
+					__( 'Zipline cannot write %s. Check that its storage folder is writable.', 'zipline' ),
+					basename( $part )
+				)
+			);
 		}
 
 		try {
@@ -175,11 +204,27 @@ final class DownloadArchive extends RemoteStep {
 				$bytes  = $answer['body'];
 
 				if ( '' === $bytes || strlen( $bytes ) > $length ) {
-					throw new RemoteException( 'zipline_remote_chunk', sprintf( '%s sent %d bytes where up to %d were asked for.', self::remote_name( $job ), strlen( $bytes ), $length ), 502 );
+					throw new RemoteException(
+						'zipline_remote_chunk',
+						sprintf(
+							/* translators: 1: the other site's address, 2: number of bytes received, 3: number of bytes asked for. */
+							_n( '%1$s sent %2$d bytes where up to %3$d was asked for.', '%1$s sent %2$d bytes where up to %3$d were asked for.', $length, 'zipline' ),
+							self::remote_name( $job ),
+							strlen( $bytes ),
+							$length
+						),
+						502
+					);
 				}
 
 				if ( strlen( $bytes ) !== fwrite( $handle, $bytes ) ) {
-					throw new FatalStepException( sprintf( 'Could not save the download. Only %s of disk space is free here.', Bytes::format( (int) @disk_free_space( $dir ) ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
+					throw new FatalStepException(
+						sprintf(
+							/* translators: %s: free disk space, such as 1.2 GB. */
+							__( 'Could not save the download. Only %s of disk space is free here.', 'zipline' ),
+							Bytes::format( (int) @disk_free_space( $dir ) ) // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
+						)
+					);
 				}
 
 				fflush( $handle );
@@ -201,11 +246,23 @@ final class DownloadArchive extends RemoteStep {
 			self::remove( $part );
 			$state['offset'] = 0;
 			$job->set_state( self::NAME, $state );
-			throw new FatalStepException( sprintf( 'The downloaded archive is not complete: %s Start the pull again.', $e->getMessage() ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: what is wrong with the archive, as a sentence. */
+					__( 'The downloaded archive is not complete: %s Start the pull again.', 'zipline' ),
+					$e->getMessage()
+				)
+			);
 		}
 
 		if ( ! rename( $part, $path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Same folder.
-			throw new FatalStepException( sprintf( 'The download is complete but could not be saved as %s.', basename( $path ) ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: file name. */
+					__( 'The download is complete but could not be saved as %s.', 'zipline' ),
+					basename( $path )
+				)
+			);
 		}
 
 		$state['done'] = true;
@@ -230,7 +287,14 @@ final class DownloadArchive extends RemoteStep {
 			return true;
 		} catch ( RemoteException $e ) {
 			if ( 404 !== $e->status ) {
-				$log->warning( sprintf( 'Could not delete the archive on %s: %s You can delete it there on the Backups screen.', $where, $e->getMessage() ) );
+				$log->warning(
+					sprintf(
+						/* translators: 1: the other site's address, 2: what went wrong, as a sentence. */
+						__( 'Could not delete the archive on %1$s: %2$s You can delete it there on the Backups screen.', 'zipline' ),
+						$where,
+						$e->getMessage()
+					)
+				);
 			}
 
 			return true;
@@ -262,11 +326,25 @@ final class DownloadArchive extends RemoteStep {
 		$free = function_exists( 'disk_free_space' ) ? @disk_free_space( Storage::path() ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
 
 		if ( false !== $free && $free < $remote['size'] ) {
-			throw new FatalStepException( sprintf( 'The archive is %s, but only %s of disk space is free here.', Bytes::format( $remote['size'] ), Bytes::format( (int) $free ) ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: 1: size of the archive, such as 53.0 MB, 2: free disk space, such as 12.4 MB. */
+					__( 'The archive is %1$s, but only %2$s of disk space is free here.', 'zipline' ),
+					Bytes::format( $remote['size'] ),
+					Bytes::format( (int) $free )
+				)
+			);
 		}
 
 		if ( false !== $free && $free < 3 * $remote['size'] ) {
-			$log->warning( sprintf( 'Only %s of disk space is free. Importing a %s archive also needs room to unpack it and to back up this site.', Bytes::format( (int) $free ), Bytes::format( $remote['size'] ) ) );
+			$log->warning(
+				sprintf(
+					/* translators: 1: free disk space, such as 3.4 GB, 2: archive size. */
+					__( 'Only %1$s of disk space is free. Importing a %2$s archive also needs room to unpack it and to back up this site.', 'zipline' ),
+					Bytes::format( (int) $free ),
+					Bytes::format( $remote['size'] )
+				)
+			);
 		}
 
 		$state = array(

@@ -54,7 +54,13 @@ final class PrefixRewriter {
 
 		foreach ( array( $from, $to ) as $prefix ) {
 			if ( 1 !== preg_match( '/^[A-Za-z0-9_]+$/', $prefix ) ) {
-				throw new ImportException( sprintf( 'Invalid table prefix "%s".', $prefix ) );
+				throw new ImportException(
+					sprintf(
+						/* translators: %s: database table prefix. */
+						__( 'Invalid table prefix "%s".', 'zipline' ),
+						$prefix
+					)
+				);
 			}
 		}
 

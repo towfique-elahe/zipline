@@ -97,7 +97,14 @@ abstract class WpdbTarget implements TargetInterface {
 		$wpdb->suppress_errors( $suppress );
 
 		if ( false === $result || '' !== $error ) {
-			throw new ImportException( sprintf( 'The database rejected a statement (%s): %s', self::summary( $sql ), self::clean_error( $error ) ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: 1: the start of the SQL statement, 2: database error message. */
+					__( 'The database rejected a statement (%1$s): %2$s', 'zipline' ),
+					self::summary( $sql ),
+					self::clean_error( $error )
+				)
+			);
 		}
 
 		return is_int( $result ) ? $result : 0;
@@ -119,7 +126,14 @@ abstract class WpdbTarget implements TargetInterface {
 		$wpdb->suppress_errors( $suppress );
 
 		if ( '' !== $error ) {
-			throw new ImportException( sprintf( 'A query failed (%s): %s', self::summary( $sql ), self::clean_error( $error ) ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: 1: the start of the SQL query, 2: database error message. */
+					__( 'A query failed (%1$s): %2$s', 'zipline' ),
+					self::summary( $sql ),
+					self::clean_error( $error )
+				)
+			);
 		}
 
 		return null === $value ? null : (string) $value;
@@ -143,7 +157,14 @@ abstract class WpdbTarget implements TargetInterface {
 		$wpdb->suppress_errors( $suppress );
 
 		if ( '' !== $error || ! is_array( $rows ) ) {
-			throw new ImportException( sprintf( 'A query failed (%s): %s', self::summary( $sql ), self::clean_error( $error ) ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: 1: the start of the SQL query, 2: database error message. */
+					__( 'A query failed (%1$s): %2$s', 'zipline' ),
+					self::summary( $sql ),
+					self::clean_error( $error )
+				)
+			);
 		}
 
 		$list = array();
@@ -197,7 +218,13 @@ abstract class WpdbTarget implements TargetInterface {
 		$wpdb->suppress_errors( $suppress );
 
 		if ( '' !== $error ) {
-			throw new ImportException( 'Listing tables failed: ' . self::clean_error( $error ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: database error message. */
+					__( 'Listing tables failed: %s', 'zipline' ),
+					self::clean_error( $error )
+				)
+			);
 		}
 
 		return array_values( array_map( 'strval', $tables ) );
@@ -216,7 +243,7 @@ abstract class WpdbTarget implements TargetInterface {
 		$text = trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( strip_tags( $error ), ENT_QUOTES ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- Plain text for logs; must also run in unit tests without WordPress.
 
 		if ( '' === $text ) {
-			return 'unknown error';
+			return __( 'unknown error', 'zipline' );
 		}
 
 		$backtrace = strpos( $text, ' Backtrace:' );

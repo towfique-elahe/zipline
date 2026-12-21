@@ -23,6 +23,8 @@
     "vite.config.ts",
     "vite-plugin-wp-scope.ts",
     "vite-plugin-wp-scope.test.ts",
+    "vite-plugin-translator-comments.ts",
+    "vite-plugin-translator-comments.test.ts",
     "src/**/*.test.ts"
   ]
 }

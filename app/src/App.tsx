@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { __, sprintf } from "@wordpress/i18n"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { ServerChecks } from "@/components/server-checks"
@@ -31,7 +32,12 @@ export function App() {
   )
 
   useEffect(() => {
-    document.title = `${route.title} ‹ ${BASE_TITLE}`
+    document.title = sprintf(
+      /* translators: 1: the screen's name, such as Export, 2: wp-admin's own page title. */
+      __("%1$s ‹ %2$s", "zipline"),
+      route.title(),
+      BASE_TITLE
+    )
   }, [route])
 
   return (
@@ -41,8 +47,12 @@ export function App() {
       <main className="min-w-0 flex-1 overflow-y-auto rounded-3xl bg-muted p-4 md:p-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-6">
           <header className="flex flex-col gap-1">
-            <h1 className="font-heading text-2xl font-medium">{route.title}</h1>
-            <p className="text-sm text-muted-foreground">{route.description}</p>
+            <h1 className="font-heading text-2xl font-medium">
+              {route.title()}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {route.description()}
+            </p>
           </header>
 
           {route.id !== "overview" && <ServerChecks checks={blockers} />}

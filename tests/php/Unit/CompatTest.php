@@ -131,7 +131,7 @@ final class CompatTest extends TestCase {
 		$messages = $this->messages();
 		$this->assertCount( 3, $messages );
 		$this->assertStringContainsString( 'the wc_orders tables are missing', $messages[1] );
-		$this->assertStringContainsString( '1 active webhooks and 2 scheduled deliveries or subscription payments', $messages[2] );
+		$this->assertStringContainsString( '1 active webhook and 2 scheduled deliveries or subscription payments', $messages[2] );
 
 		// With its tables, HPOS is fine.
 		$this->db->pdo->exec( 'CREATE TABLE wp_wc_orders (id INTEGER PRIMARY KEY)' );
@@ -212,7 +212,7 @@ final class CompatTest extends TestCase {
 		$this->assertSame(
 			array(
 				'Broken: tidying up after the move did not finish (Table is locked). The site works, but check that plugin’s pages.',
-				'Elementor: cleared generated CSS (1 records, 0 files), rebuilt on the next page view.',
+				'Elementor: cleared generated CSS (1 record, 0 files), rebuilt on the next page view.',
 			),
 			$this->messages()
 		);

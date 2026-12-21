@@ -78,14 +78,26 @@ final class Importer {
 		$size = is_readable( $path ) ? filesize( $path ) : false;
 
 		if ( false === $size ) {
-			throw new ImportException( sprintf( 'Cannot read the SQL dump %s.', $path ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: file path of the SQL dump. */
+					__( 'Cannot read the SQL dump %s.', 'zipline' ),
+					$path
+				)
+			);
 		}
 
 		$header      = self::read_header( $path );
 		$temp_prefix = $options['temp_prefix'] ?? self::new_temp_prefix();
 
 		if ( 1 !== preg_match( self::TEMP_PREFIX_PATTERN, $temp_prefix ) ) {
-			throw new ImportException( sprintf( 'Invalid temporary prefix %s.', $temp_prefix ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: database table prefix. */
+					__( 'Invalid temporary prefix %s.', 'zipline' ),
+					$temp_prefix
+				)
+			);
 		}
 
 		$cursor = array(
@@ -224,7 +236,13 @@ final class Importer {
 	 */
 	public static function discard_prefix( string $temp_prefix, TargetInterface $target ): int {
 		if ( 1 !== preg_match( self::TEMP_PREFIX_PATTERN, $temp_prefix ) ) {
-			throw new ImportException( sprintf( 'Invalid temporary prefix %s.', $temp_prefix ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: database table prefix. */
+					__( 'Invalid temporary prefix %s.', 'zipline' ),
+					$temp_prefix
+				)
+			);
 		}
 
 		$target->open( $temp_prefix );
@@ -306,7 +324,15 @@ final class Importer {
 		try {
 			$normalized = SchemaNormalizer::normalize( $sql, $target->engine() );
 		} catch ( \InvalidArgumentException $e ) {
-			throw new ImportException( 'The dump contains a table definition Zipline cannot read: ' . $e->getMessage(), 0, $e );
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: the reason, an error message. */
+					__( 'The dump contains a table definition Zipline cannot read: %s', 'zipline' ),
+					$e->getMessage()
+				),
+				0,
+				$e
+			);
 		}
 
 		$names = self::map_table( $normalized->name, $cursor );
@@ -337,13 +363,19 @@ final class Importer {
 	 */
 	private static function insert( string $sql, array $cursor, TargetInterface $target ): array {
 		if ( 1 !== preg_match( '/^INSERT\s+INTO\s+(`(?:[^`]|``)+`|[A-Za-z0-9_$]+)/i', substr( $sql, 0, 512 ), $matches ) ) {
-			throw new ImportException( 'The dump contains an INSERT Zipline cannot read.' );
+			throw new ImportException( __( 'The dump contains an INSERT Zipline cannot read.', 'zipline' ) );
 		}
 
 		$table = str_starts_with( $matches[1], '`' ) ? str_replace( '``', '`', substr( $matches[1], 1, -1 ) ) : $matches[1];
 
 		if ( ! isset( $cursor['tables'][ $table ] ) ) {
-			throw new ImportException( sprintf( 'The dump inserts into %s before defining it.', $table ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: database table name. */
+					__( 'The dump inserts into %s before defining it.', 'zipline' ),
+					$table
+				)
+			);
 		}
 
 		$statement = 'INSERT INTO ' . RowEscaper::identifier( $cursor['tables'][ $table ]['temp'] ) . substr( $sql, strlen( $matches[0] ) );
@@ -352,7 +384,8 @@ final class Importer {
 		if ( strlen( $statement ) > $limit ) {
 			throw new ImportException(
 				sprintf(
-					'A row group for %1$s is %2$.1f MB, more than this database server accepts in one statement (max_allowed_packet, %3$.1f MB). Ask your host to raise max_allowed_packet above %2$.0f MB.',
+					/* translators: 1: database table name, 2: size of the statement in megabytes, 3: largest size the server accepts, in megabytes. */
+					__( 'A row group for %1$s is %2$.1f MB, more than this database server accepts in one statement (max_allowed_packet, %3$.1f MB). Ask your host to raise max_allowed_packet above %2$.0f MB.', 'zipline' ),
 					$table,
 					strlen( $statement ) / 1048576,
 					$limit / 1048576
@@ -379,7 +412,11 @@ final class Importer {
 		++$cursor['skipped'];
 
 		if ( $cursor['skipped'] <= self::MAX_SKIP_WARNINGS ) {
-			$cursor['warnings'][] = sprintf( 'Skipped a statement Zipline does not run: %s', substr( (string) preg_replace( '/\s+/', ' ', $sql ), 0, 60 ) );
+			$cursor['warnings'][] = sprintf(
+				/* translators: %s: the start of the SQL statement. */
+				__( 'Skipped a statement Zipline does not run: %s', 'zipline' ),
+				substr( (string) preg_replace( '/\s+/', ' ', $sql ), 0, 60 )
+			);
 		}
 
 		return $cursor;
@@ -415,7 +452,14 @@ final class Importer {
 		}
 
 		if ( strlen( $final ) > self::MAX_IDENTIFIER_LENGTH ) {
-			throw new ImportException( sprintf( 'With the table prefix %s, the table %s would get a name longer than databases allow (64 characters). Use a shorter table prefix on the destination.', $cursor['dest_prefix'], $source ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: 1: database table prefix, such as wp_, 2: database table name. */
+					__( 'With the table prefix %1$s, the table %2$s would get a name longer than databases allow (64 characters). Use a shorter table prefix on the destination.', 'zipline' ),
+					$cursor['dest_prefix'],
+					$source
+				)
+			);
 		}
 
 		return array(
@@ -443,11 +487,11 @@ final class Importer {
 		}
 
 		if ( null === $state ) {
-			throw new ImportException( 'The import’s temporary tables are gone. Start the import again.' );
+			throw new ImportException( __( 'The import’s temporary tables are gone. Start the import again.', 'zipline' ) );
 		}
 
 		if ( ! isset( $state['offset'] ) || ! is_int( $state['offset'] ) ) {
-			throw new ImportException( 'The import’s saved progress is unreadable. Start the import again.' );
+			throw new ImportException( __( 'The import’s saved progress is unreadable. Start the import again.', 'zipline' ) );
 		}
 
 		if ( $state['offset'] < $cursor['offset'] ) {

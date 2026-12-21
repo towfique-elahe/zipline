@@ -1,3 +1,5 @@
+import { __ } from "@wordpress/i18n"
+
 import type { ServerCheck } from "@/hooks/use-site"
 import { apiFetch } from "@/lib/api"
 
@@ -16,13 +18,15 @@ export type SiteKeyStatus = {
 export type CreatedSiteKey = SiteKeyStatus & { key: string }
 
 /** Lifetimes the server accepts, in seconds (0: never expires). */
-export const KEY_LIFETIMES = [
-  { seconds: 0, label: "Never expires" },
-  { seconds: 3600, label: "Expires in 1 hour" },
-  { seconds: 86400, label: "Expires in 1 day" },
-  { seconds: 604800, label: "Expires in 7 days" },
-  { seconds: 2592000, label: "Expires in 30 days" },
-] as const
+export function keyLifetimes(): { seconds: number; label: string }[] {
+  return [
+    { seconds: 0, label: __("Never expires", "zipline") },
+    { seconds: 3600, label: __("Expires in 1 hour", "zipline") },
+    { seconds: 86400, label: __("Expires in 1 day", "zipline") },
+    { seconds: 604800, label: __("Expires in 7 days", "zipline") },
+    { seconds: 2592000, label: __("Expires in 30 days", "zipline") },
+  ]
+}
 
 export const SITE_KEY_KEY = ["connection-key"] as const
 export const CONNECTIONS_KEY = ["connections"] as const

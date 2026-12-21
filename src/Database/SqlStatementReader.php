@@ -98,18 +98,25 @@ final class SqlStatementReader {
 		private readonly int $max_statement_bytes = self::DEFAULT_MAX_STATEMENT_BYTES
 	) {
 		if ( $chunk_bytes < 1 || $offset < 0 ) {
-			throw new SqlReaderException( 'Chunk size must be positive and the offset not negative.', $offset );
+			throw new SqlReaderException( __( 'Chunk size must be positive and the offset not negative.', 'zipline' ), $offset );
 		}
 
 		$handle = is_readable( $path ) ? fopen( $path, 'rb' ) : false;
 
 		if ( false === $handle ) {
-			throw new SqlReaderException( sprintf( 'Cannot open SQL file %s.', $path ), $offset );
+			throw new SqlReaderException(
+				sprintf(
+					/* translators: %s: file path. */
+					__( 'Cannot open SQL file %s.', 'zipline' ),
+					$path
+				),
+				$offset
+			);
 		}
 
 		if ( 0 !== fseek( $handle, $offset ) ) {
 			fclose( $handle );
-			throw new SqlReaderException( 'Cannot seek to the resume offset.', $offset );
+			throw new SqlReaderException( __( 'Cannot seek to the resume offset.', 'zipline' ), $offset );
 		}
 
 		$this->handle       = $handle;
@@ -154,7 +161,7 @@ final class SqlStatementReader {
 			}
 
 			if ( strlen( $statement ) > $this->max_statement_bytes ) {
-				throw new SqlReaderException( 'A statement is larger than the allowed maximum.', $this->offset );
+				throw new SqlReaderException( __( 'A statement is larger than the allowed maximum.', 'zipline' ), $this->offset );
 			}
 
 			if ( self::NORMAL === $state ) {
@@ -296,11 +303,11 @@ final class SqlStatementReader {
 		}
 
 		if ( self::QUOTED === $state ) {
-			throw new SqlReaderException( 'The file ends inside a quoted string.', $this->offset );
+			throw new SqlReaderException( __( 'The file ends inside a quoted string.', 'zipline' ), $this->offset );
 		}
 
 		if ( self::BLOCK_COMMENT === $state ) {
-			throw new SqlReaderException( 'The file ends inside a /* comment */.', $this->offset );
+			throw new SqlReaderException( __( 'The file ends inside a /* comment */.', 'zipline' ), $this->offset );
 		}
 
 		$statement = trim( $statement );

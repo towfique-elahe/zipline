@@ -50,7 +50,7 @@ final class DownloadLinks {
 	 */
 	public function __construct( private readonly string $secret ) {
 		if ( strlen( $secret ) < 32 ) {
-			throw new \InvalidArgumentException( 'The link secret is too short.' );
+			throw new \InvalidArgumentException( __( 'The link secret is too short.', 'zipline' ) );
 		}
 	}
 

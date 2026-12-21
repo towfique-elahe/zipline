@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from "react"
+import { __, _n, _x, sprintf } from "@wordpress/i18n"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   AlertCircleIcon,
@@ -95,6 +96,47 @@ type Stage =
   | { kind: "job"; id: string }
   | { kind: "rollback"; id: string }
 
+/** Asks to wait for another running job, named in a whole sentence. */
+function waitForJob(type: Job["type"]): string {
+  switch (type) {
+    case "export":
+      return __(
+        "Wait for the running export to finish before importing.",
+        "zipline"
+      )
+    case "import":
+      return __(
+        "Wait for the running import to finish before importing.",
+        "zipline"
+      )
+    case "check":
+      return __(
+        "Wait for the running check to finish before importing.",
+        "zipline"
+      )
+    case "rollback":
+      return __(
+        "Wait for the running rollback to finish before importing.",
+        "zipline"
+      )
+    case "push":
+      return __(
+        "Wait for the running push to finish before importing.",
+        "zipline"
+      )
+    case "pull":
+      return __(
+        "Wait for the running pull to finish before importing.",
+        "zipline"
+      )
+    case "undo_push":
+      return __(
+        "Wait for the running undo of a push to finish before importing.",
+        "zipline"
+      )
+  }
+}
+
 const host = (url: string) => {
   try {
     return new URL(url).host
@@ -116,11 +158,13 @@ export function Import() {
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Couldn’t load the import screen</AlertTitle>
+        <AlertTitle>
+          {__("Couldn’t load the import screen", "zipline")}
+        </AlertTitle>
         <AlertDescription>
           <p>{jobs.error.message}</p>
           <Button variant="outline" size="sm" onClick={() => jobs.refetch()}>
-            Try again
+            {__("Try again", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -204,7 +248,14 @@ function ChooseStage({
     }
     if (!file.name.toLowerCase().endsWith(".zipline")) {
       setError(
-        `${file.name} isn’t a .zipline archive. Export the other site with Zipline first.`
+        sprintf(
+          /* translators: %s: the chosen file's name. */
+          __(
+            "%s isn’t a .zipline archive. Export the other site with Zipline first.",
+            "zipline"
+          ),
+          file.name
+        )
       )
       return
     }
@@ -226,30 +277,33 @@ function ChooseStage({
             <AlertCircleIcon />
             <AlertTitle>
               {busy.type === "export"
-                ? "An export is in progress"
-                : "Another job is in progress"}
+                ? __("An export is in progress", "zipline")
+                : __("Another job is in progress", "zipline")}
             </AlertTitle>
             <AlertDescription>
-              You can upload an archive now, and import it once that job
-              finishes.
+              {__(
+                "You can upload an archive now, and import it once that job finishes.",
+                "zipline"
+              )}
             </AlertDescription>
           </Alert>
         )}
 
         <Card>
           <CardHeader>
-            <CardTitle>Upload an archive</CardTitle>
+            <CardTitle>{__("Upload an archive", "zipline")}</CardTitle>
             <CardDescription>
-              A .zipline file exported from another site. Large files are sent
-              in small pieces, and an interrupted upload picks up where it
-              stopped when you choose the same file again.
+              {__(
+                "A .zipline file exported from another site. Large files are sent in small pieces, and an interrupted upload picks up where it stopped when you choose the same file again.",
+                "zipline"
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <div
               role="button"
               tabIndex={0}
-              aria-label="Choose a .zipline file to upload"
+              aria-label={__("Choose a .zipline file to upload", "zipline")}
               onClick={() => input.current?.click()}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
@@ -275,10 +329,16 @@ function ChooseStage({
               </div>
               <div className="flex flex-col gap-1">
                 <span className="font-medium">
-                  Drop a .zipline file here, or click to choose one
+                  {__(
+                    "Drop a .zipline file here, or click to choose one",
+                    "zipline"
+                  )}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  Any size. Nothing changes until you review and confirm.
+                  {__(
+                    "Any size. Nothing changes until you review and confirm.",
+                    "zipline"
+                  )}
                 </span>
               </div>
             </div>
@@ -304,9 +364,9 @@ function ChooseStage({
 
       <Card className="min-w-0">
         <CardHeader>
-          <CardTitle>Archives on this site</CardTitle>
+          <CardTitle>{__("Archives on this site", "zipline")}</CardTitle>
           <CardDescription>
-            Exports made here and archives uploaded before.
+            {__("Exports made here and archives uploaded before.", "zipline")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -320,9 +380,9 @@ function ChooseStage({
                 <EmptyMedia variant="icon">
                   <FileArchiveIcon />
                 </EmptyMedia>
-                <EmptyTitle>No archives yet</EmptyTitle>
+                <EmptyTitle>{__("No archives yet", "zipline")}</EmptyTitle>
                 <EmptyDescription>
-                  Upload one, or export this site first.
+                  {__("Upload one, or export this site first.", "zipline")}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -357,9 +417,19 @@ function ArchiveList({
                 {archive.name}
               </span>
               <span className="text-xs text-muted-foreground">
-                {formatBytes(archive.size)} ·{" "}
-                {archive.origin === "export" ? "exported" : "uploaded"}{" "}
-                {formatRelativeTime(archive.modified)}
+                {archive.origin === "export"
+                  ? sprintf(
+                      /* translators: 1: the archive's size, such as 336 MB, 2: when it was exported, such as "3 minutes ago". */
+                      __("%1$s · exported %2$s", "zipline"),
+                      formatBytes(archive.size),
+                      formatRelativeTime(archive.modified)
+                    )
+                  : sprintf(
+                      /* translators: 1: the archive's size, such as 336 MB, 2: when it was uploaded, such as "3 minutes ago". */
+                      __("%1$s · uploaded %2$s", "zipline"),
+                      formatBytes(archive.size),
+                      formatRelativeTime(archive.modified)
+                    )}
               </span>
             </div>
             <Button
@@ -367,7 +437,7 @@ function ArchiveList({
               size="sm"
               onClick={() => onPick(archive.name)}
             >
-              Review
+              {_x("Review", "verb", "zipline")}
             </Button>
             <DeleteArchive archive={archive} />
           </div>
@@ -438,14 +508,16 @@ function UploadStage({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <Card className="min-w-0 lg:col-span-2">
         <CardHeader>
-          <CardTitle>Uploading</CardTitle>
+          <CardTitle>{__("Uploading", "zipline")}</CardTitle>
           <CardDescription className="truncate" title={file.name}>
             {file.name}
           </CardDescription>
           <CardAction>
             <Badge variant={error ? "destructive" : "secondary"}>
               {!error && <Spinner data-icon="inline-start" />}
-              {error ? "Stopped" : "Sending"}
+              {error
+                ? _x("Stopped", "status", "zipline")
+                : _x("Sending", "status", "zipline")}
             </Badge>
           </CardAction>
         </CardHeader>
@@ -453,18 +525,41 @@ function UploadStage({
           <div className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-4">
               <span className="font-heading text-4xl font-medium tabular-nums">
-                {Math.floor(share * 100)}%
+                {sprintf(
+                  /* translators: %s: a percentage number, such as 42. */
+                  __("%s%%", "zipline"),
+                  formatNumber(Math.floor(share * 100))
+                )}
               </span>
               <span className="text-sm text-muted-foreground tabular-nums">
-                {formatBytes(progress.sent)} of {formatBytes(progress.total)}
-                {progress.bytesPerSecond !== null &&
-                  ` · ${formatBytes(progress.bytesPerSecond)}/s`}
-                {left !== null && ` · ${formatTimeLeft(left)}`}
+                {progress.bytesPerSecond === null
+                  ? sprintf(
+                      /* translators: 1: the size sent so far, such as 12 MB, 2: the file's size. */
+                      __("%1$s of %2$s", "zipline"),
+                      formatBytes(progress.sent),
+                      formatBytes(progress.total)
+                    )
+                  : left === null
+                    ? sprintf(
+                        /* translators: 1: the size sent so far, such as 12 MB, 2: the file's size, 3: the size sent each second, such as 4.2 MB. */
+                        __("%1$s of %2$s · %3$s/s", "zipline"),
+                        formatBytes(progress.sent),
+                        formatBytes(progress.total),
+                        formatBytes(progress.bytesPerSecond)
+                      )
+                    : sprintf(
+                        /* translators: 1: the size sent so far, such as 12 MB, 2: the file's size, 3: the size sent each second, such as 4.2 MB, 4: rough time left, such as "about 4 min left". */
+                        __("%1$s of %2$s · %3$s/s · %4$s", "zipline"),
+                        formatBytes(progress.sent),
+                        formatBytes(progress.total),
+                        formatBytes(progress.bytesPerSecond),
+                        formatTimeLeft(left)
+                      )}
               </span>
             </div>
             <Progress
               value={Math.round(share * 1000) / 10}
-              aria-label="Upload progress"
+              aria-label={__("Upload progress", "zipline")}
             />
           </div>
           {error && (
@@ -472,13 +567,18 @@ function UploadStage({
               <AlertCircleIcon />
               <AlertTitle>
                 {wrongFile
-                  ? "This file can’t be imported"
-                  : "The upload stopped"}
+                  ? __("This file can’t be imported", "zipline")
+                  : __("The upload stopped", "zipline")}
               </AlertTitle>
               <AlertDescription>
                 <p>{error.message}</p>
                 {!wrongFile && (
-                  <p>What arrived so far is kept; trying again carries on.</p>
+                  <p>
+                    {__(
+                      "What arrived so far is kept; trying again carries on.",
+                      "zipline"
+                    )}
+                  </p>
                 )}
               </AlertDescription>
             </Alert>
@@ -486,10 +586,12 @@ function UploadStage({
         </CardContent>
         <CardFooter className="justify-end gap-2">
           {wrongFile ? (
-            <Button onClick={onBack}>Choose another file</Button>
+            <Button onClick={onBack}>
+              {__("Choose another file", "zipline")}
+            </Button>
           ) : (
             <Button variant="outline" onClick={cancel}>
-              Cancel upload
+              {__("Cancel upload", "zipline")}
             </Button>
           )}
           {error && !wrongFile && (
@@ -499,7 +601,7 @@ function UploadStage({
                 setAttempt((value) => value + 1)
               }}
             >
-              Try again
+              {__("Try again", "zipline")}
             </Button>
           )}
         </CardFooter>
@@ -511,15 +613,24 @@ function UploadStage({
 
 function NextSteps({ step }: { step: 1 | 2 | 3 }) {
   const steps = [
-    ["Upload", "Send the archive to this site."],
-    ["Review", "See what it holds and what changes here."],
-    ["Import", "Replace this site, then log in again."],
-  ] as const
+    [
+      _x("Upload", "import step", "zipline"),
+      __("Send the archive to this site.", "zipline"),
+    ],
+    [
+      _x("Review", "import step", "zipline"),
+      __("See what it holds and what changes here.", "zipline"),
+    ],
+    [
+      _x("Import", "import step", "zipline"),
+      __("Replace this site, then log in again.", "zipline"),
+    ],
+  ]
 
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>How importing works</CardTitle>
+        <CardTitle>{__("How importing works", "zipline")}</CardTitle>
       </CardHeader>
       <CardContent>
         <ol className="flex flex-col gap-4">
@@ -578,13 +689,15 @@ function ReviewStage({
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>This archive can’t be imported</AlertTitle>
+        <AlertTitle>
+          {__("This archive can’t be imported", "zipline")}
+        </AlertTitle>
         <AlertDescription>
           <p>
             {archive.isError ? archive.error.message : archive.data.problem}
           </p>
           <Button variant="outline" size="sm" onClick={onBack}>
-            Choose another archive
+            {__("Choose another archive", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -619,24 +732,44 @@ function ReviewStage({
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
         <Card>
           <CardHeader>
-            <CardTitle>From this archive to this site</CardTitle>
+            <CardTitle>
+              {__("From this archive to this site", "zipline")}
+            </CardTitle>
             <CardDescription className="truncate" title={name}>
               {name}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
-            <SitePanel label="Archive" site={details.source} />
+            <SitePanel
+              label={_x("Archive", "noun", "zipline")}
+              site={details.source}
+            />
             <div className="flex justify-center text-muted-foreground">
               <ArrowRightIcon className="size-5 max-md:hidden" />
               <ArrowDownIcon className="size-5 md:hidden" />
             </div>
-            <SitePanel label="This site" site={details.destination} />
+            <SitePanel
+              label={__("This site", "zipline")}
+              site={details.destination}
+            />
           </CardContent>
           <CardFooter>
             <p className="text-xs text-muted-foreground">
               {details.source.engine.type === details.destination.engine.type
-                ? `Both sites use ${details.destination.engine.label.split(" ")[0]}.`
-                : `The archive holds standard SQL, so it loads into ${details.destination.engine.label} even though it came from ${details.source.engine.label}.`}
+                ? sprintf(
+                    /* translators: %s: a database engine, such as MySQL or SQLite. */
+                    __("Both sites use %s.", "zipline"),
+                    details.destination.engine.label.split(" ")[0]
+                  )
+                : sprintf(
+                    /* translators: 1: this site's database engine, such as MySQL 8.0, 2: the archive's database engine, such as SQLite 3.45. */
+                    __(
+                      "The archive holds standard SQL, so it loads into %1$s even though it came from %2$s.",
+                      "zipline"
+                    ),
+                    details.destination.engine.label,
+                    details.source.engine.label
+                  )}
             </p>
           </CardFooter>
         </Card>
@@ -644,7 +777,9 @@ function ReviewStage({
         {details.warnings.length > 0 && (
           <Alert>
             <AlertTriangleIcon />
-            <AlertTitle>Worth knowing before you import</AlertTitle>
+            <AlertTitle>
+              {__("Worth knowing before you import", "zipline")}
+            </AlertTitle>
             <AlertDescription>
               <ul className="flex list-disc flex-col gap-1 pl-4">
                 {details.warnings.map((warning) => (
@@ -657,18 +792,21 @@ function ReviewStage({
 
         <Card>
           <CardHeader>
-            <CardTitle>Addresses and folders</CardTitle>
+            <CardTitle>{__("Addresses and folders", "zipline")}</CardTitle>
             <CardDescription>
-              Zipline rewrites these everywhere in the data, including inside
-              serialized settings and page-builder content, along with their
-              http/https, www, escaped and encoded forms.
+              {__(
+                "Zipline rewrites these everywhere in the data, including inside serialized settings and page-builder content, along with their http/https, www, escaped and encoded forms.",
+                "zipline"
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             {details.replacements.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                The archive came from this same address and folder, so nothing
-                needs rewriting.
+                {__(
+                  "The archive came from this same address and folder, so nothing needs rewriting.",
+                  "zipline"
+                )}
               </p>
             ) : (
               <ul className="flex flex-col gap-3">
@@ -699,11 +837,13 @@ function ReviewStage({
             <Field orientation="horizontal">
               <FieldContent>
                 <FieldLabel htmlFor="zipline-replace-guids">
-                  Also rewrite post GUIDs
+                  {__("Also rewrite post GUIDs", "zipline")}
                 </FieldLabel>
                 <FieldDescription>
-                  GUIDs identify posts to feed readers and should stay the same.
-                  Turn this on only for a copy that will never publish a feed.
+                  {__(
+                    "GUIDs identify posts to feed readers and should stay the same. Turn this on only for a copy that will never publish a feed.",
+                    "zipline"
+                  )}
                 </FieldDescription>
               </FieldContent>
               <Switch
@@ -719,28 +859,58 @@ function ReviewStage({
       <div className="flex min-w-0 flex-col gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>What’s inside</CardTitle>
+            <CardTitle>{__("What’s inside", "zipline")}</CardTitle>
             <CardDescription>
-              Exported {formatRelativeTime(Date.parse(details.created) / 1000)}
+              {sprintf(
+                /* translators: %s: when the archive was made, such as "3 days ago". */
+                __("Exported %s", "zipline"),
+                formatRelativeTime(Date.parse(details.created) / 1000)
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             {(
               [
                 [
-                  "Database",
-                  `${formatNumber(details.database.tables)} tables · ${formatNumber(details.database.rows)} rows`,
+                  __("Database", "zipline"),
+                  sprintf(
+                    /* translators: 1, 2: two short facts shown side by side, such as a size and a time. Keep the separator or use your language’s. */
+                    __("%1$s · %2$s", "zipline"),
+                    sprintf(
+                      /* translators: %s: a number of database tables. */
+                      _n(
+                        "%s table",
+                        "%s tables",
+                        details.database.tables,
+                        "zipline"
+                      ),
+                      formatNumber(details.database.tables)
+                    ),
+                    sprintf(
+                      /* translators: %s: a number of database rows. */
+                      _n("%s row", "%s rows", details.database.rows, "zipline"),
+                      formatNumber(details.database.rows)
+                    )
+                  ),
                 ],
                 [
-                  "Files",
-                  `${formatNumber(details.files.count)} · ${formatBytes(details.files.bytes)}`,
+                  __("Files", "zipline"),
+                  sprintf(
+                    /* translators: 1, 2: two short facts shown side by side, such as a size and a time. Keep the separator or use your language’s. */
+                    __("%1$s · %2$s", "zipline"),
+                    formatNumber(details.files.count),
+                    formatBytes(details.files.bytes)
+                  ),
                 ],
-                ["Theme", details.source.theme || "—"],
-                ["Active plugins", formatNumber(details.source.plugins)],
+                [__("Theme", "zipline"), details.source.theme || "—"],
+                [
+                  __("Active plugins", "zipline"),
+                  formatNumber(details.source.plugins),
+                ],
                 ...(details.source.woocommerce
                   ? [["WooCommerce", details.source.woocommerce]]
                   : []),
-                ["Archive", formatBytes(details.size)],
+                [_x("Archive", "noun", "zipline"), formatBytes(details.size)],
               ] as [string, string][]
             ).map(([label, value]) => (
               <div
@@ -757,26 +927,42 @@ function ReviewStage({
         <Card className="ring-destructive/30">
           <CardHeader>
             <CardTitle className="text-destructive">
-              Replace this site
+              {__("Replace this site", "zipline")}
             </CardTitle>
             <CardDescription>
-              Importing turns {destination} into the site in this archive.
+              {sprintf(
+                /* translators: %s: host name of the site that is replaced, such as example.com. */
+                __(
+                  "Importing turns %s into the site in this archive.",
+                  "zipline"
+                ),
+                destination
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <ul className="flex list-disc flex-col gap-2 pl-4 text-sm">
               <li>
-                The database is replaced, users included. You’ll log in with an
-                account from {host(details.source.home)}.
+                {sprintf(
+                  /* translators: %s: the archive's site host name, such as example.com. */
+                  __(
+                    "The database is replaced, users included. You’ll log in with an account from %s.",
+                    "zipline"
+                  ),
+                  host(details.source.home)
+                )}
               </li>
               <li>
-                Files in wp-content are overwritten with the archive’s. Files
-                the archive doesn’t have stay as they are.
+                {__(
+                  "Files in wp-content are overwritten with the archive’s. Files the archive doesn’t have stay as they are.",
+                  "zipline"
+                )}
               </li>
               <li>
-                The current database is kept as a backup you can roll back to.
-                Files are not backed up yet, so copy wp-content first if you
-                need it.
+                {__(
+                  "The current database is kept as a backup you can roll back to. Files are not backed up yet, so copy wp-content first if you need it.",
+                  "zipline"
+                )}
               </li>
             </ul>
             <Field orientation="horizontal">
@@ -786,12 +972,16 @@ function ReviewStage({
                 onCheckedChange={(checked) => setUnderstood(checked === true)}
               />
               <FieldLabel htmlFor="zipline-understood" className="font-normal">
-                I understand that this replaces {destination}.
+                {sprintf(
+                  /* translators: %s: host name of the site that is replaced, such as example.com. */
+                  __("I understand that this replaces %s.", "zipline"),
+                  destination
+                )}
               </FieldLabel>
             </Field>
             {busy && (
               <p className="text-sm text-muted-foreground">
-                Wait for the running {busy.type} to finish before importing.
+                {waitForJob(busy.type)}
               </p>
             )}
             {error && (
@@ -818,7 +1008,9 @@ function ReviewStage({
               ) : (
                 <DatabaseIcon data-icon="inline-start" />
               )}
-              {starting ? "Starting…" : "Replace this site"}
+              {starting
+                ? __("Starting…", "zipline")
+                : __("Replace this site", "zipline")}
             </Button>
             <Button
               variant="ghost"
@@ -826,7 +1018,7 @@ function ReviewStage({
               className="w-full"
               onClick={onBack}
             >
-              Choose another archive
+              {__("Choose another archive", "zipline")}
             </Button>
           </CardFooter>
         </Card>
@@ -852,11 +1044,27 @@ function SitePanel({ label, site }: { label: string; site: SiteFacts }) {
           <DatabaseIcon data-icon="inline-start" />
           {site.engine.label}
         </Badge>
-        <Badge variant="outline">WordPress {site.wpVersion}</Badge>
-        <Badge variant="outline">PHP {site.phpVersion}</Badge>
+        <Badge variant="outline">
+          {sprintf(
+            /* translators: %s: a WordPress version number. */
+            __("WordPress %s", "zipline"),
+            site.wpVersion
+          )}
+        </Badge>
+        <Badge variant="outline">
+          {sprintf(
+            /* translators: %s: a PHP version number. */
+            __("PHP %s", "zipline"),
+            site.phpVersion
+          )}
+        </Badge>
       </div>
       <span className="text-xs text-muted-foreground">
-        Table prefix {site.prefix}
+        {sprintf(
+          /* translators: %s: a database table prefix, such as wp_. */
+          __("Table prefix %s", "zipline"),
+          site.prefix
+        )}
       </span>
     </div>
   )
@@ -885,12 +1093,16 @@ function ImportJob({
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Zipline can’t follow this import</AlertTitle>
+        <AlertTitle>
+          {__("Zipline can’t follow this import", "zipline")}
+        </AlertTitle>
         <AlertDescription>
           <p>{runner.fatal.message}</p>
           <p>
-            If the import already switched databases, log in with an account
-            from the imported site and open Zipline again.
+            {__(
+              "If the import already switched databases, log in with an account from the imported site and open Zipline again.",
+              "zipline"
+            )}
           </p>
           <Button
             variant="outline"
@@ -898,7 +1110,7 @@ function ImportJob({
             nativeButton={false}
             render={<a href={config.loginUrl} />}
           >
-            Log in
+            {__("Log in", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -910,7 +1122,8 @@ function ImportJob({
   }
 
   const swapped = job.result.swapped === true
-  const source = job.result.source ? host(job.result.source) : "the source site"
+  // The source site's host name, when the archive named it.
+  const source = job.result.source ? host(job.result.source) : null
   const filesStarted =
     job.step !== null &&
     job.steps.indexOf(job.step) >= job.steps.indexOf("files")
@@ -923,18 +1136,29 @@ function ImportJob({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CircleCheckIcon className="size-5" />
-                Import complete
+                {__("Import complete", "zipline")}
               </CardTitle>
               <CardDescription>
-                This site now runs the site from {source}. Its users came along,
-                so log in with an account from {source}.
+                {source
+                  ? sprintf(
+                      /* translators: %1$s: the source site's host name, such as example.com. */
+                      __(
+                        "This site now runs the site from %1$s. Its users came along, so log in with an account from %1$s.",
+                        "zipline"
+                      ),
+                      source
+                    )
+                  : __(
+                      "This site now runs the site from the source site. Its users came along, so log in with an account from the source site.",
+                      "zipline"
+                    )}
               </CardDescription>
             </CardHeader>
             {(job.result.warnings ?? []).length > 0 && (
               <CardContent>
                 <Alert>
                   <AlertTriangleIcon />
-                  <AlertTitle>Worth checking</AlertTitle>
+                  <AlertTitle>{__("Worth checking", "zipline")}</AlertTitle>
                   <AlertDescription>
                     <ul className="flex list-disc flex-col gap-1 pl-4">
                       {job.result.warnings?.map((warning) => (
@@ -952,7 +1176,7 @@ function ImportJob({
                 render={<a href={config.loginUrl} />}
               >
                 <LogInIcon data-icon="inline-start" />
-                Log in again
+                {__("Log in again", "zipline")}
               </Button>
               {job.result.backup && <UndoImport job={job} onStarted={onUndo} />}
             </CardFooter>
@@ -962,10 +1186,21 @@ function ImportJob({
         {swapped && !isFinished(job) && (
           <Alert>
             <LogInIcon />
-            <AlertTitle>The new database is live</AlertTitle>
+            <AlertTitle>{__("The new database is live", "zipline")}</AlertTitle>
             <AlertDescription>
-              You’re logged out of this site now, which is expected: its users
-              came from {source}. Keep this tab open while Zipline finishes.
+              {source
+                ? sprintf(
+                    /* translators: %s: the other site's host name, such as example.com. */
+                    __(
+                      "You’re logged out of this site now, which is expected: its users came from %s. Keep this tab open while Zipline finishes.",
+                      "zipline"
+                    ),
+                    source
+                  )
+                : __(
+                    "You’re logged out of this site now, which is expected: its users came from the source site. Keep this tab open while Zipline finishes.",
+                    "zipline"
+                  )}
             </AlertDescription>
           </Alert>
         )}
@@ -973,15 +1208,30 @@ function ImportJob({
         {job.status === "failed" && (
           <Alert variant="destructive">
             <AlertCircleIcon />
-            <AlertTitle>The import stopped</AlertTitle>
+            <AlertTitle>{__("The import stopped", "zipline")}</AlertTitle>
             <AlertDescription>
               <p>{job.error}</p>
               <p>
                 {swapped
-                  ? `The new database is live, but tidying up didn’t finish. Log in with an account from ${source} and check the site.`
+                  ? source
+                    ? sprintf(
+                        /* translators: %s: the other site's host name, such as example.com. */
+                        __(
+                          "The new database is live, but tidying up didn’t finish. Log in with an account from %s and check the site.",
+                          "zipline"
+                        ),
+                        source
+                      )
+                    : __(
+                        "The new database is live, but tidying up didn’t finish. Log in with an account from the source site and check the site.",
+                        "zipline"
+                      )
                   : filesStarted
-                    ? "This site’s database was not changed, but some files from the archive were already written."
-                    : "This site was not changed."}
+                    ? __(
+                        "This site’s database was not changed, but some files from the archive were already written.",
+                        "zipline"
+                      )
+                    : __("This site was not changed.", "zipline")}
               </p>
               {swapped ? (
                 <Button
@@ -990,11 +1240,11 @@ function ImportJob({
                   nativeButton={false}
                   render={<a href={config.loginUrl} />}
                 >
-                  Log in
+                  {__("Log in", "zipline")}
                 </Button>
               ) : (
                 <Button variant="outline" size="sm" onClick={back}>
-                  Back to import
+                  {__("Back to import", "zipline")}
                 </Button>
               )}
             </AlertDescription>
@@ -1004,15 +1254,18 @@ function ImportJob({
         {job.status === "cancelled" && (
           <Alert>
             <AlertCircleIcon />
-            <AlertTitle>Import cancelled</AlertTitle>
+            <AlertTitle>{__("Import cancelled", "zipline")}</AlertTitle>
             <AlertDescription>
               <p>
                 {filesStarted
-                  ? "This site’s database was not changed, but some files from the archive were already written."
-                  : "This site was not changed."}
+                  ? __(
+                      "This site’s database was not changed, but some files from the archive were already written.",
+                      "zipline"
+                    )
+                  : __("This site was not changed.", "zipline")}
               </p>
               <Button variant="outline" size="sm" onClick={back}>
-                Back to import
+                {__("Back to import", "zipline")}
               </Button>
             </AlertDescription>
           </Alert>
@@ -1020,16 +1273,28 @@ function ImportJob({
 
         <JobProgress
           job={job}
-          title={`Importing ${source}`}
+          title={
+            source
+              ? sprintf(
+                  /* translators: %s: the source site's host name, such as example.com. */
+                  __("Importing %s", "zipline"),
+                  source
+                )
+              : __("Importing the source site", "zipline")
+          }
           connection={runner.connection}
           retryAt={runner.retryAt}
           onCancel={swapped ? undefined : runner.cancel}
           onRetry={runner.retry}
-          cancelLabel="Cancel import"
+          cancelLabel={__("Cancel import", "zipline")}
+          cancelTitle={__("Cancel the import?", "zipline")}
           cancelDescription={
             filesStarted
-              ? "This site keeps its current database. Files already written from the archive stay."
-              : "This site stays exactly as it is."
+              ? __(
+                  "This site keeps its current database. Files already written from the archive stay.",
+                  "zipline"
+                )
+              : __("This site stays exactly as it is.", "zipline")
           }
         />
       </div>
@@ -1052,8 +1317,8 @@ function UndoImport({
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const replaced = formatNumber(job.result.replaced ?? 0)
-  const added = formatNumber(job.result.added ?? 0)
+  const replaced = job.result.replaced ?? 0
+  const added = job.result.added ?? 0
 
   const undo = async () => {
     setBusy(true)
@@ -1070,8 +1335,16 @@ function UndoImport({
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        Not what you expected? This site’s previous database and the {replaced}{" "}
-        files the import replaced are kept, so you can undo it.
+        {sprintf(
+          /* translators: %s: a number of files. */
+          _n(
+            "Not what you expected? This site’s previous database and the %s file the import replaced are kept, so you can undo it.",
+            "Not what you expected? This site’s previous database and the %s files the import replaced are kept, so you can undo it.",
+            replaced,
+            "zipline"
+          ),
+          formatNumber(replaced)
+        )}
       </p>
       <AlertDialog>
         <AlertDialogTrigger
@@ -1082,23 +1355,35 @@ function UndoImport({
               ) : (
                 <Undo2Icon data-icon="inline-start" />
               )}
-              Undo this import
+              {__("Undo this import", "zipline")}
             </Button>
           }
         />
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Undo this import?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {__("Undo this import?", "zipline")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Zipline restores this site’s previous database, puts back the{" "}
-              {replaced} files the import replaced and removes the {added} it
-              added. Anything changed on the site since the import is lost.
+              {sprintf(
+                /* translators: 1: a number of files the import replaced, 2: a number of files the import added. */
+                _n(
+                  "Zipline restores this site’s previous database, puts back the %1$s file the import replaced and removes the %2$s it added. Anything changed on the site since the import is lost.",
+                  "Zipline restores this site’s previous database, puts back the %1$s files the import replaced and removes the %2$s it added. Anything changed on the site since the import is lost.",
+                  replaced,
+                  "zipline"
+                ),
+                formatNumber(replaced),
+                formatNumber(added)
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep the import</AlertDialogCancel>
+            <AlertDialogCancel>
+              {__("Keep the import", "zipline")}
+            </AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={undo}>
-              Undo import
+              {__("Undo import", "zipline")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1106,7 +1391,9 @@ function UndoImport({
       {error && (
         <Alert variant="destructive">
           <AlertCircleIcon />
-          <AlertTitle>Couldn’t start undoing the import</AlertTitle>
+          <AlertTitle>
+            {__("Couldn’t start undoing the import", "zipline")}
+          </AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}

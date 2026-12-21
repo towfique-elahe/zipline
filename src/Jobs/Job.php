@@ -354,7 +354,7 @@ final class Job {
 	 */
 	public function cancel(): void {
 		$this->data['status']   = self::CANCELLED;
-		$this->data['message']  = 'Cancelled.';
+		$this->data['message']  = __( 'Cancelled.', 'zipline' );
 		$this->data['finished'] = time();
 		$this->data['slice']    = null;
 		$this->data['retry_at'] = null;

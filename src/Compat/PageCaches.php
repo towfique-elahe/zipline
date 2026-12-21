@@ -56,7 +56,7 @@ final class PageCaches implements PostProcessor {
 	 * Name for the log.
 	 */
 	public function name(): string {
-		return 'Page caches';
+		return __( 'Page caches', 'zipline' );
 	}
 
 	/**
@@ -70,11 +70,22 @@ final class PageCaches implements PostProcessor {
 		$emptied = self::empty_folders( $context->content_dir );
 
 		foreach ( $emptied as $plugin => $files ) {
-			$purged[] = sprintf( '%s (%d files)', $plugin, $files );
+			$purged[] = sprintf(
+				/* translators: 1: cache plugin name, such as WP Rocket, 2: number of files. */
+				_n( '%1$s (%2$d file)', '%1$s (%2$d files)', $files, 'zipline' ),
+				$plugin,
+				$files
+			);
 		}
 
 		if ( array() !== $purged ) {
-			$log->info( sprintf( 'Emptied page caches that held the old site: %s.', implode( ', ', array_unique( $purged ) ) ) );
+			$log->info(
+				sprintf(
+					/* translators: %s: comma-separated list of cache plugin names, such as "WP Rocket (12 files)". */
+					__( 'Emptied page caches that held the old site: %s.', 'zipline' ),
+					implode( ', ', array_unique( $purged ) )
+				)
+			);
 		}
 	}
 

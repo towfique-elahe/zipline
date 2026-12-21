@@ -70,7 +70,13 @@ final class Writer {
 		$handle = fopen( $path, 'w+b' );
 
 		if ( false === $handle ) {
-			throw new ArchiveException( sprintf( 'Cannot create the archive %s.', $path ) );
+			throw new ArchiveException(
+				sprintf(
+					/* translators: %s: archive file path. */
+					__( 'Cannot create the archive %s.', 'zipline' ),
+					$path
+				)
+			);
 		}
 
 		$writer = new self( $handle, 0, max( 1, $part_bytes ) );
@@ -92,14 +98,20 @@ final class Writer {
 		$handle = is_file( $path ) ? fopen( $path, 'c+b' ) : false;
 
 		if ( false === $handle ) {
-			throw new ArchiveException( sprintf( 'Cannot reopen the archive %s.', $path ) );
+			throw new ArchiveException(
+				sprintf(
+					/* translators: %s: archive file path. */
+					__( 'Cannot reopen the archive %s.', 'zipline' ),
+					$path
+				)
+			);
 		}
 
 		$size = fstat( $handle )['size'] ?? 0;
 
 		if ( fread( $handle, strlen( Format::MAGIC ) ) !== Format::MAGIC || $offset < strlen( Format::MAGIC ) || $offset > $size ) {
 			fclose( $handle );
-			throw new ArchiveException( 'Cannot resume: the archive does not match the saved progress.' );
+			throw new ArchiveException( __( 'Cannot resume: the archive does not match the saved progress.', 'zipline' ) );
 		}
 
 		ftruncate( $handle, $offset );
@@ -133,7 +145,13 @@ final class Writer {
 		$input = is_file( $source ) && is_readable( $source ) ? fopen( $source, 'rb' ) : false;
 
 		if ( false === $input ) {
-			throw new ArchiveException( sprintf( 'Cannot read %s.', $source ) );
+			throw new ArchiveException(
+				sprintf(
+					/* translators: %s: file path. */
+					__( 'Cannot read %s.', 'zipline' ),
+					$source
+				)
+			);
 		}
 
 		try {
@@ -300,7 +318,7 @@ final class Writer {
 		$deflate = $compress ? deflate_init( ZLIB_ENCODING_RAW, array( 'level' => 6 ) ) : false;
 
 		if ( $compress && false === $deflate ) {
-			throw new ArchiveException( 'Cannot start compression.' );
+			throw new ArchiveException( __( 'Cannot start compression.', 'zipline' ) );
 		}
 
 		while ( $read < $length ) {
@@ -330,7 +348,7 @@ final class Writer {
 	 */
 	private function write( string $data ): void {
 		if ( '' !== $data && fwrite( $this->handle, $data ) !== strlen( $data ) ) {
-			throw new ArchiveException( 'Writing the archive failed. The disk may be full.' );
+			throw new ArchiveException( __( 'Writing the archive failed. The disk may be full.', 'zipline' ) );
 		}
 	}
 

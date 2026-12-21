@@ -1,3 +1,5 @@
+import { __ } from "@wordpress/i18n"
+
 import { ApiError, apiFetch } from "@/lib/api"
 import { MIN_CHUNK, nextChunkSize } from "@/lib/chunk-size"
 import { sha256Hex } from "@/lib/sha256"
@@ -35,7 +37,7 @@ function withTimeout(signal: AbortSignal, ms: number) {
   const timer = window.setTimeout(
     () =>
       controller.abort(
-        new DOMException("The chunk timed out.", "TimeoutError")
+        new DOMException(__("The chunk timed out.", "zipline"), "TimeoutError")
       ),
     ms
   )
@@ -225,7 +227,9 @@ export async function uploadArchive(
     }
   }
 
-  throw new Error("The upload ended without an archive. Try again.")
+  throw new Error(
+    __("The upload ended without an archive. Try again.", "zipline")
+  )
 }
 
 /** Abandons the upload of a file and deletes what the server has of it. */

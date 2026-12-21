@@ -51,7 +51,14 @@ final class FinishPush extends RemoteStep {
 				$this->client( $job )->call( 'DELETE', '/remote/archives/' . rawurlencode( $remote ), array(), null, 30 );
 				$removed = true;
 			} catch ( \Throwable $e ) {
-				$log->warning( sprintf( 'Could not delete the archive on %s: %s You can delete it there on the Backups screen.', $where, $e->getMessage() ) );
+				$log->warning(
+					sprintf(
+						/* translators: 1: the other site's address, 2: what went wrong, as a sentence. */
+						__( 'Could not delete the archive on %1$s: %2$s You can delete it there on the Backups screen.', 'zipline' ),
+						$where,
+						$e->getMessage()
+					)
+				);
 			}
 		}
 
@@ -67,8 +74,20 @@ final class FinishPush extends RemoteStep {
 			)
 		);
 
-		$log->info( sprintf( 'Pushed to %s. Log in there with this site’s user names and passwords.', $where ) );
+		$log->info(
+			sprintf(
+				/* translators: %s: the other site's address. */
+				__( 'Pushed to %s. Log in there with this site’s user names and passwords.', 'zipline' ),
+				$where
+			)
+		);
 
-		return StepResult::done( sprintf( 'Pushed to %s. Log in there with this site’s accounts.', $where ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: %s: the other site's address. */
+				__( 'Pushed to %s. Log in there with this site’s accounts.', 'zipline' ),
+				$where
+			)
+		);
 	}
 }

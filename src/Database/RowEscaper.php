@@ -71,14 +71,20 @@ final class RowEscaper {
 
 		if ( is_float( $value ) ) {
 			if ( ! is_finite( $value ) ) {
-				throw new \InvalidArgumentException( 'SQL has no literal for INF or NAN.' );
+				throw new \InvalidArgumentException( __( 'SQL has no literal for INF or NAN.', 'zipline' ) );
 			}
 
 			return var_export( $value, true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- Shortest exact float representation.
 		}
 
 		if ( ! is_string( $value ) ) {
-			throw new \InvalidArgumentException( sprintf( 'Cannot write a %s as SQL.', get_debug_type( $value ) ) );
+			throw new \InvalidArgumentException(
+				sprintf(
+					/* translators: %s: a PHP type name, such as array. */
+					__( 'Cannot write a %s as SQL.', 'zipline' ),
+					get_debug_type( $value )
+				)
+			);
 		}
 
 		if ( self::BINARY === $kind ) {
@@ -121,7 +127,7 @@ final class RowEscaper {
 	 */
 	public static function insert( string $table, array $columns, array $rows, array $kinds = array() ): string {
 		if ( array() === $rows ) {
-			throw new \InvalidArgumentException( 'An INSERT needs at least one row.' );
+			throw new \InvalidArgumentException( __( 'An INSERT needs at least one row.', 'zipline' ) );
 		}
 
 		$values = array();

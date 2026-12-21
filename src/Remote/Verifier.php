@@ -86,14 +86,14 @@ final class Verifier {
 		$wait    = $this->limiter->wait( $failure, self::FAILURE_LIMIT, self::FAILURE_WINDOW, $now );
 
 		if ( $wait > 0 ) {
-			throw new RemoteException( 'zipline_remote_locked', 'Too many failed attempts from this address. Try again later.', 429, array( 'retry_after' => $wait ) );
+			throw new RemoteException( 'zipline_remote_locked', __( 'Too many failed attempts from this address. Try again later.', 'zipline' ), 429, array( 'retry_after' => $wait ) );
 		}
 
 		$signed = self::signed_headers( $headers );
 		$key    = $this->key;
 
 		if ( null === $key ) {
-			throw new RemoteException( 'zipline_remote_no_key', 'This site does not accept connections: create a connection key on its Zipline Connections screen first.', 401 );
+			throw new RemoteException( 'zipline_remote_no_key', __( 'This site does not accept connections: create a connection key on its Zipline Connections screen first.', 'zipline' ), 401 );
 		}
 
 		try {
@@ -106,12 +106,12 @@ final class Verifier {
 		$wait = $this->limiter->hit( 'key:' . $key->id, self::REQUEST_LIMIT, self::REQUEST_WINDOW, $now );
 
 		if ( $wait > 0 ) {
-			throw new RemoteException( 'zipline_remote_busy', 'Too many requests. Slow down and try again shortly.', 429, array( 'retry_after' => $wait ) );
+			throw new RemoteException( 'zipline_remote_busy', __( 'Too many requests. Slow down and try again shortly.', 'zipline' ), 429, array( 'retry_after' => $wait ) );
 		}
 
 		if ( ! $this->nonces->remember( $signed['nonce'], (int) $signed['timestamp'], $now ) ) {
 			$this->limiter->hit( $failure, self::FAILURE_LIMIT, self::FAILURE_WINDOW, $now );
-			throw new RemoteException( 'zipline_remote_replay', 'This request was already received once. Sign every request afresh.', 401 );
+			throw new RemoteException( 'zipline_remote_replay', __( 'This request was already received once. Sign every request afresh.', 'zipline' ), 401 );
 		}
 
 		return $key;
@@ -131,30 +131,30 @@ final class Verifier {
 	 */
 	private function check( ConnectionKey $key, array $signed, string $method, string $route, array $query, string $body, int $now ): void {
 		if ( ! hash_equals( $key->id, $signed['key'] ) ) {
-			throw new RemoteException( 'zipline_remote_unknown_key', 'This site’s connection key has been replaced or revoked. Paste its current key on the other site.', 401 );
+			throw new RemoteException( 'zipline_remote_unknown_key', __( 'This site’s connection key has been replaced or revoked. Paste its current key on the other site.', 'zipline' ), 401 );
 		}
 
 		if ( $key->expired( $now ) ) {
-			throw new RemoteException( 'zipline_remote_key_expired', 'This site’s connection key has expired. Create a new one on its Connections screen.', 401 );
+			throw new RemoteException( 'zipline_remote_key_expired', __( 'This site’s connection key has expired. Create a new one on its Connections screen.', 'zipline' ), 401 );
 		}
 
 		if ( abs( $now - (int) $signed['timestamp'] ) > self::MAX_SKEW ) {
 			throw new RemoteException(
 				'zipline_remote_clock',
-				'The two sites’ clocks differ by more than five minutes. Check the date and time on both computers.',
+				__( 'The two sites’ clocks differ by more than five minutes. Check the date and time on both computers.', 'zipline' ),
 				401,
 				array( 'server_time' => $now )
 			);
 		}
 
 		if ( ! hash_equals( hash( 'sha256', $body ), $signed['body'] ) ) {
-			throw new RemoteException( 'zipline_remote_body', 'The request body was changed or cut short on the way.', 400 );
+			throw new RemoteException( 'zipline_remote_body', __( 'The request body was changed or cut short on the way.', 'zipline' ), 400 );
 		}
 
 		$expected = Signer::for_key( $key )->request_signature( $method, $route, $query, $signed['timestamp'], $signed['nonce'], $signed['body'] );
 
 		if ( ! hash_equals( $expected, $signed['signature'] ) ) {
-			throw new RemoteException( 'zipline_remote_signature', 'The request signature does not match this site’s connection key.', 401 );
+			throw new RemoteException( 'zipline_remote_signature', __( 'The request signature does not match this site’s connection key.', 'zipline' ), 401 );
 		}
 	}
 
@@ -187,7 +187,7 @@ final class Verifier {
 			|| 1 !== preg_match( '/^[a-f0-9]{64}$/', $signed['body'] )
 			|| 1 !== preg_match( '/^[a-f0-9]{64}$/', $signed['signature'] )
 		) {
-			throw new RemoteException( 'zipline_remote_unsigned', 'This request is not signed with a Zipline connection key.', 401 );
+			throw new RemoteException( 'zipline_remote_unsigned', __( 'This request is not signed with a Zipline connection key.', 'zipline' ), 401 );
 		}
 
 		return $signed;

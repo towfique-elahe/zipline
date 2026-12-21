@@ -4,6 +4,7 @@ import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { __ } from "@wordpress/i18n"
 
 import { getPortalContainer } from "@/lib/portal"
 
@@ -77,7 +78,7 @@ function SheetContent({
             }
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{__("Close", "zipline")}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

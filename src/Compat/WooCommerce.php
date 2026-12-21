@@ -59,7 +59,13 @@ final class WooCommerce implements PostProcessor {
 			$released = $this->release_queue( $context );
 
 			if ( $released > 0 ) {
-				$log->info( sprintf( 'Action Scheduler: released %d scheduled actions claimed by the old server, so this site runs them.', $released ) );
+				$log->info(
+					sprintf(
+						/* translators: %d: number of scheduled actions. */
+						_n( 'Action Scheduler: released %d scheduled action claimed by the old server, so this site runs them.', 'Action Scheduler: released %d scheduled actions claimed by the old server, so this site runs them.', $released, 'zipline' ),
+						$released
+					)
+				);
 			}
 		}
 
@@ -71,7 +77,7 @@ final class WooCommerce implements PostProcessor {
 		$context->db->execute( 'INSERT INTO ' . $context->table( 'options' ) . " (`option_name`, `option_value`, `autoload`) VALUES ('woocommerce_queue_flush_rewrite_rules', 'yes', 'yes')" );
 
 		if ( 'yes' === $context->option( 'woocommerce_custom_orders_table_enabled' ) && ! $context->has_table( 'wc_orders' ) ) {
-			$log->warning( 'WooCommerce is set to keep orders in its own tables (high-performance order storage), but the wc_orders tables are missing, so orders will look empty. Turn the setting off under WooCommerce › Settings › Advanced › Features, or move the site again with those tables.' );
+			$log->warning( __( 'WooCommerce is set to keep orders in its own tables (high-performance order storage), but the wc_orders tables are missing, so orders will look empty. Turn the setting off under WooCommerce › Settings › Advanced › Features, or move the site again with those tables.', 'zipline' ) );
 		}
 
 		if ( 'production' !== $context->environment ) {
@@ -116,7 +122,8 @@ final class WooCommerce implements PostProcessor {
 		if ( $webhooks > 0 || $payments > 0 ) {
 			$log->warning(
 				sprintf(
-					'This copy of the shop can still reach real services: %d active webhooks and %d scheduled deliveries or subscription payments. Pause the webhooks (WooCommerce › Settings › Advanced › Webhooks) and payment gateways before testing here.',
+					/* translators: 1: number of active webhooks, 2: number of scheduled deliveries or subscription payments. */
+					_n( 'This copy of the shop can still reach real services: %1$d active webhook and %2$d scheduled deliveries or subscription payments. Pause the webhooks (WooCommerce › Settings › Advanced › Webhooks) and payment gateways before testing here.', 'This copy of the shop can still reach real services: %1$d active webhooks and %2$d scheduled deliveries or subscription payments. Pause the webhooks (WooCommerce › Settings › Advanced › Webhooks) and payment gateways before testing here.', $webhooks, 'zipline' ),
 					$webhooks,
 					$payments
 				)

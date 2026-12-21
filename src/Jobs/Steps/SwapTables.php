@@ -54,7 +54,7 @@ final class SwapTables extends AbstractStep implements EndsRequest {
 		$import = $job->state( ImportDatabase::NAME );
 
 		if ( null === $import ) {
-			throw new FatalStepException( 'The database has not been imported for this job.' );
+			throw new FatalStepException( __( 'The database has not been imported for this job.', 'zipline' ) );
 		}
 
 		/**
@@ -67,8 +67,15 @@ final class SwapTables extends AbstractStep implements EndsRequest {
 		SwapRecords::save( $swap, (string) ( ValidateArchive::manifest( $job )['site']['home'] ?? '' ), $job->id() );
 		$job->set_state( self::NAME, $swap );
 
-		$log->info( sprintf( 'Swapped %d tables in. The previous database is kept as %s* for rollback, with the replaced files.', count( $swap['tables'] ), $swap['backup_prefix'] ) );
+		$log->info(
+			sprintf(
+				/* translators: 1: number of tables, 2: backup table prefix, such as zlb_1a2b3c_. */
+				_n( 'Swapped %1$d table in. The previous database is kept as %2$s* for rollback, with the replaced files.', 'Swapped %1$d tables in. The previous database is kept as %2$s* for rollback, with the replaced files.', count( $swap['tables'] ), 'zipline' ),
+				count( $swap['tables'] ),
+				$swap['backup_prefix']
+			)
+		);
 
-		return StepResult::done( 'The imported database is live.' );
+		return StepResult::done( __( 'The imported database is live.', 'zipline' ) );
 	}
 }

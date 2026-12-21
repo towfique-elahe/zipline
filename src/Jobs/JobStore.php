@@ -51,13 +51,20 @@ final class JobStore {
 		$active = $this->active();
 
 		if ( null !== $active ) {
-			throw new JobException( sprintf( 'Another %s is still in progress (%s). Finish or cancel it first.', $active->type(), $active->id() ) );
+			throw new JobException(
+				sprintf(
+					/* translators: 1: job type, such as export or pull, 2: job ID. */
+					__( 'Another %1$s is still in progress (%2$s). Finish or cancel it first.', 'zipline' ),
+					Pipelines::label( $active->type() ),
+					$active->id()
+				)
+			);
 		}
 
 		[ $job, $token ] = Job::create( $type, $steps, $options );
 
 		if ( ! is_dir( $this->dir( $job->id() ) ) && ! mkdir( $this->dir( $job->id() ), 0755, true ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Private storage folder.
-			throw new JobException( 'Cannot create the job folder.' );
+			throw new JobException( __( 'Cannot create the job folder.', 'zipline' ) );
 		}
 
 		$this->save( $job );
@@ -77,7 +84,13 @@ final class JobStore {
 		$data = false === $json ? null : json_decode( $json, true );
 
 		if ( ! is_array( $data ) || ! isset( $data['id'], $data['steps'], $data['status'] ) ) {
-			throw new JobException( sprintf( 'Job %s does not exist.', $id ) );
+			throw new JobException(
+				sprintf(
+					/* translators: %s: job ID. */
+					__( 'Job %s does not exist.', 'zipline' ),
+					$id
+				)
+			);
 		}
 
 		/**
@@ -102,7 +115,7 @@ final class JobStore {
 		$json = json_encode( $job->to_array(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Explicit flags.
 
 		if ( false === $json || false === file_put_contents( $tmp, $json ) || ! rename( $tmp, $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic replace.
-			throw new JobException( 'Cannot save the job. The disk may be full.' );
+			throw new JobException( __( 'Cannot save the job. The disk may be full.', 'zipline' ) );
 		}
 	}
 
@@ -204,7 +217,7 @@ final class JobStore {
 	 */
 	public function dir( string $id ): string {
 		if ( 1 !== preg_match( Job::ID_PATTERN, $id ) ) {
-			throw new JobException( 'Invalid job ID.' );
+			throw new JobException( __( 'Invalid job ID.', 'zipline' ) );
 		}
 
 		return $this->root . '/' . $id;

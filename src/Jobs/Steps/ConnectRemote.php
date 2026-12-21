@@ -12,6 +12,7 @@ namespace Zipline\Jobs\Steps;
 
 use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
+use Zipline\Jobs\Pipelines;
 use Zipline\Jobs\StepResult;
 use Zipline\Remote\Connections;
 use Zipline\Support\Logger;
@@ -54,31 +55,73 @@ final class ConnectRemote extends RemoteStep {
 		$busy   = $hello['job'] ?? null;
 
 		if ( untrailingslashit( $home ) === untrailingslashit( home_url() ) ) {
-			throw new FatalStepException( 'This connection points at this site itself. Add the key of the other site.' );
+			throw new FatalStepException( __( 'This connection points at this site itself. Add the key of the other site.', 'zipline' ) );
 		}
 
 		if ( ! empty( $hello['multisite'] ) ) {
-			throw new FatalStepException( sprintf( '%s is a multisite network; Zipline 1.0 moves single sites only.', $home ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: the other site's address. */
+					__( '%s is a multisite network; Zipline 1.0 moves single sites only.', 'zipline' ),
+					$home
+				)
+			);
 		}
 
 		if ( empty( $hello['storage']['ready'] ) ) {
-			throw new FatalStepException( sprintf( 'Zipline on %s cannot create its storage folder. Make wp-content writable there.', $home ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: the other site's address. */
+					__( 'Zipline on %s cannot create its storage folder. Make wp-content writable there.', 'zipline' ),
+					$home
+				)
+			);
 		}
 
 		if ( is_array( $busy ) ) {
-			throw new FatalStepException( sprintf( '%s is busy with another %s (%s). Wait for it to finish, or cancel it there.', $home, (string) ( $busy['type'] ?? 'job' ), (string) ( $busy['id'] ?? '' ) ) );
+			$type = (string) ( $busy['type'] ?? '' );
+
+			throw new FatalStepException(
+				'' !== $type
+					? sprintf(
+						/* translators: 1: the other site's address, 2: job type, such as export or import, 3: job ID. */
+						__( '%1$s is busy with another %2$s (%3$s). Wait for it to finish, or cancel it there.', 'zipline' ),
+						$home,
+						Pipelines::label( $type ),
+						(string) ( $busy['id'] ?? '' )
+					)
+					: sprintf(
+						/* translators: 1: the other site's address, 2: job ID. */
+						__( '%1$s is busy with another job (%2$s). Wait for it to finish, or cancel it there.', 'zipline' ),
+						$home,
+						(string) ( $busy['id'] ?? '' )
+					)
+			);
 		}
 
 		Connections::touch( (string) $job->option( 'connection', '' ), $hello );
 
 		foreach ( (array) ( $hello['checks'] ?? array() ) as $check ) {
 			if ( is_array( $check ) && 'warning' === ( $check['level'] ?? '' ) && is_string( $check['message'] ?? null ) ) {
-				$log->warning( sprintf( 'On %s: %s', $home, $check['message'] ) );
+				$log->warning(
+					sprintf(
+						/* translators: 1: the other site's address, 2: a message from or about that site, a full sentence. */
+						__( 'On %1$s: %2$s', 'zipline' ),
+						$home,
+						$check['message']
+					)
+				);
 			}
 		}
 
 		if ( ! str_starts_with( strtolower( $client->key()->api ), 'https://' ) ) {
-			$log->warning( sprintf( 'The connection to %s is not encrypted (http). Requests are signed, so they cannot be changed or replayed, but the site’s data can be read on the way.', $home ) );
+			$log->warning(
+				sprintf(
+					/* translators: %s: the other site's address. */
+					__( 'The connection to %s is not encrypted (http). Requests are signed, so they cannot be changed or replayed, but the site’s data can be read on the way.', 'zipline' ),
+					$home
+				)
+			);
 		}
 
 		$job->set_state(
@@ -96,8 +139,23 @@ final class ConnectRemote extends RemoteStep {
 			)
 		);
 
-		$log->info( sprintf( 'Connected to %s (%s, WordPress %s, Zipline %s).', $home, (string) ( $engine['label'] ?? '?' ), (string) ( $hello['wordpress'] ?? '?' ), (string) ( $hello['zipline'] ?? '?' ) ) );
+		$log->info(
+			sprintf(
+				/* translators: 1: the other site's address, 2: database engine and version, such as MySQL 8.0, 3: WordPress version, 4: Zipline version. */
+				__( 'Connected to %1$s (%2$s, WordPress %3$s, Zipline %4$s).', 'zipline' ),
+				$home,
+				(string) ( $engine['label'] ?? '?' ),
+				(string) ( $hello['wordpress'] ?? '?' ),
+				(string) ( $hello['zipline'] ?? '?' )
+			)
+		);
 
-		return StepResult::done( sprintf( 'Connected to %s.', $home ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: %s: the other site's address. */
+				__( 'Connected to %s.', 'zipline' ),
+				$home
+			)
+		);
 	}
 }

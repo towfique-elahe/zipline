@@ -86,12 +86,15 @@ final class AdminPage {
 			return;
 		}
 
-		$version = ZIPLINE_VERSION . '-' . (string) filemtime( self::build_path( 'zipline-admin.js' ) );
+		$version = ZIPLINE_VERSION . '-' . (string) filemtime( self::build_path( 'zipline-app.js' ) );
 
-		wp_enqueue_style( self::HANDLE, ZIPLINE_URL . 'build/zipline-admin.css', array(), $version );
+		wp_enqueue_style( self::HANDLE, ZIPLINE_URL . 'build/zipline-app.css', array(), $version );
 		wp_add_inline_style( self::HANDLE, self::screen_css() );
 
-		wp_enqueue_script( self::HANDLE, ZIPLINE_URL . 'build/zipline-admin.js', array(), $version, array( 'in_footer' => true ) );
+		// The app calls WordPress's wp.i18n (it is not bundled), which gets the
+		// app's translations from languages/ or from wp-content/languages/plugins.
+		wp_enqueue_script( self::HANDLE, ZIPLINE_URL . 'build/zipline-app.js', array( 'wp-i18n' ), $version, array( 'in_footer' => true ) );
+		wp_set_script_translations( self::HANDLE, 'zipline', ZIPLINE_PATH . 'languages' );
 		wp_add_inline_script(
 			self::HANDLE,
 			'window.ziplineAdmin = ' . wp_json_encode( self::config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES ) . ';',
@@ -196,8 +199,8 @@ final class AdminPage {
 	 * Whether `npm run build` has produced the app files.
 	 */
 	private static function is_built(): bool {
-		return is_readable( self::build_path( 'zipline-admin.js' ) )
-			&& is_readable( self::build_path( 'zipline-admin.css' ) );
+		return is_readable( self::build_path( 'zipline-app.js' ) )
+			&& is_readable( self::build_path( 'zipline-app.css' ) );
 	}
 
 	/**

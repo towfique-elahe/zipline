@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { __, _n, _x, sprintf } from "@wordpress/i18n"
 import {
   AlertCircleIcon,
   AlertTriangleIcon,
@@ -127,11 +128,11 @@ export function PushPull() {
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Couldn’t load push and pull</AlertTitle>
+        <AlertTitle>{__("Couldn’t load push and pull", "zipline")}</AlertTitle>
         <AlertDescription>
           <p>{jobs.error.message}</p>
           <Button variant="outline" size="sm" onClick={() => jobs.refetch()}>
-            Try again
+            {__("Try again", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -165,7 +166,7 @@ export function PushPull() {
           id={current.id}
           onBack={setup}
           onRestart={(id) => setStage({ kind: "rollback", id })}
-          backLabel="Back to push & pull"
+          backLabel={__("Back to push & pull", "zipline")}
         />
       )
     default:
@@ -201,7 +202,7 @@ function Setup({
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Couldn’t load push and pull</AlertTitle>
+        <AlertTitle>{__("Couldn’t load push and pull", "zipline")}</AlertTitle>
         <AlertDescription>
           {(site.error ?? connections.error)?.message}
         </AlertDescription>
@@ -218,11 +219,12 @@ function Setup({
               <EmptyMedia variant="icon">
                 <PlugIcon />
               </EmptyMedia>
-              <EmptyTitle>Connect a site first</EmptyTitle>
+              <EmptyTitle>{__("Connect a site first", "zipline")}</EmptyTitle>
               <EmptyDescription>
-                Create a connection key on the other site, usually your live
-                one, and add it on the Connections screen. Then you can push
-                this site there, or pull it here.
+                {__(
+                  "Create a connection key on the other site, usually your live one, and add it on the Connections screen. Then you can push this site there, or pull it here.",
+                  "zipline"
+                )}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
@@ -231,7 +233,7 @@ function Setup({
                 render={<a href={routeHref("connections")} />}
               >
                 <PlugIcon data-icon="inline-start" />
-                Go to Connections
+                {__("Go to Connections", "zipline")}
               </Button>
             </EmptyContent>
           </Empty>
@@ -328,38 +330,41 @@ function SetupForm({
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
         <Card>
           <CardHeader>
-            <CardTitle>Where to</CardTitle>
+            <CardTitle>{__("Where to", "zipline")}</CardTitle>
             <CardDescription>
               {mode === "push"
-                ? "Send this site to another one, replacing it there."
-                : "Bring another site here, replacing this one."}
+                ? __(
+                    "Send this site to another one, replacing it there.",
+                    "zipline"
+                  )
+                : __("Bring another site here, replacing this one.", "zipline")}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <div className="flex flex-wrap items-end gap-4">
               <Field className="w-auto">
-                <FieldLabel>Direction</FieldLabel>
+                <FieldLabel>{__("Direction", "zipline")}</FieldLabel>
                 <ToggleGroup
                   value={[mode]}
                   onValueChange={(value) =>
                     value[0] && replaceHashParam("mode", value[0] as string)
                   }
                   variant="outline"
-                  aria-label="Direction"
+                  aria-label={__("Direction", "zipline")}
                 >
                   <ToggleGroupItem value="push">
                     <ArrowUpFromLineIcon data-icon="inline-start" />
-                    Push
+                    {_x("Push", "verb", "zipline")}
                   </ToggleGroupItem>
                   <ToggleGroupItem value="pull">
                     <ArrowDownToLineIcon data-icon="inline-start" />
-                    Pull
+                    {_x("Pull", "verb", "zipline")}
                   </ToggleGroupItem>
                 </ToggleGroup>
               </Field>
               <Field className="min-w-56 flex-1">
                 <FieldLabel htmlFor="zipline-remote-site">
-                  Other site
+                  {__("Other site", "zipline")}
                 </FieldLabel>
                 <Select
                   items={Object.fromEntries(
@@ -412,10 +417,15 @@ function SetupForm({
             {remoteBusy && (
               <Alert>
                 <AlertCircleIcon />
-                <AlertTitle>{remoteName} is busy</AlertTitle>
+                <AlertTitle>
+                  {sprintf(
+                    /* translators: %s: the other site's name. */
+                    __("%s is busy", "zipline"),
+                    remoteName
+                  )}
+                </AlertTitle>
                 <AlertDescription>
-                  It is running a {remoteBusy.type} ({remoteBusy.id}). Wait for
-                  it to finish, or cancel it there, then check again.
+                  {runningThere(remoteBusy.type, remoteBusy.id)}
                 </AlertDescription>
               </Alert>
             )}
@@ -423,19 +433,42 @@ function SetupForm({
           <CardFooter>
             <p className="text-xs text-muted-foreground">
               {handshake?.engine && handshake.engine.type !== site.engine.type
-                ? `The site travels as standard SQL, so it loads into ${mode === "push" ? handshake.engine.label : site.engine.label} even though it runs on ${mode === "push" ? site.engine.label : handshake.engine.label}.`
-                : "Requests between the sites are signed with the connection key, and every answer is checked."}
+                ? sprintf(
+                    /* translators: 1: the receiving site's database, such as MySQL 8.0, 2: the sending site's database, such as SQLite 3.45. */
+                    __(
+                      "The site travels as standard SQL, so it loads into %1$s even though it runs on %2$s.",
+                      "zipline"
+                    ),
+                    mode === "push"
+                      ? handshake.engine.label
+                      : site.engine.label,
+                    mode === "push" ? site.engine.label : handshake.engine.label
+                  )
+                : __(
+                    "Requests between the sites are signed with the connection key, and every answer is checked.",
+                    "zipline"
+                  )}
             </p>
           </CardFooter>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>What to include</CardTitle>
+            <CardTitle>{__("What to include", "zipline")}</CardTitle>
             <CardDescription>
               {mode === "push"
-                ? "From this site. The database always travels whole."
-                : `From ${remoteHost}. The database always travels whole.`}
+                ? __(
+                    "From this site. The database always travels whole.",
+                    "zipline"
+                  )
+                : sprintf(
+                    /* translators: %s: the other site's host name, such as example.com. */
+                    __(
+                      "From %s. The database always travels whole.",
+                      "zipline"
+                    ),
+                    remoteHost
+                  )}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -465,7 +498,7 @@ function SetupForm({
               <FieldSeparator />
               <Field>
                 <FieldLabel htmlFor="zipline-remote-exclude">
-                  Also leave out
+                  {__("Also leave out", "zipline")}
                 </FieldLabel>
                 <Textarea
                   id="zipline-remote-exclude"
@@ -477,22 +510,33 @@ function SetupForm({
                   className="font-mono"
                 />
                 <FieldDescription>
-                  One per line: a folder ends with a slash, a file name such as
-                  *.mp4 matches anywhere.
+                  {__(
+                    "One per line: a folder ends with a slash, a file name such as *.mp4 matches anywhere.",
+                    "zipline"
+                  )}
                   {mode === "pull" &&
-                    ` ${remoteHost} also leaves out its own default exclusions.`}
+                    " " +
+                      sprintf(
+                        /* translators: %s: the other site's host name, such as example.com. */
+                        __(
+                          "%s also leaves out its own default exclusions.",
+                          "zipline"
+                        ),
+                        remoteHost
+                      )}
                 </FieldDescription>
               </Field>
               <FieldSeparator />
               <Field orientation="horizontal">
                 <FieldContent>
                   <FieldLabel htmlFor="zipline-remote-guids">
-                    Also rewrite post GUIDs
+                    {__("Also rewrite post GUIDs", "zipline")}
                   </FieldLabel>
                   <FieldDescription>
-                    GUIDs identify posts to feed readers and should stay the
-                    same. Turn this on only for a copy that never publishes a
-                    feed.
+                    {__(
+                      "GUIDs identify posts to feed readers and should stay the same. Turn this on only for a copy that never publishes a feed.",
+                      "zipline"
+                    )}
                   </FieldDescription>
                 </FieldContent>
                 <Switch
@@ -504,13 +548,22 @@ function SetupForm({
               <Field orientation="horizontal">
                 <FieldContent>
                   <FieldLabel htmlFor="zipline-remote-keep">
-                    Keep the archive here
+                    {__("Keep the archive here", "zipline")}
                   </FieldLabel>
                   <FieldDescription>
                     {mode === "push"
-                      ? "Keep a copy of what was sent in this site’s archives."
-                      : "Keep the downloaded archive in this site’s archives."}{" "}
-                    The copy on the other site is always deleted.
+                      ? __(
+                          "Keep a copy of what was sent in this site’s archives.",
+                          "zipline"
+                        )
+                      : __(
+                          "Keep the downloaded archive in this site’s archives.",
+                          "zipline"
+                        )}{" "}
+                    {__(
+                      "The copy on the other site is always deleted.",
+                      "zipline"
+                    )}
                   </FieldDescription>
                 </FieldContent>
                 <Switch
@@ -527,27 +580,51 @@ function SetupForm({
       <div className="flex min-w-0 flex-col gap-6">
         <Card className="ring-destructive/30">
           <CardHeader>
-            <CardTitle className="text-destructive">Replace {target}</CardTitle>
+            <CardTitle className="text-destructive">
+              {sprintf(
+                /* translators: %s: host name of the site that is replaced, such as example.com. */
+                __("Replace %s", "zipline"),
+                target
+              )}
+            </CardTitle>
             <CardDescription>
               {mode === "push"
-                ? `Pushing turns ${remoteHost} into a copy of this site.`
-                : `Pulling turns this site into a copy of ${remoteHost}.`}
+                ? sprintf(
+                    /* translators: %s: the other site's host name, such as example.com. */
+                    __("Pushing turns %s into a copy of this site.", "zipline"),
+                    remoteHost
+                  )
+                : sprintf(
+                    /* translators: %s: the other site's host name, such as example.com. */
+                    __("Pulling turns this site into a copy of %s.", "zipline"),
+                    remoteHost
+                  )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <ul className="flex list-disc flex-col gap-2 pl-4 text-sm">
               <li>
-                {target}’s database is replaced, users included. Log in there
-                afterwards with an account from{" "}
-                {mode === "push" ? thisHost : remoteHost}.
+                {sprintf(
+                  /* translators: 1: host name of the site that is replaced, 2: host name of the site it becomes a copy of. */
+                  __(
+                    "%1$s’s database is replaced, users included. Log in there afterwards with an account from %2$s.",
+                    "zipline"
+                  ),
+                  target,
+                  mode === "push" ? thisHost : remoteHost
+                )}
               </li>
               <li>
-                Its files in wp-content are overwritten. Files the other site
-                doesn’t have stay as they are.
+                {__(
+                  "Its files in wp-content are overwritten. Files the other site doesn’t have stay as they are.",
+                  "zipline"
+                )}
               </li>
               <li>
-                Its previous database and the files replaced are kept, so you
-                can undo it from this screen when it’s done.
+                {__(
+                  "Its previous database and the files replaced are kept, so you can undo it from this screen when it’s done.",
+                  "zipline"
+                )}
               </li>
             </ul>
             <Field orientation="horizontal">
@@ -560,18 +637,26 @@ function SetupForm({
                 htmlFor="zipline-remote-understood"
                 className="font-normal"
               >
-                I understand that this replaces {target}.
+                {sprintf(
+                  /* translators: %s: host name of the site that is replaced, such as example.com. */
+                  __("I understand that this replaces %s.", "zipline"),
+                  target
+                )}
               </FieldLabel>
             </Field>
             {busy && (
               <p className="text-sm text-muted-foreground">
-                Wait for the {busy.type} running on this site to finish first.
+                {runningHere(busy.type)}
               </p>
             )}
             {start.isError && (
               <Alert variant="destructive">
                 <AlertCircleIcon />
-                <AlertTitle>The {mode} didn’t start</AlertTitle>
+                <AlertTitle>
+                  {mode === "push"
+                    ? __("The push didn’t start", "zipline")
+                    : __("The pull didn’t start", "zipline")}
+                </AlertTitle>
                 <AlertDescription>{start.error.message}</AlertDescription>
               </Alert>
             )}
@@ -592,10 +677,18 @@ function SetupForm({
                 <ArrowDownToLineIcon data-icon="inline-start" />
               )}
               {start.isPending
-                ? "Starting…"
+                ? __("Starting…", "zipline")
                 : mode === "push"
-                  ? `Push to ${remoteHost}`
-                  : `Pull from ${remoteHost}`}
+                  ? sprintf(
+                      /* translators: %s: the other site's host name, such as example.com. */
+                      __("Push to %s", "zipline"),
+                      remoteHost
+                    )
+                  : sprintf(
+                      /* translators: %s: the other site's host name, such as example.com. */
+                      __("Pull from %s", "zipline"),
+                      remoteHost
+                    )}
             </Button>
             {check.isError && (
               <Button
@@ -604,7 +697,7 @@ function SetupForm({
                 className="w-full"
                 onClick={() => check.refetch()}
               >
-                Check the connection again
+                {__("Check the connection again", "zipline")}
               </Button>
             )}
           </CardFooter>
@@ -613,17 +706,151 @@ function SetupForm({
         {!connection.secure && (
           <Alert>
             <AlertTriangleIcon />
-            <AlertTitle>Not encrypted</AlertTitle>
+            <AlertTitle>{__("Not encrypted", "zipline")}</AlertTitle>
             <AlertDescription>
-              {remoteHost} is connected over http. Requests are signed, so they
-              can’t be changed or replayed, but the site’s contents could be
-              read on the way. Use https for live sites.
+              {sprintf(
+                /* translators: %s: the other site's host name, such as example.com. */
+                __(
+                  "%s is connected over http. Requests are signed, so they can’t be changed or replayed, but the site’s contents could be read on the way. Use https for live sites.",
+                  "zipline"
+                ),
+                remoteHost
+              )}
             </AlertDescription>
           </Alert>
         )}
       </div>
     </div>
   )
+}
+
+/** The other site is running a job (by its type, see JobType). */
+function runningThere(type: string, id: string): string {
+  switch (type) {
+    case "export":
+      return sprintf(
+        /* translators: %s: the job's ID. */
+        __(
+          "It is running an export (%s). Wait for it to finish, or cancel it there, then check again.",
+          "zipline"
+        ),
+        id
+      )
+    case "import":
+      return sprintf(
+        /* translators: %s: the job's ID. */
+        __(
+          "It is running an import (%s). Wait for it to finish, or cancel it there, then check again.",
+          "zipline"
+        ),
+        id
+      )
+    case "check":
+      return sprintf(
+        /* translators: %s: the job's ID. */
+        __(
+          "It is running a check (%s). Wait for it to finish, or cancel it there, then check again.",
+          "zipline"
+        ),
+        id
+      )
+    case "rollback":
+      return sprintf(
+        /* translators: %s: the job's ID. */
+        __(
+          "It is running a rollback (%s). Wait for it to finish, or cancel it there, then check again.",
+          "zipline"
+        ),
+        id
+      )
+    case "push":
+      return sprintf(
+        /* translators: %s: the job's ID. */
+        __(
+          "It is running a push (%s). Wait for it to finish, or cancel it there, then check again.",
+          "zipline"
+        ),
+        id
+      )
+    case "pull":
+      return sprintf(
+        /* translators: %s: the job's ID. */
+        __(
+          "It is running a pull (%s). Wait for it to finish, or cancel it there, then check again.",
+          "zipline"
+        ),
+        id
+      )
+    case "undo_push":
+      return sprintf(
+        /* translators: %s: the job's ID. */
+        __(
+          "It is undoing a push (%s). Wait for it to finish, or cancel it there, then check again.",
+          "zipline"
+        ),
+        id
+      )
+    default:
+      return sprintf(
+        /* translators: %s: the job's ID. */
+        __(
+          "It is running another job (%s). Wait for it to finish, or cancel it there, then check again.",
+          "zipline"
+        ),
+        id
+      )
+  }
+}
+
+/** This site is running a job of this type. */
+function runningHere(type: Job["type"]): string {
+  switch (type) {
+    case "export":
+      return __(
+        "Wait for the export running on this site to finish first.",
+        "zipline"
+      )
+    case "import":
+      return __(
+        "Wait for the import running on this site to finish first.",
+        "zipline"
+      )
+    case "check":
+      return __(
+        "Wait for the check running on this site to finish first.",
+        "zipline"
+      )
+    case "rollback":
+      return __(
+        "Wait for the rollback running on this site to finish first.",
+        "zipline"
+      )
+    case "push":
+      return __(
+        "Wait for the push running on this site to finish first.",
+        "zipline"
+      )
+    case "pull":
+      return __(
+        "Wait for the pull running on this site to finish first.",
+        "zipline"
+      )
+    case "undo_push":
+      return __(
+        "Wait for the undo running on this site to finish first.",
+        "zipline"
+      )
+    default:
+      return __(
+        "Wait for the job running on this site to finish first.",
+        "zipline"
+      )
+  }
+}
+
+/** The other site's host, once the job reached it; null before that. */
+function remoteHostOf(job: Job): string | null {
+  return job.result.remote ? host(job.result.remote.home) : null
 }
 
 function Arrow() {
@@ -637,12 +864,18 @@ function Arrow() {
 
 function LocalPanel({ site }: { site: SiteInfo }) {
   return (
-    <SitePanel label="This site" home={site.url}>
+    <SitePanel label={__("This site", "zipline")} home={site.url}>
       <Badge variant="outline">
         <DatabaseIcon data-icon="inline-start" />
         {site.engine.label}
       </Badge>
-      <Badge variant="outline">WordPress {site.wpVersion}</Badge>
+      <Badge variant="outline">
+        {sprintf(
+          /* translators: %s: a WordPress version number. */
+          __("WordPress %s", "zipline"),
+          site.wpVersion
+        )}
+      </Badge>
       <Badge variant="outline">{formatBytes(site.size.total)}</Badge>
     </SitePanel>
   )
@@ -659,16 +892,16 @@ function RemotePanel({
 
   return (
     <SitePanel
-      label="Other site"
+      label={__("Other site", "zipline")}
       home={handshake?.site?.home || connection.site.home || connection.api}
     >
       {check.isPending ? (
         <Badge variant="outline">
           <Spinner data-icon="inline-start" />
-          Checking…
+          {__("Checking…", "zipline")}
         </Badge>
       ) : check.isError ? (
-        <Badge variant="destructive">Can’t connect</Badge>
+        <Badge variant="destructive">{__("Can’t connect", "zipline")}</Badge>
       ) : (
         handshake && (
           <>
@@ -679,12 +912,22 @@ function RemotePanel({
               </Badge>
             )}
             {handshake.wordpress && (
-              <Badge variant="outline">WordPress {handshake.wordpress}</Badge>
+              <Badge variant="outline">
+                {sprintf(
+                  /* translators: %s: a WordPress version number. */
+                  __("WordPress %s", "zipline"),
+                  handshake.wordpress
+                )}
+              </Badge>
             )}
             {handshake.storage?.free !== null &&
               handshake.storage?.free !== undefined && (
                 <Badge variant="outline">
-                  {formatBytes(handshake.storage.free)} free
+                  {sprintf(
+                    /* translators: %s: an amount of free disk space, such as 12 GB. */
+                    __("%s free", "zipline"),
+                    formatBytes(handshake.storage.free)
+                  )}
                 </Badge>
               )}
           </>
@@ -743,12 +986,16 @@ function RemoteJob({
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Zipline can’t follow this job</AlertTitle>
+        <AlertTitle>
+          {__("Zipline can’t follow this job", "zipline")}
+        </AlertTitle>
         <AlertDescription>
           <p>{runner.fatal.message}</p>
           <p>
-            If a pull already switched this site’s database, log in with an
-            account from the other site and open Zipline again.
+            {__(
+              "If a pull already switched this site’s database, log in with an account from the other site and open Zipline again.",
+              "zipline"
+            )}
           </p>
           <Button
             variant="outline"
@@ -756,7 +1003,7 @@ function RemoteJob({
             nativeButton={false}
             render={<a href={config.loginUrl} />}
           >
-            Log in
+            {__("Log in", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -767,14 +1014,7 @@ function RemoteJob({
     return <PushPullSkeleton />
   }
 
-  const remote = job.result.remote
-  const remoteHost = remote ? host(remote.home) : "the other site"
-  const title =
-    job.type === "push"
-      ? `Pushing to ${remoteHost}`
-      : job.type === "pull"
-        ? `Pulling from ${remoteHost}`
-        : `Undoing the push on ${remoteHost}`
+  const remoteHost = remoteHostOf(job)
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
@@ -789,7 +1029,7 @@ function RemoteJob({
 
         <JobProgress
           job={job}
-          title={title}
+          title={progressTitle(job.type, remoteHost)}
           connection={runner.connection}
           retryAt={runner.retryAt}
           onCancel={
@@ -798,20 +1038,107 @@ function RemoteJob({
               : runner.cancel
           }
           onRetry={runner.retry}
-          cancelLabel={`Cancel ${job.type === "undo_push" ? "undo" : job.type}`}
-          cancelDescription={
+          cancelLabel={
             job.type === "push"
-              ? `If ${remoteHost} is still importing, it stops there too and stays as it was. A half-sent archive is removed there.`
+              ? __("Cancel push", "zipline")
               : job.type === "pull"
-                ? `This site stays as it is, and ${remoteHost} is not changed.`
-                : `${remoteHost} stops rolling back; running the undo again carries on.`
+                ? __("Cancel pull", "zipline")
+                : __("Cancel undo", "zipline")
           }
+          cancelTitle={
+            job.type === "push"
+              ? __("Cancel the push?", "zipline")
+              : job.type === "pull"
+                ? __("Cancel the pull?", "zipline")
+                : __("Cancel the undo?", "zipline")
+          }
+          cancelDescription={cancelDescription(job.type, remoteHost)}
         />
       </div>
 
       <JobActivity log={runner.log} />
     </div>
   )
+}
+
+/** The progress card's title for a push, pull or undone push. */
+function progressTitle(type: Job["type"], remoteHost: string | null): string {
+  if (type === "push") {
+    return remoteHost
+      ? sprintf(
+          /* translators: %s: the other site's host name, such as example.com. */
+          __("Pushing to %s", "zipline"),
+          remoteHost
+        )
+      : __("Pushing to the other site", "zipline")
+  }
+
+  if (type === "pull") {
+    return remoteHost
+      ? sprintf(
+          /* translators: %s: the other site's host name, such as example.com. */
+          __("Pulling from %s", "zipline"),
+          remoteHost
+        )
+      : __("Pulling from the other site", "zipline")
+  }
+
+  return remoteHost
+    ? sprintf(
+        /* translators: %s: the other site's host name, such as example.com. */
+        __("Undoing the push on %s", "zipline"),
+        remoteHost
+      )
+    : __("Undoing the push on the other site", "zipline")
+}
+
+/** What cancelling a push, pull or undone push does. */
+function cancelDescription(
+  type: Job["type"],
+  remoteHost: string | null
+): string {
+  if (type === "push") {
+    return remoteHost
+      ? sprintf(
+          /* translators: %s: the other site's host name, such as example.com. */
+          __(
+            "If %s is still importing, it stops there too and stays as it was. A half-sent archive is removed there.",
+            "zipline"
+          ),
+          remoteHost
+        )
+      : __(
+          "If the other site is still importing, it stops there too and stays as it was. A half-sent archive is removed there.",
+          "zipline"
+        )
+  }
+
+  if (type === "pull") {
+    return remoteHost
+      ? sprintf(
+          /* translators: %s: the other site's host name, such as example.com. */
+          __("This site stays as it is, and %s is not changed.", "zipline"),
+          remoteHost
+        )
+      : __(
+          "This site stays as it is, and the other site is not changed.",
+          "zipline"
+        )
+  }
+
+  return remoteHost
+    ? sprintf(
+        /* translators: %s: the other site's host name, such as example.com. */
+        __(
+          "%s stops rolling back; running the undo again carries on.",
+          "zipline"
+        ),
+        remoteHost
+      )
+    : __(
+        "The other site stops rolling back; running the undo again carries on.",
+        "zipline"
+      )
 }
 
 function PushOutcome({
@@ -824,7 +1151,7 @@ function PushOutcome({
   onUndo: (id: string) => void
 }) {
   const remote = job.result.remote
-  const remoteHost = remote ? host(remote.home) : "the other site"
+  const remoteHost = remoteHostOf(job)
   const archive =
     job.result.archive && typeof job.result.archive === "object"
       ? job.result.archive
@@ -836,11 +1163,28 @@ function PushOutcome({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CircleCheckIcon className="size-5" />
-            Pushed to {remoteHost}
+            {remoteHost
+              ? sprintf(
+                  /* translators: %s: the other site's host name, such as example.com. */
+                  __("Pushed to %s", "zipline"),
+                  remoteHost
+                )
+              : __("Pushed to the other site", "zipline")}
           </CardTitle>
           <CardDescription>
-            {remoteHost} now runs a copy of this site. This site’s users came
-            along, so log in there with your account from here.
+            {remoteHost
+              ? sprintf(
+                  /* translators: %s: the other site's host name, such as example.com. */
+                  __(
+                    "%s now runs a copy of this site. This site’s users came along, so log in there with your account from here.",
+                    "zipline"
+                  ),
+                  remoteHost
+                )
+              : __(
+                  "The other site now runs a copy of this site. This site’s users came along, so log in there with your account from here.",
+                  "zipline"
+                )}
           </CardDescription>
         </CardHeader>
         {(job.result.warnings ?? []).length > 0 && (
@@ -863,7 +1207,11 @@ function PushOutcome({
                 }
               >
                 <LogInIcon data-icon="inline-start" />
-                Log in on {remoteHost}
+                {sprintf(
+                  /* translators: %s: the other site's host name, such as example.com. */
+                  __("Log in on %s", "zipline"),
+                  host(remote.home)
+                )}
               </Button>
               <Button
                 size="lg"
@@ -874,7 +1222,7 @@ function PushOutcome({
                 }
               >
                 <ExternalLinkIcon data-icon="inline-start" />
-                Visit the site
+                {__("Visit the site", "zipline")}
               </Button>
             </div>
           )}
@@ -882,8 +1230,36 @@ function PushOutcome({
             <UndoButton
               job={job}
               what="push"
-              description={`${remoteHost}’s previous database and the files the push replaced there are kept, so you can undo it from here.`}
-              confirm={`Zipline asks ${remoteHost} to restore its previous database and files. Anything changed there since the push is lost.`}
+              description={
+                remoteHost
+                  ? sprintf(
+                      /* translators: %s: the other site's host name, such as example.com. */
+                      __(
+                        "%s’s previous database and the files the push replaced there are kept, so you can undo it from here.",
+                        "zipline"
+                      ),
+                      remoteHost
+                    )
+                  : __(
+                      "The other site’s previous database and the files the push replaced there are kept, so you can undo it from here.",
+                      "zipline"
+                    )
+              }
+              confirm={
+                remoteHost
+                  ? sprintf(
+                      /* translators: %s: the other site's host name, such as example.com. */
+                      __(
+                        "Zipline asks %s to restore its previous database and files. Anything changed there since the push is lost.",
+                        "zipline"
+                      ),
+                      remoteHost
+                    )
+                  : __(
+                      "Zipline asks the other site to restore its previous database and files. Anything changed there since the push is lost.",
+                      "zipline"
+                    )
+              }
               onStarted={onUndo}
             />
           )}
@@ -900,20 +1276,51 @@ function PushOutcome({
     <Alert variant={job.status === "failed" ? "destructive" : "default"}>
       <AlertCircleIcon />
       <AlertTitle>
-        {job.status === "failed" ? "The push stopped" : "Push cancelled"}
+        {job.status === "failed"
+          ? __("The push stopped", "zipline")
+          : __("Push cancelled", "zipline")}
       </AlertTitle>
       <AlertDescription>
         {job.error && <p>{job.error}</p>}
         <p>
           {job.result.swapped
-            ? `${remoteHost} already runs this site’s database; only tidying up didn’t finish.`
-            : `${remoteHost} was not changed.`}
+            ? remoteHost
+              ? sprintf(
+                  /* translators: %s: the other site's host name, such as example.com. */
+                  __(
+                    "%s already runs this site’s database; only tidying up didn’t finish.",
+                    "zipline"
+                  ),
+                  remoteHost
+                )
+              : __(
+                  "The other site already runs this site’s database; only tidying up didn’t finish.",
+                  "zipline"
+                )
+            : remoteHost
+              ? sprintf(
+                  /* translators: %s: the other site's host name, such as example.com. */
+                  __("%s was not changed.", "zipline"),
+                  remoteHost
+                )
+              : __("The other site was not changed.", "zipline")}
         </p>
         {archive ? (
           <>
             <p>
-              You can still move the site with the archive Zipline made:
-              download it, then import it on {remoteHost}.
+              {remoteHost
+                ? sprintf(
+                    /* translators: %s: the other site's host name, such as example.com. */
+                    __(
+                      "You can still move the site with the archive Zipline made: download it, then import it on %s.",
+                      "zipline"
+                    ),
+                    remoteHost
+                  )
+                : __(
+                    "You can still move the site with the archive Zipline made: download it, then import it on the other site.",
+                    "zipline"
+                  )}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -923,7 +1330,11 @@ function PushOutcome({
                 render={<a href={archiveDownloadUrl(archive.name)} download />}
               >
                 <DownloadIcon data-icon="inline-start" />
-                Download archive instead ({formatBytes(archive.size)})
+                {sprintf(
+                  /* translators: %s: the archive's size, such as 336 MB. */
+                  __("Download archive instead (%s)", "zipline"),
+                  formatBytes(archive.size)
+                )}
               </Button>
               <ArchiveLinkButton name={archive.name} compact />
             </div>
@@ -932,7 +1343,7 @@ function PushOutcome({
           <FileFallback />
         )}
         <Button variant="outline" size="sm" onClick={onBack}>
-          Back to push & pull
+          {__("Back to push & pull", "zipline")}
         </Button>
       </AlertDescription>
     </Alert>
@@ -948,12 +1359,13 @@ function PullOutcome({
   onBack: () => void
   onUndo: (id: string) => void
 }) {
-  const remote = job.result.remote
-  const remoteHost = remote ? host(remote.home) : "the other site"
+  const remoteHost = remoteHostOf(job)
   const swapped = job.result.swapped === true
   const filesStarted =
     job.step !== null &&
     job.steps.indexOf(job.step) >= job.steps.indexOf("files")
+  const replaced = job.result.replaced ?? 0
+  const added = job.result.added ?? 0
 
   if (job.status === "done") {
     return (
@@ -961,11 +1373,28 @@ function PullOutcome({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CircleCheckIcon className="size-5" />
-            Pulled {remoteHost}
+            {remoteHost
+              ? sprintf(
+                  /* translators: %s: the other site's host name, such as example.com. */
+                  __("Pulled %s", "zipline"),
+                  remoteHost
+                )
+              : __("Pulled the other site", "zipline")}
           </CardTitle>
           <CardDescription>
-            This site now runs a copy of {remoteHost}. Its users came along, so
-            log in again with your account from {remoteHost}.
+            {remoteHost
+              ? sprintf(
+                  /* translators: 1: the other site's host name, such as example.com. */
+                  __(
+                    "This site now runs a copy of %1$s. Its users came along, so log in again with your account from %1$s.",
+                    "zipline"
+                  ),
+                  remoteHost
+                )
+              : __(
+                  "This site now runs a copy of the other site. Its users came along, so log in again with your account from there.",
+                  "zipline"
+                )}
           </CardDescription>
         </CardHeader>
         {(job.result.warnings ?? []).length > 0 && (
@@ -980,14 +1409,33 @@ function PullOutcome({
             render={<a href={config.loginUrl} />}
           >
             <LogInIcon data-icon="inline-start" />
-            Log in again
+            {__("Log in again", "zipline")}
           </Button>
           {job.result.backup && (
             <UndoButton
               job={job}
               what="pull"
-              description={`This site’s previous database and the ${formatNumber(job.result.replaced ?? 0)} files the pull replaced are kept, so you can undo it.`}
-              confirm={`Zipline restores this site’s previous database, puts back the ${formatNumber(job.result.replaced ?? 0)} files the pull replaced and removes the ${formatNumber(job.result.added ?? 0)} it added. Anything changed here since is lost.`}
+              description={sprintf(
+                /* translators: %s: a number of files. */
+                _n(
+                  "This site’s previous database and the %s file the pull replaced are kept, so you can undo it.",
+                  "This site’s previous database and the %s files the pull replaced are kept, so you can undo it.",
+                  replaced,
+                  "zipline"
+                ),
+                formatNumber(replaced)
+              )}
+              confirm={sprintf(
+                /* translators: 1: number of files the pull replaced, 2: number of files it added. */
+                _n(
+                  "Zipline restores this site’s previous database, puts back the %1$s file the pull replaced and removes the %2$s it added. Anything changed here since is lost.",
+                  "Zipline restores this site’s previous database, puts back the %1$s files the pull replaced and removes the %2$s it added. Anything changed here since is lost.",
+                  replaced,
+                  "zipline"
+                ),
+                formatNumber(replaced),
+                formatNumber(added)
+              )}
               onStarted={onUndo}
             />
           )}
@@ -1000,10 +1448,21 @@ function PullOutcome({
     return (
       <Alert>
         <LogInIcon />
-        <AlertTitle>The new database is live</AlertTitle>
+        <AlertTitle>{__("The new database is live", "zipline")}</AlertTitle>
         <AlertDescription>
-          You’re logged out of this site now, which is expected: its users came
-          from {remoteHost}. Keep this tab open while Zipline finishes.
+          {remoteHost
+            ? sprintf(
+                /* translators: %s: the other site's host name, such as example.com. */
+                __(
+                  "You’re logged out of this site now, which is expected: its users came from %s. Keep this tab open while Zipline finishes.",
+                  "zipline"
+                ),
+                remoteHost
+              )
+            : __(
+                "You’re logged out of this site now, which is expected: its users came from the other site. Keep this tab open while Zipline finishes.",
+                "zipline"
+              )}
         </AlertDescription>
       </Alert>
     )
@@ -1017,16 +1476,33 @@ function PullOutcome({
     <Alert variant={job.status === "failed" ? "destructive" : "default"}>
       <AlertCircleIcon />
       <AlertTitle>
-        {job.status === "failed" ? "The pull stopped" : "Pull cancelled"}
+        {job.status === "failed"
+          ? __("The pull stopped", "zipline")
+          : __("Pull cancelled", "zipline")}
       </AlertTitle>
       <AlertDescription>
         {job.error && <p>{job.error}</p>}
         <p>
           {swapped
-            ? `The new database is live, but tidying up didn’t finish. Log in with an account from ${remoteHost} and check the site.`
+            ? remoteHost
+              ? sprintf(
+                  /* translators: %s: the other site's host name, such as example.com. */
+                  __(
+                    "The new database is live, but tidying up didn’t finish. Log in with an account from %s and check the site.",
+                    "zipline"
+                  ),
+                  remoteHost
+                )
+              : __(
+                  "The new database is live, but tidying up didn’t finish. Log in with an account from the other site and check the site.",
+                  "zipline"
+                )
             : filesStarted
-              ? "This site’s database was not changed, but some files from the other site were already written."
-              : "This site was not changed."}
+              ? __(
+                  "This site’s database was not changed, but some files from the other site were already written.",
+                  "zipline"
+                )
+              : __("This site was not changed.", "zipline")}
         </p>
         {!swapped && <FileFallback />}
         {swapped ? (
@@ -1036,11 +1512,11 @@ function PullOutcome({
             nativeButton={false}
             render={<a href={config.loginUrl} />}
           >
-            Log in
+            {__("Log in", "zipline")}
           </Button>
         ) : (
           <Button variant="outline" size="sm" onClick={onBack}>
-            Back to push & pull
+            {__("Back to push & pull", "zipline")}
           </Button>
         )}
       </AlertDescription>
@@ -1049,8 +1525,9 @@ function PullOutcome({
 }
 
 function UndoPushOutcome({ job, onBack }: { job: Job; onBack: () => void }) {
-  const remote = job.result.remote
-  const remoteHost = remote ? host(remote.home) : "the other site"
+  const remoteHost = remoteHostOf(job)
+  const restored = job.result.restored ?? 0
+  const removed = job.result.removed ?? 0
 
   if (job.status === "done") {
     return (
@@ -1058,18 +1535,38 @@ function UndoPushOutcome({ job, onBack }: { job: Job; onBack: () => void }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CircleCheckIcon className="size-5" />
-            Push undone
+            {__("Push undone", "zipline")}
           </CardTitle>
           <CardDescription>
-            {remoteHost} is back to how it was before the push:{" "}
-            {formatNumber(job.result.restored ?? 0)} files put back,{" "}
-            {formatNumber(job.result.removed ?? 0)} removed, and its previous
-            database restored. Log in there with its own accounts.
+            {remoteHost
+              ? sprintf(
+                  /* translators: 1: the other site's host name, such as example.com, 2: number of files put back, 3: number of files removed. */
+                  _n(
+                    "%1$s is back to how it was before the push: %2$s file put back, %3$s removed, and its previous database restored. Log in there with its own accounts.",
+                    "%1$s is back to how it was before the push: %2$s files put back, %3$s removed, and its previous database restored. Log in there with its own accounts.",
+                    restored,
+                    "zipline"
+                  ),
+                  remoteHost,
+                  formatNumber(restored),
+                  formatNumber(removed)
+                )
+              : sprintf(
+                  /* translators: 1: number of files put back, 2: number of files removed. */
+                  _n(
+                    "The other site is back to how it was before the push: %1$s file put back, %2$s removed, and its previous database restored. Log in there with its own accounts.",
+                    "The other site is back to how it was before the push: %1$s files put back, %2$s removed, and its previous database restored. Log in there with its own accounts.",
+                    restored,
+                    "zipline"
+                  ),
+                  formatNumber(restored),
+                  formatNumber(removed)
+                )}
           </CardDescription>
         </CardHeader>
         <CardFooter>
           <Button variant="outline" size="lg" onClick={onBack}>
-            Back to push & pull
+            {__("Back to push & pull", "zipline")}
           </Button>
         </CardFooter>
       </Card>
@@ -1084,16 +1581,29 @@ function UndoPushOutcome({ job, onBack }: { job: Job; onBack: () => void }) {
     <Alert variant={job.status === "failed" ? "destructive" : "default"}>
       <AlertCircleIcon />
       <AlertTitle>
-        {job.status === "failed" ? "The undo stopped" : "Undo cancelled"}
+        {job.status === "failed"
+          ? __("The undo stopped", "zipline")
+          : __("Undo cancelled", "zipline")}
       </AlertTitle>
       <AlertDescription>
         {job.error && <p>{job.error}</p>}
         <p>
-          You can also undo the import on {remoteHost} itself, from its Backups
-          screen.
+          {remoteHost
+            ? sprintf(
+                /* translators: %s: the other site's host name, such as example.com. */
+                __(
+                  "You can also undo the import on %s itself, from its Backups screen.",
+                  "zipline"
+                ),
+                remoteHost
+              )
+            : __(
+                "You can also undo the import on the other site itself, from its Backups screen.",
+                "zipline"
+              )}
         </p>
         <Button variant="outline" size="sm" onClick={onBack}>
-          Back to push & pull
+          {__("Back to push & pull", "zipline")}
         </Button>
       </AlertDescription>
     </Alert>
@@ -1104,7 +1614,7 @@ function Warnings({ warnings }: { warnings: string[] }) {
   return (
     <Alert>
       <AlertTriangleIcon />
-      <AlertTitle>Worth checking</AlertTitle>
+      <AlertTitle>{__("Worth checking", "zipline")}</AlertTitle>
       <AlertDescription>
         <ul className="flex list-disc flex-col gap-1 pl-4">
           {warnings.map((warning) => (
@@ -1160,19 +1670,27 @@ function UndoButton({
               ) : (
                 <Undo2Icon data-icon="inline-start" />
               )}
-              Undo this {what}
+              {what === "push"
+                ? __("Undo this push", "zipline")
+                : __("Undo this pull", "zipline")}
             </Button>
           }
         />
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Undo this {what}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {what === "push"
+                ? __("Undo this push?", "zipline")
+                : __("Undo this pull?", "zipline")}
+            </AlertDialogTitle>
             <AlertDialogDescription>{confirm}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{__("Keep it", "zipline")}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={undo}>
-              Undo {what}
+              {what === "push"
+                ? __("Undo push", "zipline")
+                : __("Undo pull", "zipline")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1180,7 +1698,7 @@ function UndoButton({
       {error && (
         <Alert variant="destructive">
           <AlertCircleIcon />
-          <AlertTitle>Couldn’t start the undo</AlertTitle>
+          <AlertTitle>{__("Couldn’t start the undo", "zipline")}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}

@@ -52,8 +52,16 @@ final class FinishRollback extends AbstractStep {
 
 		SwapRecords::delete( $prefix );
 
-		$source = null === $record || '' === $record['source'] ? 'the archive' : $record['source'];
+		if ( null === $record || '' === $record['source'] ) {
+			return StepResult::done( __( 'Rollback complete. The site is back to how it was before importing the archive. Log in with this site’s own accounts.', 'zipline' ) );
+		}
 
-		return StepResult::done( sprintf( 'Rollback complete. The site is back to how it was before importing %s. Log in with this site’s own accounts.', $source ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: %s: where the import came from: a site address or an archive name. */
+				__( 'Rollback complete. The site is back to how it was before importing %s. Log in with this site’s own accounts.', 'zipline' ),
+				$record['source']
+			)
+		);
 	}
 }

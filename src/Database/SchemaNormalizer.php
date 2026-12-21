@@ -142,7 +142,7 @@ final class SchemaNormalizer {
 		$pattern = '/^\s*CREATE\s+(?:TEMPORARY\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(`(?:[^`]|``)+`|[A-Za-z0-9_$]+)\s*\(/i';
 
 		if ( 1 !== preg_match( $pattern, $sql, $matches ) ) {
-			throw new \InvalidArgumentException( 'Not a CREATE TABLE statement.' );
+			throw new \InvalidArgumentException( __( 'Not a CREATE TABLE statement.', 'zipline' ) );
 		}
 
 		$name        = str_starts_with( $matches[1], '`' ) ? str_replace( '``', '`', substr( $matches[1], 1, -1 ) ) : $matches[1];
@@ -198,7 +198,13 @@ final class SchemaNormalizer {
 			}
 		}
 
-		throw new \InvalidArgumentException( sprintf( 'Unbalanced parentheses in CREATE TABLE %s.', $name ) );
+		throw new \InvalidArgumentException(
+			sprintf(
+				/* translators: %s: database table name. */
+				__( 'Unbalanced parentheses in CREATE TABLE %s.', 'zipline' ),
+				$name
+			)
+		);
 	}
 
 	/**
@@ -225,7 +231,15 @@ final class SchemaNormalizer {
 
 			if ( $count > 0 ) {
 				$sql        = $stripped;
-				$warnings[] = sprintf( '%s.%s: removed a default value, which %s %s does not allow on %s columns.', $table, $name, $target->name(), $target->version, strtoupper( $type ) );
+				$warnings[] = sprintf(
+					/* translators: 1: database table name, 2: column name, 3: database product, such as MySQL, 4: its version, 5: column type, such as TEXT. */
+					__( '%1$s.%2$s: removed a default value, which %3$s %4$s does not allow on %5$s columns.', 'zipline' ),
+					$table,
+					$name,
+					$target->name(),
+					$target->version,
+					strtoupper( $type )
+				);
 			}
 		}
 
@@ -252,12 +266,21 @@ final class SchemaNormalizer {
 
 		if ( $target->is_sqlite() ) {
 			if ( 'FULLTEXT' === $kind || 'SPATIAL' === $kind ) {
-				$warnings[] = sprintf( '%s: dropped a %s index, which SQLite does not support. Searches still work, just without that index.', $table, $kind );
+				$warnings[] = sprintf(
+					/* translators: 1: database table name, 2: index type, FULLTEXT or SPATIAL. */
+					__( '%1$s: dropped a %2$s index, which SQLite does not support. Searches still work, just without that index.', 'zipline' ),
+					$table,
+					$kind
+				);
 				return null;
 			}
 
 			if ( 1 === preg_match( '/\bFOREIGN\s+KEY\b/i', $definition ) ) {
-				$warnings[] = sprintf( '%s: dropped a foreign key, which the SQLite driver does not enforce.', $table );
+				$warnings[] = sprintf(
+					/* translators: %s: database table name. */
+					__( '%s: dropped a foreign key, which the SQLite driver does not enforce.', 'zipline' ),
+					$table
+				);
 				return null;
 			}
 		}
@@ -304,7 +327,15 @@ final class SchemaNormalizer {
 			$shortened       = true;
 
 			if ( 'PRIMARY' === $kind || 'UNIQUE' === $kind ) {
-				$warnings[] = sprintf( '%s: the unique index on %s now compares only the first %d characters, the most %s %s allows.', $table, $column['name'], $prefix, $target->name(), $target->version );
+				$warnings[] = sprintf(
+					/* translators: 1: database table name, 2: column name, 3: number of characters, 4: database product, such as MySQL, 5: its version. */
+					__( '%1$s: the unique index on %2$s now compares only the first %3$d characters, the most %4$s %5$s allows.', 'zipline' ),
+					$table,
+					$column['name'],
+					$prefix,
+					$target->name(),
+					$target->version
+				);
 			}
 		}
 
@@ -312,7 +343,13 @@ final class SchemaNormalizer {
 			return $definition;
 		}
 
-		$warnings[] = sprintf( '%s: shortened index prefixes to fit the 767-byte key limit of %s %s.', $table, $target->name(), $target->version );
+		$warnings[] = sprintf(
+			/* translators: 1: database table name, 2: database product, such as MySQL, 3: its version. */
+			__( '%1$s: shortened index prefixes to fit the 767-byte key limit of %2$s %3$s.', 'zipline' ),
+			$table,
+			$target->name(),
+			$target->version
+		);
 
 		return substr( $definition, 0, $open + 1 ) . implode( ', ', $parts ) . substr( $definition, $close );
 	}
@@ -336,11 +373,20 @@ final class SchemaNormalizer {
 		}
 
 		if ( null !== $engine && 'innodb' !== strtolower( $engine ) && ! $target->is_sqlite() ) {
-			$warnings[] = sprintf( '%s: converted from ENGINE=%s to InnoDB.', $table, $engine );
+			$warnings[] = sprintf(
+				/* translators: 1: database table name, 2: storage engine name, such as MyISAM. */
+				__( '%1$s: converted from ENGINE=%2$s to InnoDB.', 'zipline' ),
+				$table,
+				$engine
+			);
 		}
 
 		if ( 1 === preg_match( '/\bPARTITION\s+BY\b/i', $options ) ) {
-			$warnings[] = sprintf( '%s: removed table partitioning; the data is kept in one partition.', $table );
+			$warnings[] = sprintf(
+				/* translators: %s: database table name. */
+				__( '%s: removed table partitioning; the data is kept in one partition.', 'zipline' ),
+				$table
+			);
 		}
 
 		if ( null !== $charset ) {
@@ -351,7 +397,15 @@ final class SchemaNormalizer {
 			$mapped = self::map_collation( $collation, $target );
 
 			if ( strtolower( $collation ) !== $mapped && ! str_starts_with( strtolower( $collation ), 'utf8mb3_' ) ) {
-				$warnings[] = sprintf( '%s: collation %s is not available on %s %s; using %s.', $table, strtolower( $collation ), $target->name(), $target->version, $mapped );
+				$warnings[] = sprintf(
+					/* translators: 1: database table name, 2: collation name, 3: database product, such as MySQL, 4: its version, 5: collation used instead. */
+					__( '%1$s: collation %2$s is not available on %3$s %4$s; using %5$s.', 'zipline' ),
+					$table,
+					strtolower( $collation ),
+					$target->name(),
+					$target->version,
+					$mapped
+				);
 			}
 
 			$output[] = 'COLLATE=' . $mapped;
@@ -389,7 +443,15 @@ final class SchemaNormalizer {
 				$mapped = self::map_collation( $m[3], $target );
 
 				if ( strtolower( $m[3] ) !== $mapped && ! str_starts_with( strtolower( $m[3] ), 'utf8mb3_' ) ) {
-					$warnings[] = sprintf( '%s: collation %s is not available on %s %s; using %s.', $table, strtolower( $m[3] ), $target->name(), $target->version, $mapped );
+					$warnings[] = sprintf(
+						/* translators: 1: database table name, 2: collation name, 3: database product, such as MySQL, 4: its version, 5: collation used instead. */
+						__( '%1$s: collation %2$s is not available on %3$s %4$s; using %5$s.', 'zipline' ),
+						$table,
+						strtolower( $m[3] ),
+						$target->name(),
+						$target->version,
+						$mapped
+					);
 				}
 
 				return $m[1] . $m[2] . $mapped;

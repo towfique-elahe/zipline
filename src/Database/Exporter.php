@@ -126,7 +126,13 @@ final class Exporter {
 		}
 
 		if ( false === file_put_contents( $path, $header ) ) {
-			throw new ExportException( sprintf( 'Cannot write the export file %s.', $path ) );
+			throw new ExportException(
+				sprintf(
+					/* translators: %s: file path. */
+					__( 'Cannot write the export file %s.', 'zipline' ),
+					$path
+				)
+			);
 		}
 
 		return array(
@@ -186,13 +192,19 @@ final class Exporter {
 		$handle = fopen( $cursor['path'], 'c+b' );
 
 		if ( false === $handle ) {
-			throw new ExportException( sprintf( 'Cannot open the export file %s.', $cursor['path'] ) );
+			throw new ExportException(
+				sprintf(
+					/* translators: %s: file path. */
+					__( 'Cannot open the export file %s.', 'zipline' ),
+					$cursor['path']
+				)
+			);
 		}
 
 		try {
 			// Drop anything a previous, interrupted step wrote after the last completed batch.
 			if ( ! ftruncate( $handle, $cursor['bytes'] ) || 0 !== fseek( $handle, $cursor['bytes'] ) ) {
-				throw new ExportException( 'Cannot rewind the export file to the last completed batch.' );
+				throw new ExportException( __( 'Cannot rewind the export file to the last completed batch.', 'zipline' ) );
 			}
 
 			do {
@@ -319,7 +331,14 @@ final class Exporter {
 		$rows = $wpdb->get_results( $sql, ARRAY_N ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Built from escaped identifiers and RowEscaper literals.
 
 		if ( '' !== $wpdb->last_error || ! is_array( $rows ) ) {
-			throw new ExportException( sprintf( 'Reading rows of %s failed: %s', $table, $wpdb->last_error ) );
+			throw new ExportException(
+				sprintf(
+					/* translators: 1: database table name, 2: database error message. */
+					__( 'Reading rows of %1$s failed: %2$s', 'zipline' ),
+					$table,
+					$wpdb->last_error
+				)
+			);
 		}
 
 		$wpdb->flush();
@@ -423,7 +442,13 @@ final class Exporter {
 		$rows = $wpdb->get_results( 'SHOW FULL TABLES', ARRAY_N ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live table list.
 
 		if ( '' !== $wpdb->last_error || ! is_array( $rows ) ) {
-			throw new ExportException( 'Listing the database tables failed: ' . $wpdb->last_error );
+			throw new ExportException(
+				sprintf(
+					/* translators: %s: database error message. */
+					__( 'Listing the database tables failed: %s', 'zipline' ),
+					$wpdb->last_error
+				)
+			);
 		}
 
 		$tables   = array();
@@ -445,7 +470,12 @@ final class Exporter {
 			}
 
 			if ( 'BASE TABLE' !== $type ) {
-				$warnings[] = sprintf( '%s is a %s, not a table; Zipline 1.0 does not export views.', $name, strtolower( $type ) );
+				$warnings[] = sprintf(
+					/* translators: 1: database table name, 2: its type as the database reports it, such as "view". */
+					__( '%1$s is a %2$s, not a table; Zipline 1.0 does not export views.', 'zipline' ),
+					$name,
+					strtolower( $type )
+				);
 				continue;
 			}
 
@@ -469,7 +499,14 @@ final class Exporter {
 		$row = $wpdb->get_row( 'SHOW CREATE TABLE ' . RowEscaper::identifier( $table ), ARRAY_N ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Escaped identifier.
 
 		if ( '' !== $wpdb->last_error || ! is_array( $row ) || ! isset( $row[1] ) ) {
-			throw new ExportException( sprintf( 'Reading the structure of %s failed: %s', $table, $wpdb->last_error ) );
+			throw new ExportException(
+				sprintf(
+					/* translators: 1: database table name, 2: database error message. */
+					__( 'Reading the structure of %1$s failed: %2$s', 'zipline' ),
+					$table,
+					$wpdb->last_error
+				)
+			);
 		}
 
 		return rtrim( (string) $row[1], "; \n" );
@@ -490,7 +527,14 @@ final class Exporter {
 		$keys   = $wpdb->get_results( 'SHOW KEYS FROM ' . RowEscaper::identifier( $table ) . " WHERE Key_name = 'PRIMARY'", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Escaped identifier.
 
 		if ( '' !== $wpdb->last_error || ! is_array( $fields ) || ! is_array( $keys ) ) {
-			throw new ExportException( sprintf( 'Describing %s failed: %s', $table, $wpdb->last_error ) );
+			throw new ExportException(
+				sprintf(
+					/* translators: 1: database table name, 2: database error message. */
+					__( 'Describing %1$s failed: %2$s', 'zipline' ),
+					$table,
+					$wpdb->last_error
+				)
+			);
 		}
 
 		$columns   = array();
@@ -553,7 +597,7 @@ final class Exporter {
 		$length = strlen( $data );
 
 		if ( fwrite( $handle, $data ) !== $length ) {
-			throw new ExportException( 'Writing the export file failed. The disk may be full.' );
+			throw new ExportException( __( 'Writing the export file failed. The disk may be full.', 'zipline' ) );
 		}
 
 		return $length;
@@ -570,7 +614,7 @@ final class Exporter {
 		$position = ftell( $handle );
 
 		if ( false === $position ) {
-			throw new ExportException( 'Cannot read the export file position.' );
+			throw new ExportException( __( 'Cannot read the export file position.', 'zipline' ) );
 		}
 
 		return $position;

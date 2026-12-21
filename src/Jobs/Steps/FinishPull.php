@@ -41,7 +41,7 @@ final class FinishPull extends AbstractStep {
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
 		$archive = (string) $job->option( 'archive', '' );
 		$keep    = (bool) $job->option( 'keep_archive', false );
-		$where   = (string) ( $job->state( ConnectRemote::NAME )['home'] ?? 'the other site' );
+		$where   = $job->state( ConnectRemote::NAME )['home'] ?? null;
 
 		if ( ! $keep && '' !== $archive ) {
 			self::remove( $archive );
@@ -49,6 +49,16 @@ final class FinishPull extends AbstractStep {
 
 		$job->set_state( self::NAME, array( 'kept' => $keep && is_file( $archive ) ) );
 
-		return StepResult::done( sprintf( 'Pulled %s into this site. Log in with that site’s user names and passwords.', $where ) );
+		if ( null === $where ) {
+			return StepResult::done( __( 'Pulled the other site into this site. Log in with that site’s user names and passwords.', 'zipline' ) );
+		}
+
+		return StepResult::done(
+			sprintf(
+				/* translators: %s: the other site's address. */
+				__( 'Pulled %s into this site. Log in with that site’s user names and passwords.', 'zipline' ),
+				(string) $where
+			)
+		);
 	}
 }

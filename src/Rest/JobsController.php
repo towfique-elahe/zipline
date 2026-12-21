@@ -422,8 +422,12 @@ final class JobsController extends \WP_REST_Controller {
 		if ( null !== $active ) {
 			return self::error(
 				'zipline_job_active',
-				/* translators: 1: job type, such as "export", 2: job ID. */
-				sprintf( __( 'Another %1$s is still in progress (%2$s). Finish or cancel it first.', 'zipline' ), $active->type(), $active->id() ),
+				sprintf(
+					/* translators: 1: job type, such as export or pull, 2: job ID. */
+					__( 'Another %1$s is still in progress (%2$s). Finish or cancel it first.', 'zipline' ),
+					Pipelines::label( $active->type() ),
+					$active->id()
+				),
 				409,
 				array( 'job' => $active->id() )
 			);

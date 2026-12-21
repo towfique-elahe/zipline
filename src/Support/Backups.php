@@ -38,7 +38,7 @@ final class Backups {
 	 */
 	public static function snapshot( string $job_id ): FileSnapshot {
 		if ( 1 !== preg_match( Job::ID_PATTERN, $job_id ) ) {
-			throw new \InvalidArgumentException( 'Invalid job ID.' );
+			throw new \InvalidArgumentException( __( 'Invalid job ID.', 'zipline' ) );
 		}
 
 		return new FileSnapshot( Storage::path( 'backups/' . $job_id ) );
@@ -115,15 +115,27 @@ final class Backups {
 		$records = SwapRecords::all();
 
 		if ( ! isset( $records[ $prefix ] ) ) {
-			return sprintf( 'There is no backup %s to roll back to.', $prefix );
+			return sprintf(
+				/* translators: %s: backup name (a table prefix). */
+				__( 'There is no backup %s to roll back to.', 'zipline' ),
+				$prefix
+			);
 		}
 
 		if ( array_key_first( $records ) !== $prefix ) {
-			return sprintf( 'Only the newest backup can be rolled back to; %s is older. Roll back the later import first.', $prefix );
+			return sprintf(
+				/* translators: %s: backup name (a table prefix). */
+				__( 'Only the newest backup can be rolled back to; %s is older. Roll back the later import first.', 'zipline' ),
+				$prefix
+			);
 		}
 
 		if ( array() === $target->tables_with_prefix( $prefix ) ) {
-			return sprintf( 'The database tables of backup %s are gone, so it cannot be restored.', $prefix );
+			return sprintf(
+				/* translators: %s: backup name (a table prefix). */
+				__( 'The database tables of backup %s are gone, so it cannot be restored.', 'zipline' ),
+				$prefix
+			);
 		}
 
 		return null;

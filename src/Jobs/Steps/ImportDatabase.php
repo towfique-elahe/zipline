@@ -52,7 +52,13 @@ final class ImportDatabase extends AbstractStep {
 			// job's prefix but no cursor: start those over.
 			$leftover = Importer::discard_prefix( self::temp_prefix( $job ), $target );
 			if ( $leftover > 0 ) {
-				$log->info( sprintf( 'Removed %d tables left by an interrupted run; starting the database import over.', $leftover ) );
+				$log->info(
+					sprintf(
+						/* translators: %d: number of tables. */
+						_n( 'Removed %d table left by an interrupted run; starting the database import over.', 'Removed %d tables left by an interrupted run; starting the database import over.', $leftover, 'zipline' ),
+						$leftover
+					)
+				);
 			}
 
 			$manifest = ValidateArchive::manifest( $job );
@@ -76,14 +82,28 @@ final class ImportDatabase extends AbstractStep {
 		$job->set_state( self::NAME, $cursor );
 
 		if ( ! $cursor['done'] ) {
-			return StepResult::more( Importer::progress( $cursor ), sprintf( 'Importing the database: %d%%', (int) floor( Importer::progress( $cursor ) * 100 ) ) );
+			return StepResult::more(
+				Importer::progress( $cursor ),
+				sprintf(
+					/* translators: %d: percentage done. */
+					__( 'Importing the database: %d%%', 'zipline' ),
+					(int) floor( Importer::progress( $cursor ) * 100 )
+				)
+			);
 		}
 
 		foreach ( $cursor['warnings'] as $warning ) {
 			$log->warning( $warning );
 		}
 
-		return StepResult::done( sprintf( 'Imported %d tables and %s rows into temporary tables.', count( $cursor['tables'] ), number_format( array_sum( $cursor['rows'] ) ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: number of tables, 2: number of rows. */
+				_n( 'Imported %1$d table and %2$s rows into temporary tables.', 'Imported %1$d tables and %2$s rows into temporary tables.', count( $cursor['tables'] ), 'zipline' ),
+				count( $cursor['tables'] ),
+				number_format_i18n( array_sum( $cursor['rows'] ) )
+			)
+		);
 	}
 
 	/**
@@ -99,7 +119,7 @@ final class ImportDatabase extends AbstractStep {
 
 		// By prefix, not cursor: a run killed before saving its cursor left tables too.
 		if ( Importer::discard_prefix( self::temp_prefix( $job ), Targets::current() ) > 0 ) {
-			$log->info( 'Removed the temporary tables.' );
+			$log->info( __( 'Removed the temporary tables.', 'zipline' ) );
 		}
 	}
 

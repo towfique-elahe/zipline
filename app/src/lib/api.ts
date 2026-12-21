@@ -1,3 +1,5 @@
+import { __, sprintf } from "@wordpress/i18n"
+
 import { config } from "@/lib/config"
 
 /** An error response from Zipline's REST API (a WP_Error). */
@@ -69,7 +71,8 @@ export async function apiFetch<T>(
     ? { [JOB_TOKEN_HEADER]: jobToken }
     : { "X-WP-Nonce": config.nonce }
 
-  const response = await fetch(apiUrl(path, params), {
+  // _locale=user: WordPress answers in the admin's language, not the site's.
+  const response = await fetch(apiUrl(path, { _locale: "user", ...params }), {
     ...rest,
     credentials: "same-origin",
     cache: "no-store",
@@ -93,7 +96,12 @@ export async function apiFetch<T>(
     }
 
     throw new ApiError(
-      error.message ?? `The request failed with status ${response.status}.`,
+      error.message ??
+        sprintf(
+          /* translators: %d: an HTTP status code, such as 500. */
+          __("The request failed with status %d.", "zipline"),
+          response.status
+        ),
       response.status,
       error.code ?? "unknown_error",
       error.data ?? {}

@@ -115,7 +115,7 @@ final class Runner {
 	 */
 	public function tick( string $id, ?float $deadline = null ): Job {
 		if ( ! $this->lock->acquire() ) {
-			throw new JobBusyException( 'Another request is working on this job. Try again in a moment.' );
+			throw new JobBusyException( __( 'Another request is working on this job. Try again in a moment.', 'zipline' ) );
 		}
 
 		try {
@@ -132,7 +132,14 @@ final class Runner {
 
 			if ( Job::QUEUED === $job->status() ) {
 				$job->start();
-				$log->info( sprintf( 'Started %s job %s.', $job->type(), $job->id() ) );
+				$log->info(
+					sprintf(
+						/* translators: 1: job type, such as export or pull, 2: job ID. */
+						__( 'Started %1$s job %2$s.', 'zipline' ),
+						Pipelines::label( $job->type() ),
+						$job->id()
+					)
+				);
 			}
 
 			// The lock is free, so whichever request marked this slice is gone.
@@ -254,20 +261,32 @@ final class Runner {
 	 */
 	public static function crash_reason( string $fatal ): string {
 		if ( 1 === preg_match( '/Allowed memory size of (\d+) bytes exhausted/', $fatal, $match ) ) {
-			return sprintf( 'PHP ran out of memory (memory_limit is %dM).', intdiv( (int) $match[1], 1048576 ) );
+			return sprintf(
+				/* translators: %d: PHP's memory_limit in megabytes. */
+				__( 'PHP ran out of memory (memory_limit is %dM).', 'zipline' ),
+				intdiv( (int) $match[1], 1048576 )
+			);
 		}
 
 		if ( 1 === preg_match( '/Maximum execution time of (\d+) seconds? exceeded/', $fatal, $match ) ) {
-			return sprintf( 'PHP’s time limit stopped the request (max_execution_time is %d seconds).', (int) $match[1] );
+			return sprintf(
+				/* translators: %d: PHP's max_execution_time in seconds. */
+				_n( 'PHP’s time limit stopped the request (max_execution_time is %d second).', 'PHP’s time limit stopped the request (max_execution_time is %d seconds).', (int) $match[1], 'zipline' ),
+				(int) $match[1]
+			);
 		}
 
 		$line = trim( (string) strtok( trim( $fatal ), "\n" ) );
 
 		if ( '' !== $line ) {
-			return 'PHP stopped with an error: ' . self::sentence( mb_strimwidth( $line, 0, 300, '…' ) );
+			return sprintf(
+				/* translators: %s: PHP's error message, in English. */
+				__( 'PHP stopped with an error: %s', 'zipline' ),
+				self::sentence( mb_strimwidth( $line, 0, 300, '…' ) )
+			);
 		}
 
-		return 'The server stopped the request before the step could save its progress (a time or memory limit, or a restart).';
+		return __( 'The server stopped the request before the step could save its progress (a time or memory limit, or a restart).', 'zipline' );
 	}
 
 	/**
@@ -289,7 +308,16 @@ final class Runner {
 		$step = $this->steps[ $name ] ?? null;
 
 		if ( null === $step ) {
-			return $this->stop( $job, $log, false, sprintf( 'This version of Zipline cannot run the step "%s".', $name ) );
+			return $this->stop(
+				$job,
+				$log,
+				false,
+				sprintf(
+					/* translators: %s: step name. */
+					__( 'This version of Zipline cannot run the step "%s".', 'zipline' ),
+					$name
+				)
+			);
 		}
 
 		$job->begin_slice();
@@ -300,7 +328,14 @@ final class Runner {
 			$result = $step->run( $job, $deadline, $log );
 		} catch ( FatalStepException $e ) {
 			$job->end_slice();
-			$log->error( sprintf( '%s failed: %s', $name, $e->getMessage() ) );
+			$log->error(
+				sprintf(
+					/* translators: 1: step name, such as archive, 2: what went wrong. */
+					__( '%1$s failed: %2$s', 'zipline' ),
+					$name,
+					$e->getMessage()
+				)
+			);
 
 			return $this->stop( $job, $log, false, $e->getMessage() );
 		} catch ( \Throwable $e ) {
@@ -315,12 +350,19 @@ final class Runner {
 		$job->report( $result->progress, $result->message );
 
 		if ( $result->done ) {
-			$log->info( sprintf( '%s: %s', $name, $result->message ) );
+			$log->info(
+				sprintf(
+					/* translators: 1: step name, such as archive, 2: what the step did. */
+					__( '%1$s: %2$s', 'zipline' ),
+					$name,
+					$result->message
+				)
+			);
 			$job->advance();
 			$this->end_request = $step instanceof EndsRequest;
 
 			if ( Job::DONE === $job->status() ) {
-				$log->info( 'Job finished.' );
+				$log->info( __( 'Job finished.', 'zipline' ) );
 			}
 		}
 
@@ -361,17 +403,35 @@ final class Runner {
 	 */
 	private function failed( Job $job, Logger $log, string $step, string $reason, bool $crashed ): Job {
 		$attempt = $job->attempts() + 1;
-		$what    = $crashed ? 'was interrupted' : 'failed';
 		$delay   = min( self::MAX_BACKOFF_SECONDS, $this->backoff * 2 ** ( $attempt - 1 ) );
 
 		$job->record_failure( $reason, $delay );
 
 		if ( $attempt >= self::MAX_ATTEMPTS ) {
-			$log->error( sprintf( '%s %s (attempt %d of %d): %s', $step, $what, $attempt, self::MAX_ATTEMPTS, $reason ) );
+			$log->error(
+				$crashed
+					? sprintf(
+						/* translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong. */
+						__( '%1$s was interrupted (attempt %2$d of %3$d): %4$s', 'zipline' ),
+						$step,
+						$attempt,
+						self::MAX_ATTEMPTS,
+						$reason
+					)
+					: sprintf(
+						/* translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong. */
+						__( '%1$s failed (attempt %2$d of %3$d): %4$s', 'zipline' ),
+						$step,
+						$attempt,
+						self::MAX_ATTEMPTS,
+						$reason
+					)
+			);
 
 			$error = $crashed
 				? sprintf(
-					'The server stopped Zipline’s requests %d times in a row during the %s step, even with smaller batches. %s Ask your host to raise PHP’s memory_limit or max_execution_time, or run the migration with WP-CLI (wp zipline), which has no time limit.',
+					/* translators: 1: number of attempts, 2: step name, such as archive, 3: why the server stopped, as a sentence. */
+					__( 'The server stopped Zipline’s requests %1$d times in a row during the %2$s step, even with smaller batches. %3$s Ask your host to raise PHP’s memory_limit or max_execution_time, or run the migration with WP-CLI (wp zipline), which has no time limit.', 'zipline' ),
 					$attempt,
 					$step,
 					self::sentence( $reason )
@@ -381,17 +441,24 @@ final class Runner {
 			return $this->stop( $job, $log, false, $error );
 		}
 
-		$log->warning(
-			sprintf(
-				'%s %s (attempt %d of %d): %s Trying again%s with smaller batches.',
-				$step,
-				$what,
-				$attempt,
-				self::MAX_ATTEMPTS,
-				self::sentence( $reason ),
-				$delay > 0 ? sprintf( ' in %s s', (string) round( $delay, 1 ) ) : ''
-			)
-		);
+		$seconds = round( $delay, 1 );
+		$args    = array( $step, $attempt, self::MAX_ATTEMPTS, self::sentence( $reason ), number_format_i18n( $seconds, fmod( $seconds, 1.0 ) > 0 ? 1 : 0 ) );
+
+		if ( $crashed && $delay > 0 ) {
+			/* translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence, 5: number of seconds. */
+			$message = __( '%1$s was interrupted (attempt %2$d of %3$d): %4$s Trying again in %5$s s with smaller batches.', 'zipline' );
+		} elseif ( $crashed ) {
+			/* translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence. */
+			$message = __( '%1$s was interrupted (attempt %2$d of %3$d): %4$s Trying again with smaller batches.', 'zipline' );
+		} elseif ( $delay > 0 ) {
+			/* translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence, 5: number of seconds. */
+			$message = __( '%1$s failed (attempt %2$d of %3$d): %4$s Trying again in %5$s s with smaller batches.', 'zipline' );
+		} else {
+			/* translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence. */
+			$message = __( '%1$s failed (attempt %2$d of %3$d): %4$s Trying again with smaller batches.', 'zipline' );
+		}
+
+		$log->warning( vsprintf( $message, $args ) );
 
 		return $job;
 	}
@@ -416,16 +483,29 @@ final class Runner {
 			try {
 				$step->cleanup( $job, $log );
 			} catch ( \Throwable $e ) {
-				$log->warning( sprintf( 'Cleaning up after %s failed: %s', $step->name(), $e->getMessage() ) );
+				$log->warning(
+					sprintf(
+						/* translators: 1: step name, such as archive, 2: what went wrong. */
+						__( 'Cleaning up after %1$s failed: %2$s', 'zipline' ),
+						$step->name(),
+						$e->getMessage()
+					)
+				);
 			}
 		}
 
 		if ( $cancelled ) {
 			$job->cancel();
-			$log->info( 'Job cancelled.' );
+			$log->info( __( 'Job cancelled.', 'zipline' ) );
 		} else {
 			$job->fail( $error );
-			$log->error( 'Job failed: ' . $error );
+			$log->error(
+				sprintf(
+					/* translators: %s: what went wrong. */
+					__( 'Job failed: %s', 'zipline' ),
+					$error
+				)
+			);
 		}
 
 		$this->store->save( $job );

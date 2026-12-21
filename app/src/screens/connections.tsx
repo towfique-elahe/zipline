@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { __, _n, _x, sprintf } from "@wordpress/i18n"
 import {
   AlertCircleIcon,
   ArrowDownToLineIcon,
@@ -80,7 +81,7 @@ import {
   createSiteKey,
   getSiteKey,
   host,
-  KEY_LIFETIMES,
+  keyLifetimes,
   listConnections,
   needsFileFallback,
   removeConnection,
@@ -89,8 +90,10 @@ import {
   type CheckedConnection,
   type Connection,
   type CreatedSiteKey,
+  type SiteKeyStatus,
 } from "@/lib/connections"
-import { formatBytes, formatRelativeTime } from "@/lib/format"
+import { formatBytes, formatNumber, formatRelativeTime } from "@/lib/format"
+import { interpolate } from "@/lib/interpolate"
 import { routeHref, screenHref } from "@/lib/router"
 
 /**
@@ -122,9 +125,11 @@ function ConnectedSites() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sites you can push to and pull from</CardTitle>
+        <CardTitle>
+          {__("Sites you can push to and pull from", "zipline")}
+        </CardTitle>
         <CardDescription>
-          Each one was added with that site’s connection key.
+          {__("Each one was added with that site’s connection key.", "zipline")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -133,7 +138,9 @@ function ConnectedSites() {
         ) : connections.isError ? (
           <Alert variant="destructive">
             <AlertCircleIcon />
-            <AlertTitle>Couldn’t load the connections</AlertTitle>
+            <AlertTitle>
+              {__("Couldn’t load the connections", "zipline")}
+            </AlertTitle>
             <AlertDescription>{connections.error.message}</AlertDescription>
           </Alert>
         ) : connections.data.length === 0 ? (
@@ -142,10 +149,12 @@ function ConnectedSites() {
               <EmptyMedia variant="icon">
                 <PlugIcon />
               </EmptyMedia>
-              <EmptyTitle>No sites yet</EmptyTitle>
+              <EmptyTitle>{__("No sites yet", "zipline")}</EmptyTitle>
               <EmptyDescription>
-                Create a key on the other site’s Connections screen, then add it
-                below.
+                {__(
+                  "Create a key on the other site’s Connections screen, then add it below.",
+                  "zipline"
+                )}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -175,6 +184,34 @@ function ConnectedSite({ connection }: { connection: Connection }) {
   })
   const name = connectionName(connection)
   const home = connection.site.home || connection.api
+  // Separate facts, each complete on its own, shown in one line.
+  const facts = [
+    connection.checked
+      ? sprintf(
+          /* translators: %s: a relative time, such as "3 minutes ago". */
+          __("Last checked %s", "zipline"),
+          formatRelativeTime(connection.checked)
+        )
+      : __("Not checked yet", "zipline"),
+    connection.site.wordpress &&
+      sprintf(
+        /* translators: %s: a WordPress version number. */
+        __("WordPress %s", "zipline"),
+        connection.site.wordpress
+      ),
+    connection.site.php &&
+      sprintf(
+        /* translators: %s: a PHP version number. */
+        __("PHP %s", "zipline"),
+        connection.site.php
+      ),
+    connection.expires &&
+      sprintf(
+        /* translators: %s: a relative time, such as "in 3 days". */
+        __("key expires %s", "zipline"),
+        formatRelativeTime(connection.expires)
+      ),
+  ].filter(Boolean)
 
   return (
     <li className="flex flex-col gap-3 rounded-xl bg-muted p-4">
@@ -198,12 +235,18 @@ function ConnectedSite({ connection }: { connection: Connection }) {
             </Badge>
           )}
           {connection.site.zipline && (
-            <Badge variant="outline">Zipline {connection.site.zipline}</Badge>
+            <Badge variant="outline">
+              {sprintf(
+                /* translators: %s: a Zipline version number. */
+                __("Zipline %s", "zipline"),
+                connection.site.zipline
+              )}
+            </Badge>
           )}
           {!connection.secure && (
             <Badge variant="outline">
               <LockOpenIcon data-icon="inline-start" />
-              Not encrypted
+              {__("Not encrypted", "zipline")}
             </Badge>
           )}
         </div>
@@ -223,7 +266,7 @@ function ConnectedSite({ connection }: { connection: Connection }) {
           }
         >
           <ArrowUpFromLineIcon data-icon="inline-start" />
-          Push here
+          {__("Push here", "zipline")}
         </Button>
         <Button
           size="sm"
@@ -239,7 +282,7 @@ function ConnectedSite({ connection }: { connection: Connection }) {
           }
         >
           <ArrowDownToLineIcon data-icon="inline-start" />
-          Pull from here
+          {__("Pull from here", "zipline")}
         </Button>
         <Button
           size="sm"
@@ -252,7 +295,7 @@ function ConnectedSite({ connection }: { connection: Connection }) {
           ) : (
             <RefreshCwIcon data-icon="inline-start" />
           )}
-          Check
+          {_x("Check", "verb", "zipline")}
         </Button>
         <AlertDialog>
           <AlertDialogTrigger
@@ -264,44 +307,44 @@ function ConnectedSite({ connection }: { connection: Connection }) {
                 disabled={remove.isPending}
               >
                 <Trash2Icon data-icon="inline-start" />
-                Remove
+                {__("Remove", "zipline")}
               </Button>
             }
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
+              <AlertDialogTitle>
+                {sprintf(
+                  /* translators: %s: the connected site's name. */
+                  __("Remove %s?", "zipline"),
+                  name
+                )}
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                This site forgets the key, so it can no longer push to or pull
-                from {host(home)}. The other site isn’t changed: to stop every
-                site from connecting, revoke the key there.
+                {sprintf(
+                  /* translators: %s: the connected site's host name, such as example.com. */
+                  __(
+                    "This site forgets the key, so it can no longer push to or pull from %s. The other site isn’t changed: to stop every site from connecting, revoke the key there.",
+                    "zipline"
+                  ),
+                  host(home)
+                )}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Keep it</AlertDialogCancel>
+              <AlertDialogCancel>{__("Keep it", "zipline")}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
                 onClick={() => remove.mutate()}
               >
-                Remove
+                {__("Remove", "zipline")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        {connection.checked
-          ? `Last checked ${formatRelativeTime(connection.checked)}`
-          : "Not checked yet"}
-        {connection.site.wordpress
-          ? ` · WordPress ${connection.site.wordpress}`
-          : ""}
-        {connection.site.php ? ` · PHP ${connection.site.php}` : ""}
-        {connection.expires
-          ? ` · key expires ${formatRelativeTime(connection.expires)}`
-          : ""}
-      </p>
+      <p className="text-xs text-muted-foreground">{facts.join(" · ")}</p>
 
       {check.isSuccess && <CheckResult checked={check.data} />}
       {check.isSuccess && (
@@ -324,37 +367,114 @@ function ConnectedSite({ connection }: { connection: Connection }) {
 function CheckResult({ checked }: { checked: CheckedConnection }) {
   const { handshake } = checked
   const skew = Math.abs(handshake.clockOffset)
+  const minutes = Math.round(skew / 60)
+  const name = handshake.site?.name || host(checked.api)
 
   return (
     <Alert>
       <CircleCheckIcon />
-      <AlertTitle>Connected</AlertTitle>
+      <AlertTitle>{__("Connected", "zipline")}</AlertTitle>
       <AlertDescription>
         <p>
-          {handshake.site?.name || host(checked.api)} answered with a valid
-          signature
-          {handshake.engine ? ` and runs ${handshake.engine.label}` : ""}.
+          {handshake.engine
+            ? sprintf(
+                /* translators: 1: the other site's name, 2: its database, such as MySQL 8.0. */
+                __(
+                  "%1$s answered with a valid signature and runs %2$s.",
+                  "zipline"
+                ),
+                name,
+                handshake.engine.label
+              )
+            : sprintf(
+                /* translators: %s: the other site's name. */
+                __("%s answered with a valid signature.", "zipline"),
+                name
+              )}
           {handshake.storage?.free !== null &&
-          handshake.storage?.free !== undefined
-            ? ` ${formatBytes(handshake.storage.free)} of disk space is free there.`
-            : ""}
+            handshake.storage?.free !== undefined &&
+            " " +
+              sprintf(
+                /* translators: %s: an amount of disk space, such as 12 GB. */
+                __("%s of disk space is free there.", "zipline"),
+                formatBytes(handshake.storage.free)
+              )}
         </p>
-        {handshake.job && (
-          <p>
-            It is busy with a {handshake.job.type} right now; wait for it to
-            finish before pushing or pulling.
-          </p>
-        )}
+        {handshake.job && <p>{busyThere(handshake.job.type)}</p>}
         {skew > 60 && (
           <p>
-            Its clock is {Math.round(skew / 60)} minutes{" "}
-            {handshake.clockOffset > 0 ? "ahead of" : "behind"} this one.
-            Zipline allows for it, but check the time settings on both.
+            {handshake.clockOffset > 0
+              ? sprintf(
+                  /* translators: %s: a number of minutes. */
+                  _n(
+                    "Its clock is %s minute ahead of this one. Zipline allows for it, but check the time settings on both.",
+                    "Its clock is %s minutes ahead of this one. Zipline allows for it, but check the time settings on both.",
+                    minutes,
+                    "zipline"
+                  ),
+                  formatNumber(minutes)
+                )
+              : sprintf(
+                  /* translators: %s: a number of minutes. */
+                  _n(
+                    "Its clock is %s minute behind this one. Zipline allows for it, but check the time settings on both.",
+                    "Its clock is %s minutes behind this one. Zipline allows for it, but check the time settings on both.",
+                    minutes,
+                    "zipline"
+                  ),
+                  formatNumber(minutes)
+                )}
           </p>
         )}
       </AlertDescription>
     </Alert>
   )
+}
+
+/** The other site is running a job, by its type (see JobType). */
+function busyThere(type: string): string {
+  switch (type) {
+    case "export":
+      return __(
+        "It is busy with an export right now; wait for it to finish before pushing or pulling.",
+        "zipline"
+      )
+    case "import":
+      return __(
+        "It is busy with an import right now; wait for it to finish before pushing or pulling.",
+        "zipline"
+      )
+    case "check":
+      return __(
+        "It is busy with a check right now; wait for it to finish before pushing or pulling.",
+        "zipline"
+      )
+    case "rollback":
+      return __(
+        "It is busy with a rollback right now; wait for it to finish before pushing or pulling.",
+        "zipline"
+      )
+    case "push":
+      return __(
+        "It is busy with a push right now; wait for it to finish before pushing or pulling.",
+        "zipline"
+      )
+    case "pull":
+      return __(
+        "It is busy with a pull right now; wait for it to finish before pushing or pulling.",
+        "zipline"
+      )
+    case "undo_push":
+      return __(
+        "It is busy undoing a push right now; wait for it to finish before pushing or pulling.",
+        "zipline"
+      )
+    default:
+      return __(
+        "It is busy with another job right now; wait for it to finish before pushing or pulling.",
+        "zipline"
+      )
+  }
 }
 
 /**
@@ -367,7 +487,7 @@ export function ConnectError({ error }: { error: Error }) {
   return (
     <Alert variant="destructive">
       <AlertCircleIcon />
-      <AlertTitle>Couldn’t connect</AlertTitle>
+      <AlertTitle>{__("Couldn’t connect", "zipline")}</AlertTitle>
       <AlertDescription>
         <p>{error.message}</p>
         {needsFileFallback(code) && <FileFallback />}
@@ -380,9 +500,16 @@ export function ConnectError({ error }: { error: Error }) {
 export function FileFallback() {
   return (
     <p>
-      You can still move the site with a file: on the site you’re moving,{" "}
-      <a href={routeHref("export")}>export it</a> and download the archive; then
-      on the other site, <a href={routeHref("import")}>import</a> that file.
+      {interpolate(
+        __(
+          "You can still move the site with a file: on the site you’re moving, <export>export it</export> and download the archive; then on the other site, <import>import</import> that file.",
+          "zipline"
+        ),
+        {
+          export: <a href={routeHref("export")} />,
+          import: <a href={routeHref("import")} />,
+        }
+      )}
     </p>
   )
 }
@@ -404,17 +531,19 @@ function AddSite() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Add a site</CardTitle>
+        <CardTitle>{__("Add a site", "zipline")}</CardTitle>
         <CardDescription>
-          Paste the key from the other site’s Connections screen. Zipline checks
-          it with that site before saving it.
+          {__(
+            "Paste the key from the other site’s Connections screen. Zipline checks it with that site before saving it.",
+            "zipline"
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <FieldGroup>
           <Field data-invalid={key.trim() !== "" && !looksLikeKey}>
             <FieldLabel htmlFor="zipline-connection-key">
-              Connection key
+              {__("Connection key", "zipline")}
             </FieldLabel>
             <Textarea
               id="zipline-connection-key"
@@ -429,19 +558,25 @@ function AddSite() {
             />
             <FieldDescription>
               {key.trim() !== "" && !looksLikeKey
-                ? "A Zipline key starts with zipline1_. Copy the whole key again."
-                : "Keep it private: whoever has it can replace that site."}
+                ? __(
+                    "A Zipline key starts with zipline1_. Copy the whole key again.",
+                    "zipline"
+                  )
+                : __(
+                    "Keep it private: whoever has it can replace that site.",
+                    "zipline"
+                  )}
             </FieldDescription>
           </Field>
           <Field>
             <FieldLabel htmlFor="zipline-connection-label">
-              Name (optional)
+              {__("Name (optional)", "zipline")}
             </FieldLabel>
             <Input
               id="zipline-connection-label"
               value={label}
               onChange={(event) => setLabel(event.target.value)}
-              placeholder="Live site"
+              placeholder={__("Live site", "zipline")}
               maxLength={100}
             />
           </Field>
@@ -458,26 +593,48 @@ function AddSite() {
           ) : (
             <PlugIcon data-icon="inline-start" />
           )}
-          {add.isPending ? "Checking…" : "Check and add"}
+          {add.isPending
+            ? __("Checking…", "zipline")
+            : __("Check and add", "zipline")}
         </Button>
         {add.isError && <ConnectError error={add.error} />}
         {add.isSuccess && (
           <Alert>
             <CircleCheckIcon />
-            <AlertTitle>Added {connectionName(add.data)}</AlertTitle>
+            <AlertTitle>
+              {sprintf(
+                /* translators: %s: the connected site's name. */
+                __("Added %s", "zipline"),
+                connectionName(add.data)
+              )}
+            </AlertTitle>
             <AlertDescription>
               <p>
-                {host(add.data.site.home || add.data.api)}
                 {add.data.handshake.engine
-                  ? ` runs ${add.data.handshake.engine.label}.`
-                  : "."}{" "}
-                You can push to it or pull from it now.
+                  ? sprintf(
+                      /* translators: 1: the other site's host name, such as example.com, 2: its database, such as MySQL 8.0. */
+                      __(
+                        "%1$s runs %2$s. You can push to it or pull from it now.",
+                        "zipline"
+                      ),
+                      host(add.data.site.home || add.data.api),
+                      add.data.handshake.engine.label
+                    )
+                  : sprintf(
+                      /* translators: %s: the other site's host name, such as example.com. */
+                      __(
+                        "%s. You can push to it or pull from it now.",
+                        "zipline"
+                      ),
+                      host(add.data.site.home || add.data.api)
+                    )}
               </p>
               {!add.data.secure && (
                 <p>
-                  The connection isn’t encrypted (http). Requests are signed so
-                  nobody can change them, but the site’s data could be read on
-                  the way. Use https on live sites.
+                  {__(
+                    "The connection isn’t encrypted (http). Requests are signed so nobody can change them, but the site’s data could be read on the way. Use https on live sites.",
+                    "zipline"
+                  )}
                 </p>
               )}
             </AlertDescription>
@@ -510,24 +667,27 @@ function SiteKeyCard() {
 
   const key = status.data
   const working = create.isPending || revoke.isPending
+  const lifetimes = keyLifetimes()
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>This site’s key</CardTitle>
+        <CardTitle>{__("This site’s key", "zipline")}</CardTitle>
         <CardDescription>
-          Lets another site push to this one or pull from it.
+          {__("Lets another site push to this one or pull from it.", "zipline")}
         </CardDescription>
         <CardAction>
           {key &&
             (key.exists && !key.expired ? (
               <Badge>
                 <KeyRoundIcon data-icon="inline-start" />
-                Active
+                {_x("Active", "key status", "zipline")}
               </Badge>
             ) : (
               <Badge variant="secondary">
-                {key.expired ? "Expired" : "No key"}
+                {key.expired
+                  ? _x("Expired", "key status", "zipline")
+                  : _x("No key", "key status", "zipline")}
               </Badge>
             ))}
         </CardAction>
@@ -543,31 +703,28 @@ function SiteKeyCard() {
               <CreatedKey created={created} />
             ) : key?.exists ? (
               <p className="text-sm text-muted-foreground">
-                Key {key.id}, created{" "}
-                {key.created ? formatRelativeTime(key.created) : "earlier"}
-                {key.expires
-                  ? `, ${key.expired ? "expired" : "expires"} ${formatRelativeTime(key.expires)}`
-                  : ", never expires"}
-                . For safety it was shown only once; to connect another site,
-                create a new key (the old one then stops working).
+                {keySummary(key)}{" "}
+                {__(
+                  "For safety it was shown only once; to connect another site, create a new key (the old one then stops working).",
+                  "zipline"
+                )}
               </p>
             ) : (
               <p className="text-sm text-muted-foreground">
-                No other site can connect to this one. Create a key on the site
-                you want to push to or pull from, usually the live one.
+                {__(
+                  "No other site can connect to this one. Create a key on the site you want to push to or pull from, usually the live one.",
+                  "zipline"
+                )}
               </p>
             )}
 
             <Field>
               <FieldLabel htmlFor="zipline-key-lifetime">
-                {key?.exists ? "New key" : "Key"}
+                {key?.exists ? __("New key", "zipline") : __("Key", "zipline")}
               </FieldLabel>
               <Select
                 items={Object.fromEntries(
-                  KEY_LIFETIMES.map((item) => [
-                    String(item.seconds),
-                    item.label,
-                  ])
+                  lifetimes.map((item) => [String(item.seconds), item.label])
                 )}
                 value={lifetime}
                 onValueChange={(value) => setLifetime(value as string)}
@@ -577,7 +734,7 @@ function SiteKeyCard() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    {KEY_LIFETIMES.map((item) => (
+                    {lifetimes.map((item) => (
                       <SelectItem
                         key={item.seconds}
                         value={String(item.seconds)}
@@ -609,22 +766,28 @@ function SiteKeyCard() {
                     ) : (
                       <KeyRoundIcon data-icon="inline-start" />
                     )}
-                    Create a new key
+                    {__("Create a new key", "zipline")}
                   </Button>
                 }
               />
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Replace this site’s key?</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    {__("Replace this site’s key?", "zipline")}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
-                    Sites using the current key can no longer connect until you
-                    add the new key there.
+                    {__(
+                      "Sites using the current key can no longer connect until you add the new key there.",
+                      "zipline"
+                    )}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Keep the current key</AlertDialogCancel>
+                  <AlertDialogCancel>
+                    {__("Keep the current key", "zipline")}
+                  </AlertDialogCancel>
                   <AlertDialogAction onClick={() => create.mutate()}>
-                    Create a new key
+                    {__("Create a new key", "zipline")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -634,25 +797,31 @@ function SiteKeyCard() {
                 render={
                   <Button variant="ghost" disabled={working}>
                     {revoke.isPending && <Spinner data-icon="inline-start" />}
-                    Revoke
+                    {__("Revoke", "zipline")}
                   </Button>
                 }
               />
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Revoke this site’s key?</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    {__("Revoke this site’s key?", "zipline")}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
-                    No other site can push to or pull from this one until you
-                    create a new key. A push or pull in progress stops.
+                    {__(
+                      "No other site can push to or pull from this one until you create a new key. A push or pull in progress stops.",
+                      "zipline"
+                    )}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Keep it</AlertDialogCancel>
+                  <AlertDialogCancel>
+                    {__("Keep it", "zipline")}
+                  </AlertDialogCancel>
                   <AlertDialogAction
                     variant="destructive"
                     onClick={() => revoke.mutate()}
                   >
-                    Revoke
+                    {__("Revoke", "zipline")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -668,12 +837,68 @@ function SiteKeyCard() {
             ) : (
               <KeyRoundIcon data-icon="inline-start" />
             )}
-            Create a key
+            {__("Create a key", "zipline")}
           </Button>
         )}
       </CardFooter>
     </Card>
   )
+}
+
+/** "Key ab12cd, created 3 days ago, never expires." */
+function keySummary(key: SiteKeyStatus): string {
+  const id = key.id ?? ""
+
+  if (key.created) {
+    const created = formatRelativeTime(key.created)
+
+    if (!key.expires) {
+      return sprintf(
+        /* translators: 1: the key's ID, 2: a relative time, such as "3 days ago". */
+        __("Key %1$s, created %2$s, never expires.", "zipline"),
+        id,
+        created
+      )
+    }
+
+    return key.expired
+      ? sprintf(
+          /* translators: 1: the key's ID, 2: a relative time, such as "3 days ago", 3: a relative time, such as "yesterday". */
+          __("Key %1$s, created %2$s, expired %3$s.", "zipline"),
+          id,
+          created,
+          formatRelativeTime(key.expires)
+        )
+      : sprintf(
+          /* translators: 1: the key's ID, 2: a relative time, such as "3 days ago", 3: a relative time, such as "in 30 days". */
+          __("Key %1$s, created %2$s, expires %3$s.", "zipline"),
+          id,
+          created,
+          formatRelativeTime(key.expires)
+        )
+  }
+
+  if (!key.expires) {
+    return sprintf(
+      /* translators: %s: the key's ID. */
+      __("Key %s, created earlier, never expires.", "zipline"),
+      id
+    )
+  }
+
+  return key.expired
+    ? sprintf(
+        /* translators: 1: the key's ID, 2: a relative time, such as "yesterday". */
+        __("Key %1$s, created earlier, expired %2$s.", "zipline"),
+        id,
+        formatRelativeTime(key.expires)
+      )
+    : sprintf(
+        /* translators: 1: the key's ID, 2: a relative time, such as "in 30 days". */
+        __("Key %1$s, created earlier, expires %2$s.", "zipline"),
+        id,
+        formatRelativeTime(key.expires)
+      )
 }
 
 /** The key just created, ready to copy. It is never shown again. */
@@ -697,7 +922,9 @@ function CreatedKey({ created }: { created: CreatedSiteKey }) {
 
   return (
     <Field>
-      <FieldLabel htmlFor="zipline-created-key">Copy this key now</FieldLabel>
+      <FieldLabel htmlFor="zipline-created-key">
+        {__("Copy this key now", "zipline")}
+      </FieldLabel>
       <InputGroup>
         <InputGroupTextarea
           id="zipline-created-key"
@@ -711,20 +938,27 @@ function CreatedKey({ created }: { created: CreatedSiteKey }) {
           <InputGroupButton
             className="ml-auto"
             onClick={copy}
-            aria-label={copied ? "Copied" : "Copy key"}
+            aria-label={
+              copied ? __("Copied", "zipline") : __("Copy key", "zipline")
+            }
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? __("Copied", "zipline") : __("Copy", "zipline")}
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
       <FieldDescription>
-        Paste it on the other site’s Connections screen. It’s shown only this
-        once. Whoever has it can replace this site, so don’t share it anywhere
-        else.
-        {created.expires
-          ? ` It stops working ${formatRelativeTime(created.expires)}.`
-          : ""}
+        {__(
+          "Paste it on the other site’s Connections screen. It’s shown only this once. Whoever has it can replace this site, so don’t share it anywhere else.",
+          "zipline"
+        )}
+        {created.expires &&
+          " " +
+            sprintf(
+              /* translators: %s: a relative time, such as "in 30 days". */
+              __("It stops working %s.", "zipline"),
+              formatRelativeTime(created.expires)
+            )}
       </FieldDescription>
     </Field>
   )
@@ -734,33 +968,37 @@ function HowItWorks() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>How connecting works</CardTitle>
+        <CardTitle>{__("How connecting works", "zipline")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        {(
+        {[
           [
-            [
-              "1",
-              "On the live site, create a key here.",
+            __("On the live site, create a key here.", "zipline"),
+            __(
               "The live site can be reached from anywhere, so it receives pushes and serves pulls.",
-            ],
-            [
-              "2",
-              "On your local site, add that key.",
+              "zipline"
+            ),
+          ],
+          [
+            __("On your local site, add that key.", "zipline"),
+            __(
               "A local site (such as WordPress Studio) always starts the move, so it needs no key of its own.",
-            ],
-            [
-              "3",
-              "Push or pull from the local site.",
+              "zipline"
+            ),
+          ],
+          [
+            __("Push or pull from the local site.", "zipline"),
+            __(
               "Every request is signed with the key, and each answer is checked, so nothing can be changed or replayed on the way.",
-            ],
-          ] as const
-        ).map(([number, title, text], index) => (
-          <div key={number} className="flex flex-col gap-4">
+              "zipline"
+            ),
+          ],
+        ].map(([title, text], index) => (
+          <div key={index} className="flex flex-col gap-4">
             {index > 0 && <Separator />}
             <div className="flex gap-3">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">
-                {number}
+                {formatNumber(index + 1)}
               </span>
               <div className="flex flex-col gap-1">
                 <span className="font-medium">{title}</span>

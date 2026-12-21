@@ -71,16 +71,25 @@ final class Uploads {
 	 */
 	public function create( string $name, int $size, ?int $free = null ): array {
 		if ( ! str_ends_with( strtolower( $name ), '.zipline' ) ) {
-			throw new UploadException( 'Only .zipline archives can be uploaded.', 'zipline_upload_type', 400 );
+			throw new UploadException( __( 'Only .zipline archives can be uploaded.', 'zipline' ), 'zipline_upload_type', 400 );
 		}
 
 		if ( $size <= 0 || $size > self::MAX_SIZE ) {
-			throw new UploadException( 'That file is empty or too large.', 'zipline_upload_size', 400 );
+			throw new UploadException( __( 'That file is empty or too large.', 'zipline' ), 'zipline_upload_size', 400 );
 		}
 
 		// The archive itself, then its unpacked database and files during import.
 		if ( null !== $free && $free < $size ) {
-			throw new UploadException( sprintf( 'The archive is %s, but only %s of disk space is free here.', Bytes::format( $size ), Bytes::format( $free ) ), 'zipline_upload_disk', 507 );
+			throw new UploadException(
+				sprintf(
+					/* translators: 1: size of the archive, such as 53.0 MB, 2: free disk space, such as 12.4 MB. */
+					__( 'The archive is %1$s, but only %2$s of disk space is free here.', 'zipline' ),
+					Bytes::format( $size ),
+					Bytes::format( $free )
+				),
+				'zipline_upload_disk',
+				507
+			);
 		}
 
 		$this->prune();
@@ -94,7 +103,7 @@ final class Uploads {
 		);
 
 		if ( ! is_dir( $this->dir() ) || false === file_put_contents( $this->file( $id, 'json' ), (string) wp_json_encode( $meta ) ) || false === file_put_contents( $this->file( $id, 'part' ), '' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Private storage folder.
-			throw new UploadException( 'Zipline cannot write to its storage folder.', 'zipline_storage', 500 );
+			throw new UploadException( __( 'Zipline cannot write to its storage folder.', 'zipline' ), 'zipline_storage', 500 );
 		}
 
 		return $this->status( $id );
@@ -134,34 +143,52 @@ final class Uploads {
 		$part = $this->file( $id, 'part' );
 
 		if ( ! hash_equals( hash( 'sha256', $bytes ), strtolower( $checksum ) ) ) {
-			throw new UploadException( 'This chunk was damaged on the way (its checksum does not match). Sending it again.', 'zipline_upload_checksum', 422, $offset );
+			throw new UploadException( __( 'This chunk was damaged on the way (its checksum does not match). Sending it again.', 'zipline' ), 'zipline_upload_checksum', 422, $offset );
 		}
 
 		if ( 0 === $offset && ! str_starts_with( $bytes, Format::MAGIC ) ) {
 			$this->cancel( $id );
-			throw new UploadException( sprintf( '%s is not a Zipline archive. Export the other site with Zipline and upload that file.', $meta['name'] ), 'zipline_upload_type', 415 );
+			throw new UploadException(
+				sprintf(
+					/* translators: %s: name of the uploaded file. */
+					__( '%s is not a Zipline archive. Export the other site with Zipline and upload that file.', 'zipline' ),
+					$meta['name']
+				),
+				'zipline_upload_type',
+				415
+			);
 		}
 
 		$handle = fopen( $part, 'c' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Appending chunks; WP_Filesystem cannot.
 
 		if ( false === $handle ) {
-			throw new UploadException( 'Zipline cannot write to its storage folder.', 'zipline_storage', 500 );
+			throw new UploadException( __( 'Zipline cannot write to its storage folder.', 'zipline' ), 'zipline_storage', 500 );
 		}
 
 		try {
 			// Two tabs sending the same file must not interleave.
 			if ( ! flock( $handle, LOCK_EX | LOCK_NB ) ) {
-				throw new UploadException( 'Another request is writing this upload. Try again in a moment.', 'zipline_upload_busy', 409, $offset );
+				throw new UploadException( __( 'Another request is writing this upload. Try again in a moment.', 'zipline' ), 'zipline_upload_busy', 409, $offset );
 			}
 
 			$current = (int) fstat( $handle )['size'];
 
 			if ( $offset !== $current ) {
-				throw new UploadException( sprintf( 'This chunk starts at byte %d, but the server has %d.', $offset, $current ), 'zipline_upload_offset', 409, $current );
+				throw new UploadException(
+					sprintf(
+						/* translators: 1: byte offset where the chunk starts, 2: number of bytes the server already has. */
+						__( 'This chunk starts at byte %1$d, but the server has %2$d.', 'zipline' ),
+						$offset,
+						$current
+					),
+					'zipline_upload_offset',
+					409,
+					$current
+				);
 			}
 
 			if ( '' === $bytes || $current + strlen( $bytes ) > $meta['size'] ) {
-				throw new UploadException( 'This chunk does not fit the file.', 'zipline_upload_chunk', 400, $current );
+				throw new UploadException( __( 'This chunk does not fit the file.', 'zipline' ), 'zipline_upload_chunk', 400, $current );
 			}
 
 			fseek( $handle, $current );
@@ -170,7 +197,7 @@ final class Uploads {
 
 			if ( strlen( $bytes ) !== $written ) {
 				ftruncate( $handle, $current );
-				throw new UploadException( 'The chunk could not be saved. The disk may be full.', 'zipline_upload_disk', 507, $current );
+				throw new UploadException( __( 'The chunk could not be saved. The disk may be full.', 'zipline' ), 'zipline_upload_disk', 507, $current );
 			}
 		} finally {
 			flock( $handle, LOCK_UN );
@@ -187,13 +214,21 @@ final class Uploads {
 			( new Reader( $part ) )->manifest();
 		} catch ( \Throwable $e ) {
 			$this->cancel( $id );
-			throw new UploadException( 'The upload finished, but the file is not a complete Zipline archive: ' . $e->getMessage(), 'zipline_upload_invalid', 422 );
+			throw new UploadException(
+				sprintf(
+					/* translators: %s: the reason, an error message. */
+					__( 'The upload finished, but the file is not a complete Zipline archive: %s', 'zipline' ),
+					$e->getMessage()
+				),
+				'zipline_upload_invalid',
+				422
+			);
 		}
 
 		$name = Archives::unique_name( $meta['name'], $this->root );
 
 		if ( ! rename( $part, $this->dir() . '/' . $name ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Same folder.
-			throw new UploadException( 'The upload is complete but could not be saved as an archive.', 'zipline_storage', 500 );
+			throw new UploadException( __( 'The upload is complete but could not be saved as an archive.', 'zipline' ), 'zipline_storage', 500 );
 		}
 
 		wp_delete_file( $this->file( $id, 'json' ) );
@@ -245,7 +280,7 @@ final class Uploads {
 		$meta = false === $json ? null : json_decode( $json, true );
 
 		if ( ! is_array( $meta ) || ! isset( $meta['name'], $meta['size'] ) ) {
-			throw new UploadException( 'This upload does not exist. It may have finished or expired.', 'zipline_upload_not_found', 404 );
+			throw new UploadException( __( 'This upload does not exist. It may have finished or expired.', 'zipline' ), 'zipline_upload_not_found', 404 );
 		}
 
 		return array(
@@ -270,7 +305,7 @@ final class Uploads {
 	 */
 	private function file( string $id, string $extension ): string {
 		if ( 1 !== preg_match( self::ID_PATTERN, $id ) ) {
-			throw new UploadException( 'Invalid upload ID.', 'zipline_upload_not_found', 404 );
+			throw new UploadException( __( 'Invalid upload ID.', 'zipline' ), 'zipline_upload_not_found', 404 );
 		}
 
 		return $this->dir() . '/' . $id . '.' . $extension;

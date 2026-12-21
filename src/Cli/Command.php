@@ -147,7 +147,13 @@ final class Command {
 
 		foreach ( array( 'exclude', 'include', 'structure-only' ) as $option ) {
 			if ( isset( $assoc_args[ $option ] ) ) {
-				\WP_CLI::error( sprintf( '--%s picks database tables and works with --db-only. To leave files out, use --exclude-paths.', $option ) );
+				\WP_CLI::error(
+					sprintf(
+						/* translators: %s: a command-line option name, such as exclude. */
+						__( '--%s picks database tables and works with --db-only. To leave files out, use --exclude-paths.', 'zipline' ),
+						$option
+					)
+				);
 			}
 		}
 
@@ -216,23 +222,29 @@ final class Command {
 		}
 
 		if ( isset( $assoc_args['old-url'] ) ) {
-			\WP_CLI::error( '--old-url works with --db-only. Archives record their own address.' );
+			\WP_CLI::error( __( '--old-url works with --db-only. Archives record their own address.', 'zipline' ) );
 		}
 
 		$path = realpath( $args[0] );
 
 		if ( false === $path || ! is_file( $path ) || ! is_readable( $path ) ) {
-			\WP_CLI::error( sprintf( 'Cannot read %s.', $args[0] ) );
+			\WP_CLI::error(
+				sprintf(
+					/* translators: %s: file path. */
+					__( 'Cannot read %s.', 'zipline' ),
+					$args[0]
+				)
+			);
 		}
 
 		if ( str_ends_with( strtolower( $path ), '.sql' ) ) {
-			\WP_CLI::error( 'This looks like a database dump. Import it with --db-only.' );
+			\WP_CLI::error( __( 'This looks like a database dump. Import it with --db-only.', 'zipline' ) );
 		}
 
 		$preview = ImportPreview::of( $path );
 
 		if ( empty( $preview['importable'] ) || ! isset( $preview['source'], $preview['destination'] ) ) {
-			\WP_CLI::error( (string) ( $preview['problem'] ?? 'This archive cannot be imported here.' ) );
+			\WP_CLI::error( (string) ( $preview['problem'] ?? __( 'This archive cannot be imported here.', 'zipline' ) ) );
 		}
 
 		self::print_preview( $preview );
@@ -242,7 +254,8 @@ final class Command {
 		if ( ! $dry_run ) {
 			\WP_CLI::confirm(
 				sprintf(
-					'Replace %s with the site from %s? The database is replaced (the current one is kept as a backup) and wp-content files are overwritten (not backed up).',
+					/* translators: 1: this site's address, 2: the address of the site in the archive. */
+					__( 'Replace %1$s with the site from %2$s? The database is replaced (the current one is kept as a backup) and wp-content files are overwritten (not backed up).', 'zipline' ),
 					home_url(),
 					(string) $preview['source']['home']
 				),
@@ -310,7 +323,7 @@ final class Command {
 		$format = (string) ( $assoc_args['format'] ?? 'table' );
 
 		if ( array() === $items && 'table' === $format ) {
-			\WP_CLI::log( 'No jobs.' );
+			\WP_CLI::log( __( 'No jobs.', 'zipline' ) );
 			return;
 		}
 
@@ -343,11 +356,26 @@ final class Command {
 		$job = self::find_job( $args[0] ?? null );
 
 		if ( $job->is_finished() ) {
-			\WP_CLI::log( sprintf( 'Job %s has already stopped (%s).', $job->id(), $job->status() ) );
+			\WP_CLI::log(
+				sprintf(
+					/* translators: 1: job ID, 2: job status, such as done or cancelled. */
+					__( 'Job %1$s has already stopped (%2$s).', 'zipline' ),
+					$job->id(),
+					$job->status()
+				)
+			);
 			return;
 		}
 
-		\WP_CLI::log( sprintf( 'Resuming %s job %s at "%s".', $job->type(), $job->id(), $job->current_step() ) );
+		\WP_CLI::log(
+			sprintf(
+				/* translators: 1: job type, such as export or pull, 2: job ID, 3: step name, such as archive_files. */
+				__( 'Resuming %1$s job %2$s at "%3$s".', 'zipline' ),
+				Pipelines::label( $job->type() ),
+				$job->id(),
+				$job->current_step()
+			)
+		);
 
 		$started = microtime( true );
 		self::report( self::follow( $job ), $started, null );
@@ -379,12 +407,19 @@ final class Command {
 		$job = self::find_job( $args[0] ?? null );
 
 		if ( $job->is_finished() ) {
-			\WP_CLI::log( sprintf( 'Job %s has already stopped (%s).', $job->id(), $job->status() ) );
+			\WP_CLI::log(
+				sprintf(
+					/* translators: 1: job ID, 2: job status, such as done or cancelled. */
+					__( 'Job %1$s has already stopped (%2$s).', 'zipline' ),
+					$job->id(),
+					$job->status()
+				)
+			);
 			return;
 		}
 
 		if ( null !== $job->state( SwapTables::NAME ) ) {
-			\WP_CLI::error( 'This import has already switched databases, so there is nothing to cancel. Let it finish with `wp zipline resume`, or undo it with `wp zipline rollback`.' );
+			\WP_CLI::error( __( 'This import has already switched databases, so there is nothing to cancel. Let it finish with `wp zipline resume`, or undo it with `wp zipline rollback`.', 'zipline' ) );
 		}
 
 		try {
@@ -394,9 +429,22 @@ final class Command {
 		}
 
 		if ( $job->is_finished() ) {
-			\WP_CLI::success( sprintf( 'Cancelled %s job %s and cleaned up after it.', $job->type(), $job->id() ) );
+			\WP_CLI::success(
+				sprintf(
+					/* translators: 1: job type, such as export or pull, 2: job ID. */
+					__( 'Cancelled %1$s job %2$s and cleaned up after it.', 'zipline' ),
+					Pipelines::label( $job->type() ),
+					$job->id()
+				)
+			);
 		} else {
-			\WP_CLI::success( sprintf( 'Asked the request working on %s to stop. It stops after its current piece of work.', $job->id() ) );
+			\WP_CLI::success(
+				sprintf(
+					/* translators: %s: job ID. */
+					__( 'Asked the request working on %s to stop. It stops after its current piece of work.', 'zipline' ),
+					$job->id()
+				)
+			);
 		}
 	}
 
@@ -415,7 +463,7 @@ final class Command {
 		$uploads = wp_upload_dir( null, false );
 
 		if ( ! Storage::ensure() ) {
-			\WP_CLI::error( 'Zipline cannot create its storage folder. Check that wp-content is writable.' );
+			\WP_CLI::error( __( 'Zipline cannot create its storage folder. Check that wp-content is writable.', 'zipline' ) );
 		}
 
 		try {
@@ -435,7 +483,14 @@ final class Command {
 				)
 			);
 
-			$bar  = \WP_CLI\Utils\make_progress_bar( sprintf( 'Exporting %d tables', count( $cursor['tables'] ) ), count( $cursor['tables'] ) );
+			$bar = \WP_CLI\Utils\make_progress_bar(
+				sprintf(
+					/* translators: %s: number of tables. */
+					_n( 'Exporting %s table', 'Exporting %s tables', count( $cursor['tables'] ), 'zipline' ),
+					number_format_i18n( count( $cursor['tables'] ) )
+				),
+				count( $cursor['tables'] )
+			);
 			$done = 0;
 
 			while ( ! $cursor['done'] ) {
@@ -446,7 +501,13 @@ final class Command {
 
 			$bar->finish();
 		} catch ( \Throwable $e ) {
-			\WP_CLI::error( 'Export failed: ' . $e->getMessage() );
+			\WP_CLI::error(
+				sprintf(
+					/* translators: %s: error message. */
+					__( 'Export failed: %s', 'zipline' ),
+					$e->getMessage()
+				)
+			);
 		}
 
 		foreach ( $cursor['warnings'] as $warning ) {
@@ -455,9 +516,10 @@ final class Command {
 
 		\WP_CLI::success(
 			sprintf(
-				'Exported %d tables and %s rows (%s) in %s to %s',
-				count( $cursor['tables'] ),
-				number_format( array_sum( $cursor['rows'] ) ),
+				/* translators: 1: number of tables, 2: number of rows, 3: file size, such as 12.5 MB, 4: time taken, such as 2.4s, 5: file path. */
+				__( 'Exported %1$s tables and %2$s rows (%3$s) in %4$s to %5$s', 'zipline' ),
+				number_format_i18n( count( $cursor['tables'] ) ),
+				number_format_i18n( array_sum( $cursor['rows'] ) ),
 				Bytes::format( (int) filesize( $path ), 1 ),
 				self::elapsed( $started ),
 				$path
@@ -482,7 +544,13 @@ final class Command {
 		$started = microtime( true );
 
 		if ( ! is_readable( $file ) ) {
-			\WP_CLI::error( sprintf( 'Cannot read %s.', $file ) );
+			\WP_CLI::error(
+				sprintf(
+					/* translators: %s: file path. */
+					__( 'Cannot read %s.', 'zipline' ),
+					$file
+				)
+			);
 		}
 
 		$header   = Importer::read_header( $file );
@@ -491,14 +559,37 @@ final class Command {
 		$target   = Targets::current();
 
 		if ( '' === $old_home ) {
-			\WP_CLI::error( 'This file does not record the exported site’s URL. Pass it with --old-url=<url>.' );
+			\WP_CLI::error( __( 'This file does not record the exported site’s URL. Pass it with --old-url=<url>.', 'zipline' ) );
 		}
 
-		\WP_CLI::log( sprintf( 'From: %s (%s, prefix %s)', $old_home, $header['Source engine'] ?? 'unknown engine', $header['Table prefix'] ?? '?' ) );
-		\WP_CLI::log( sprintf( 'To:   %s (%s, prefix %s)', home_url(), $target->engine()->label(), $wpdb->prefix ) );
+		\WP_CLI::log(
+			sprintf(
+				/* translators: Keep the spaces after the label: "From:" and "To:" line up. 1: site address, 2: database engine, such as MySQL 8.0, 3: table prefix, such as wp_. */
+				__( 'From: %1$s (%2$s, prefix %3$s)', 'zipline' ),
+				$old_home,
+				$header['Source engine'] ?? __( 'unknown engine', 'zipline' ),
+				$header['Table prefix'] ?? '?'
+			)
+		);
+		\WP_CLI::log(
+			sprintf(
+				/* translators: Keep the spaces after the label: "From:" and "To:" line up. 1: site address, 2: database engine, such as MySQL 8.0, 3: table prefix, such as wp_. */
+				__( 'To:   %1$s (%2$s, prefix %3$s)', 'zipline' ),
+				home_url(),
+				$target->engine()->label(),
+				$wpdb->prefix
+			)
+		);
 
 		if ( ! $dry_run ) {
-			\WP_CLI::confirm( sprintf( 'Replace the database of %s? Its current tables are kept as a backup.', home_url() ), $assoc_args );
+			\WP_CLI::confirm(
+				sprintf(
+					/* translators: %s: this site's address. */
+					__( 'Replace the database of %s? Its current tables are kept as a backup.', 'zipline' ),
+					home_url()
+				),
+				$assoc_args
+			);
 		}
 
 		$cursor  = null;
@@ -510,7 +601,14 @@ final class Command {
 
 			$renamed = PrefixRewriter::for_import( $cursor, $target );
 			if ( $renamed['options'] + $renamed['usermeta'] > 0 ) {
-				\WP_CLI::log( sprintf( 'Renamed the table prefix in %d option(s) and %d user setting(s).', $renamed['options'], $renamed['usermeta'] ) );
+				\WP_CLI::log(
+					sprintf(
+						/* translators: 1: number of options, 2: number of user settings. */
+						__( 'Renamed the table prefix in %1$s option(s) and %2$s user setting(s).', 'zipline' ),
+						number_format_i18n( $renamed['options'] ),
+						number_format_i18n( $renamed['usermeta'] )
+					)
+				);
 			}
 
 			$replace = self::run_replace( $cursor, $target, $old_home, $old_site, $header, ! empty( $assoc_args['replace-guids'] ) );
@@ -523,17 +621,18 @@ final class Command {
 				Importer::discard( $cursor, $target );
 				\WP_CLI::success(
 					sprintf(
-						'Dry run finished in %s: %d tables and %s rows would be imported, %s rows updated for the new URL. Nothing on this site changed.',
+						/* translators: 1: time taken, such as 2.4s, 2: number of tables, 3: number of rows imported, 4: number of rows updated. */
+						__( 'Dry run finished in %1$s: %2$s tables and %3$s rows would be imported, %4$s rows updated for the new URL. Nothing on this site changed.', 'zipline' ),
 						self::elapsed( $started ),
-						count( $cursor['tables'] ),
-						number_format( array_sum( $cursor['rows'] ) ),
-						number_format( array_sum( $replace['rows_changed'] ) )
+						number_format_i18n( count( $cursor['tables'] ) ),
+						number_format_i18n( array_sum( $cursor['rows'] ) ),
+						number_format_i18n( array_sum( $replace['rows_changed'] ) )
 					)
 				);
 				return;
 			}
 
-			\WP_CLI::log( 'Swapping the new tables in…' );
+			\WP_CLI::log( __( 'Swapping the new tables in…', 'zipline' ) );
 			$swap    = TableSwapper::swap( $cursor, $target, ZIPLINE_BASENAME );
 			$swapped = true;
 
@@ -544,11 +643,29 @@ final class Command {
 				try {
 					Importer::discard( $cursor, $target );
 				} catch ( \Throwable $cleanup ) {
-					\WP_CLI::warning( 'Could not remove the temporary tables: ' . $cleanup->getMessage() );
+					\WP_CLI::warning(
+						sprintf(
+							/* translators: %s: error message. */
+							__( 'Could not remove the temporary tables: %s', 'zipline' ),
+							$cleanup->getMessage()
+						)
+					);
 				}
 			}
 
-			\WP_CLI::error( ( $swapped ? 'The new database is in place, but finishing up failed: ' : 'Import failed; this site was not changed: ' ) . $e->getMessage() );
+			\WP_CLI::error(
+				$swapped
+					? sprintf(
+						/* translators: %s: error message. */
+						__( 'The new database is in place, but finishing up failed: %s', 'zipline' ),
+						$e->getMessage()
+					)
+					: sprintf(
+						/* translators: %s: error message. */
+						__( 'Import failed; this site was not changed: %s', 'zipline' ),
+						$e->getMessage()
+					)
+			);
 		}
 
 		wp_cache_flush();
@@ -556,13 +673,20 @@ final class Command {
 
 		\WP_CLI::success(
 			sprintf(
-				'Imported %d tables and %s rows in %s. Log in with a user account from the imported site.',
-				count( $cursor['tables'] ),
-				number_format( array_sum( $cursor['rows'] ) ),
+				/* translators: 1: number of tables, 2: number of rows, 3: time taken, such as 2.4s. */
+				__( 'Imported %1$s tables and %2$s rows in %3$s. Log in with a user account from the imported site.', 'zipline' ),
+				number_format_i18n( count( $cursor['tables'] ) ),
+				number_format_i18n( array_sum( $cursor['rows'] ) ),
 				self::elapsed( $started )
 			)
 		);
-		\WP_CLI::log( sprintf( 'The previous database is kept as %s*. Undo with: wp zipline rollback %s', $swap['backup_prefix'], $swap['backup_prefix'] ) );
+		\WP_CLI::log(
+			sprintf(
+				/* translators: %s: backup table prefix, such as zlb_ab12cd_. */
+				__( 'The previous database is kept as %1$s*. Undo with: wp zipline rollback %1$s', 'zipline' ),
+				$swap['backup_prefix']
+			)
+		);
 	}
 
 	/**
@@ -719,18 +843,33 @@ final class Command {
 		$result = null === $push ? array() : Pipelines::result( $push );
 
 		if ( null === $push || Pipelines::PUSH !== $push->type() || Job::DONE !== $push->status() || empty( $result['swapped'] ) || ! is_string( $result['remoteJob'] ?? null ) ) {
-			\WP_CLI::error( 'There is no finished push to undo. See: wp zipline jobs' );
+			\WP_CLI::error( __( 'There is no finished push to undo. See: wp zipline jobs', 'zipline' ) );
 		}
 
 		$connection = (string) $push->option( 'connection', '' );
 
 		if ( null === Connections::get( $connection ) ) {
-			\WP_CLI::error( 'The connection this push used has been removed. Add the other site again, or undo the import there with `wp zipline rollback`.' );
+			\WP_CLI::error( __( 'The connection this push used has been removed. Add the other site again, or undo the import there with `wp zipline rollback`.', 'zipline' ) );
 		}
 
-		$home = (string) ( $result['remote']['home'] ?? 'the other site' );
+		$home = (string) ( $result['remote']['home'] ?? '' );
+		$when = gmdate( 'Y-m-d H:i', (int) $push->summary()['created'] ) . ' UTC';
 
-		\WP_CLI::confirm( sprintf( 'Undo the push to %s from %s? It gets back its previous database and files; anything changed there since is lost.', $home, gmdate( 'Y-m-d H:i', (int) $push->summary()['created'] ) . ' UTC' ), $assoc_args );
+		\WP_CLI::confirm(
+			'' === $home
+				? sprintf(
+					/* translators: %s: date and time of the push, such as 2026-12-20 10:15 UTC. */
+					__( 'Undo the push to the other site from %s? It gets back its previous database and files; anything changed there since is lost.', 'zipline' ),
+					$when
+				)
+				: sprintf(
+					/* translators: 1: the other site's address, 2: date and time of the push, such as 2026-12-20 10:15 UTC. */
+					__( 'Undo the push to %1$s from %2$s? It gets back its previous database and files; anything changed there since is lost.', 'zipline' ),
+					$home,
+					$when
+				),
+			$assoc_args
+		);
 
 		$started = microtime( true );
 		$job     = self::follow(
@@ -819,12 +958,12 @@ final class Command {
 
 			case 'revoke-key':
 				if ( null === SiteKey::get() ) {
-					\WP_CLI::log( 'This site has no key: no other site can connect to it.' );
+					\WP_CLI::log( __( 'This site has no key: no other site can connect to it.', 'zipline' ) );
 					return;
 				}
-				\WP_CLI::confirm( 'Revoke this site’s key? No other site can push to or pull from it until you create a new one.', $assoc_args );
+				\WP_CLI::confirm( __( 'Revoke this site’s key? No other site can push to or pull from it until you create a new one.', 'zipline' ), $assoc_args );
 				SiteKey::revoke();
-				\WP_CLI::success( 'Revoked. No other site can connect to this one.' );
+				\WP_CLI::success( __( 'Revoked. No other site can connect to this one.', 'zipline' ) );
 				return;
 
 			case 'add':
@@ -837,22 +976,29 @@ final class Command {
 				}
 
 				if ( $key->expired() ) {
-					\WP_CLI::error( 'This key has expired. Create a new one on the other site.' );
+					\WP_CLI::error( __( 'This key has expired. Create a new one on the other site.', 'zipline' ) );
 				}
 
 				$hello = self::handshake( new Client( $key ) );
 
 				if ( untrailingslashit( (string) ( $hello['site']['home'] ?? '' ) ) === untrailingslashit( home_url() ) ) {
-					\WP_CLI::error( 'This is this site’s own key. Add the key of the other site.' );
+					\WP_CLI::error( __( 'This is this site’s own key. Add the key of the other site.', 'zipline' ) );
 				}
 
 				$connection = Connections::save( $key, $hello, (string) ( $assoc_args['label'] ?? '' ) );
 
 				self::print_remote( $hello );
-				\WP_CLI::success( sprintf( 'Added %s (%s). Push with `wp zipline push %s`, pull with `wp zipline pull %s`.', Connections::present( $connection )['label'], $connection['id'], $connection['id'], $connection['id'] ) );
+				\WP_CLI::success(
+					sprintf(
+						/* translators: 1: connection name, 2: connection ID, such as 1a2b3c4d. */
+						__( 'Added %1$s (%2$s). Push with `wp zipline push %2$s`, pull with `wp zipline pull %2$s`.', 'zipline' ),
+						Connections::present( $connection )['label'],
+						$connection['id']
+					)
+				);
 
 				if ( ! str_starts_with( strtolower( $key->api ), 'https://' ) ) {
-					\WP_CLI::warning( 'This connection is not encrypted (http). Requests are signed, so nobody can change them, but the site’s data could be read on the way.' );
+					\WP_CLI::warning( __( 'This connection is not encrypted (http). Requests are signed, so nobody can change them, but the site’s data could be read on the way.', 'zipline' ) );
 				}
 				return;
 
@@ -864,31 +1010,73 @@ final class Command {
 				self::print_remote( $hello );
 
 				if ( is_array( $hello['job'] ?? null ) ) {
-					\WP_CLI::warning( sprintf( 'It is busy with a %s (%s).', (string) ( $hello['job']['type'] ?? 'job' ), (string) ( $hello['job']['id'] ?? '' ) ) );
+					\WP_CLI::warning(
+						sprintf(
+							/* translators: 1: job type, such as export or pull, 2: job ID. */
+							__( 'It is busy with a %1$s (%2$s).', 'zipline' ),
+							Pipelines::label( (string) ( $hello['job']['type'] ?? '?' ) ),
+							(string) ( $hello['job']['id'] ?? '' )
+						)
+					);
 				}
 
-				\WP_CLI::success( 'Connected: the other site answered with a valid signature.' );
+				\WP_CLI::success( __( 'Connected: the other site answered with a valid signature.', 'zipline' ) );
 				return;
 
 			case 'remove':
 				$connection = self::find_connection( (string) $value );
 				$label      = (string) Connections::present( $connection )['label'];
 
-				\WP_CLI::confirm( sprintf( 'Remove %s? This site forgets its key; the other site is not changed.', $label ), $assoc_args );
+				\WP_CLI::confirm(
+					sprintf(
+						/* translators: %s: connection name. */
+						__( 'Remove %s? This site forgets its key; the other site is not changed.', 'zipline' ),
+						$label
+					),
+					$assoc_args
+				);
 				Connections::remove( $connection['id'] );
-				\WP_CLI::success( sprintf( 'Removed %s.', $label ) );
+				\WP_CLI::success(
+					sprintf(
+						/* translators: %s: connection name. */
+						__( 'Removed %s.', 'zipline' ),
+						$label
+					)
+				);
 				return;
 
 			default:
 				$key = SiteKey::describe( SiteKey::get() );
 
-				\WP_CLI::log(
-					! $key['exists'] ? 'This site’s key: none (no other site can connect to it).' : sprintf(
-						'This site’s key: %s, %s.',
-						(string) $key['id'],
-						null === $key['expires'] ? 'never expires' : sprintf( '%s %s UTC', $key['expired'] ? 'expired' : 'expires', gmdate( 'Y-m-d H:i', (int) $key['expires'] ) )
-					)
-				);
+				if ( ! $key['exists'] ) {
+					\WP_CLI::log( __( 'This site’s key: none (no other site can connect to it).', 'zipline' ) );
+				} elseif ( null === $key['expires'] ) {
+					\WP_CLI::log(
+						sprintf(
+							/* translators: %s: key ID. */
+							__( 'This site’s key: %s, never expires.', 'zipline' ),
+							(string) $key['id']
+						)
+					);
+				} elseif ( $key['expired'] ) {
+					\WP_CLI::log(
+						sprintf(
+							/* translators: 1: key ID, 2: date and time, such as 2026-12-20 10:15. */
+							__( 'This site’s key: %1$s, expired %2$s UTC.', 'zipline' ),
+							(string) $key['id'],
+							gmdate( 'Y-m-d H:i', (int) $key['expires'] )
+						)
+					);
+				} else {
+					\WP_CLI::log(
+						sprintf(
+							/* translators: 1: key ID, 2: date and time, such as 2026-12-20 10:15. */
+							__( 'This site’s key: %1$s, expires %2$s UTC.', 'zipline' ),
+							(string) $key['id'],
+							gmdate( 'Y-m-d H:i', (int) $key['expires'] )
+						)
+					);
+				}
 
 				$items = array();
 
@@ -900,13 +1088,13 @@ final class Command {
 						'site'      => '' !== (string) ( $shown['site']['home'] ?? '' ) ? (string) $shown['site']['home'] : $shown['api'],
 						'engine'    => (string) ( $shown['site']['engine'] ?? '' ),
 						'zipline'   => (string) ( $shown['site']['zipline'] ?? '' ),
-						'encrypted' => $shown['secure'] ? 'yes' : 'no',
+						'encrypted' => $shown['secure'] ? _x( 'yes', 'table cell', 'zipline' ) : _x( 'no', 'table cell', 'zipline' ),
 						'checked'   => $shown['checked'] ? gmdate( 'Y-m-d H:i', (int) $shown['checked'] ) . ' UTC' : '-',
 					);
 				}
 
 				if ( array() === $items ) {
-					\WP_CLI::log( 'No connections. Add one with: wp zipline connection add' );
+					\WP_CLI::log( __( 'No connections. Add one with: wp zipline connection add', 'zipline' ) );
 					return;
 				}
 
@@ -947,29 +1135,47 @@ final class Command {
 		$prefix  = $args[0] ?? (string) array_key_first( $records );
 
 		if ( '' === $prefix ) {
-			\WP_CLI::error( 'There is no import to roll back.' );
+			\WP_CLI::error( __( 'There is no import to roll back.', 'zipline' ) );
 		}
 
 		$problem = Backups::rollback_problem( Targets::current(), $prefix );
 
 		if ( null !== $problem ) {
-			\WP_CLI::error( $problem . ' See: wp zipline backups' );
+			\WP_CLI::error(
+				sprintf(
+					/* translators: %s: why the backup cannot be rolled back to, a full sentence. */
+					__( '%s See: wp zipline backups', 'zipline' ),
+					$problem
+				)
+			);
 		}
 
 		$record = $records[ $prefix ];
 		$files  = null === $record['job'] ? null : Backups::snapshot( $record['job'] )->summary();
 
-		\WP_CLI::confirm(
-			sprintf(
-				'Undo the import of %s from %s? %s',
-				'' === $record['source'] ? 'an archive' : $record['source'],
-				gmdate( 'Y-m-d H:i', $record['created'] ) . ' UTC',
-				null === $files
-					? 'Only the database can be restored: this import kept no copies of the files it replaced.'
-					: sprintf( 'This restores the database, puts back %s replaced files and removes %s added ones.', number_format( $files['replaced'] ), number_format( $files['added'] ) )
-			),
-			$assoc_args
-		);
+		$when     = gmdate( 'Y-m-d H:i', $record['created'] ) . ' UTC';
+		$question = '' === $record['source']
+			? sprintf(
+				/* translators: %s: date and time of the import, such as 2026-12-20 10:15 UTC. */
+				__( 'Undo the import of an archive from %s?', 'zipline' ),
+				$when
+			)
+			: sprintf(
+				/* translators: 1: address of the imported site, 2: date and time of the import, such as 2026-12-20 10:15 UTC. */
+				__( 'Undo the import of %1$s from %2$s?', 'zipline' ),
+				$record['source'],
+				$when
+			);
+		$detail = null === $files
+			? __( 'Only the database can be restored: this import kept no copies of the files it replaced.', 'zipline' )
+			: sprintf(
+				/* translators: 1: number of replaced files, 2: number of added files. */
+				__( 'This restores the database, puts back %1$s replaced files and removes %2$s added ones.', 'zipline' ),
+				number_format_i18n( $files['replaced'] ),
+				number_format_i18n( $files['added'] )
+			);
+
+		\WP_CLI::confirm( $question . ' ' . $detail, $assoc_args );
 
 		$started = microtime( true );
 		$job     = self::follow( self::start( Pipelines::ROLLBACK, array( 'backup' => $prefix ) ) );
@@ -1025,9 +1231,9 @@ final class Command {
 		$action = $args[0] ?? 'list';
 
 		if ( 'revoke-links' === $action ) {
-			\WP_CLI::confirm( 'Make every download link handed out so far stop working?', $assoc_args );
+			\WP_CLI::confirm( __( 'Make every download link handed out so far stop working?', 'zipline' ), $assoc_args );
 			DownloadLinks::rotate();
-			\WP_CLI::success( 'Every earlier download link has stopped working.' );
+			\WP_CLI::success( __( 'Every earlier download link has stopped working.', 'zipline' ) );
 			return;
 		}
 
@@ -1037,14 +1243,14 @@ final class Command {
 			foreach ( Archives::all() as $archive ) {
 				$items[] = array(
 					'name'     => $archive['name'],
-					'origin'   => 'archives' === $archive['folder'] ? 'export' : 'upload',
+					'origin'   => 'archives' === $archive['folder'] ? _x( 'export', 'archive origin', 'zipline' ) : _x( 'upload', 'archive origin', 'zipline' ),
 					'size'     => Bytes::format( $archive['size'], 1 ),
 					'modified' => gmdate( 'Y-m-d H:i', $archive['modified'] ) . ' UTC',
 				);
 			}
 
 			if ( array() === $items ) {
-				\WP_CLI::log( 'No archives.' );
+				\WP_CLI::log( __( 'No archives.', 'zipline' ) );
 				return;
 			}
 
@@ -1062,11 +1268,25 @@ final class Command {
 		}
 
 		if ( null === $archive ) {
-			\WP_CLI::error( sprintf( 'No archive named "%s". See: wp zipline archives', $name ) );
+			\WP_CLI::error(
+				sprintf(
+					/* translators: %s: archive file name. */
+					__( 'No archive named "%s". See: wp zipline archives', 'zipline' ),
+					$name
+				)
+			);
 		}
 
 		if ( 'delete' === $action ) {
-			\WP_CLI::confirm( sprintf( 'Delete %s (%s)?', $archive['name'], Bytes::format( $archive['size'], 1 ) ), $assoc_args );
+			\WP_CLI::confirm(
+				sprintf(
+					/* translators: 1: archive file name, 2: file size, such as 53.0 MB. */
+					__( 'Delete %1$s (%2$s)?', 'zipline' ),
+					$archive['name'],
+					Bytes::format( $archive['size'], 1 )
+				),
+				$assoc_args
+			);
 
 			try {
 				Archives::delete( $archive['path'] );
@@ -1074,7 +1294,13 @@ final class Command {
 				\WP_CLI::error( $e->getMessage() );
 			}
 
-			\WP_CLI::success( sprintf( 'Deleted %s.', $archive['name'] ) );
+			\WP_CLI::success(
+				sprintf(
+					/* translators: %s: archive file name. */
+					__( 'Deleted %s.', 'zipline' ),
+					$archive['name']
+				)
+			);
 			return;
 		}
 
@@ -1089,7 +1315,15 @@ final class Command {
 		);
 
 		\WP_CLI::log( $url );
-		\WP_CLI::log( sprintf( 'Works without logging in until %s UTC. Download it with: wget -c -O %s \'%s\'', gmdate( 'Y-m-d H:i', $link['expires'] ), $archive['name'], $url ) );
+		\WP_CLI::log(
+			sprintf(
+				/* translators: 1: date and time, such as 2026-12-20 10:15, 2: archive file name, 3: download URL. */
+				__( 'Works without logging in until %1$s UTC. Download it with: wget -c -O %2$s \'%3$s\'', 'zipline' ),
+				gmdate( 'Y-m-d H:i', $link['expires'] ),
+				$archive['name'],
+				$url
+			)
+		);
 	}
 
 	/**
@@ -1121,7 +1355,14 @@ final class Command {
 		if ( isset( $assoc_args['delete'] ) ) {
 			$prefix = (string) $assoc_args['delete'];
 
-			\WP_CLI::confirm( sprintf( 'Delete backup %s? You will no longer be able to roll back to it.', $prefix ), $assoc_args );
+			\WP_CLI::confirm(
+				sprintf(
+					/* translators: %s: backup table prefix, such as zlb_ab12cd_. */
+					__( 'Delete backup %s? You will no longer be able to roll back to it.', 'zipline' ),
+					$prefix
+				),
+				$assoc_args
+			);
 
 			try {
 				$dropped = Backups::delete( $target, $prefix );
@@ -1129,7 +1370,13 @@ final class Command {
 				\WP_CLI::error( $e->getMessage() );
 			}
 
-			\WP_CLI::success( sprintf( 'Deleted %d backup tables and the files kept with them.', $dropped ) );
+			\WP_CLI::success(
+				sprintf(
+					/* translators: %s: number of tables. */
+					_n( 'Deleted %s backup table and the files kept with it.', 'Deleted %s backup tables and the files kept with them.', $dropped, 'zipline' ),
+					number_format_i18n( $dropped )
+				)
+			);
 			return;
 		}
 
@@ -1142,13 +1389,19 @@ final class Command {
 				'created'  => null !== $backup['created'] ? gmdate( 'Y-m-d H:i', $backup['created'] ) . ' UTC' : '-',
 				'imported' => $backup['source'] ?? '-',
 				'tables'   => $backup['tables'],
-				'files'    => null === $files ? '-' : sprintf( '%s replaced (%s), %s added', number_format( $files['replaced'] ), Bytes::format( $files['bytes'], 1 ), number_format( $files['added'] ) ),
-				'rollback' => $backup['restorable'] ? 'yes' : ( null === $backup['created'] ? 'no record' : 'newer import first' ),
+				'files'    => null === $files ? '-' : sprintf(
+					/* translators: 1: number of replaced files, 2: their size, such as 53.0 MB, 3: number of added files. */
+					__( '%1$s replaced (%2$s), %3$s added', 'zipline' ),
+					number_format_i18n( $files['replaced'] ),
+					Bytes::format( $files['bytes'], 1 ),
+					number_format_i18n( $files['added'] )
+				),
+				'rollback' => $backup['restorable'] ? _x( 'yes', 'table cell', 'zipline' ) : ( null === $backup['created'] ? __( 'no record', 'zipline' ) : __( 'newer import first', 'zipline' ) ),
 			);
 		}
 
 		if ( array() === $items ) {
-			\WP_CLI::log( 'No backups.' );
+			\WP_CLI::log( __( 'No backups.', 'zipline' ) );
 			return;
 		}
 
@@ -1165,7 +1418,7 @@ final class Command {
 	 * @phpstan-return ImportCursor
 	 */
 	private static function run_import( array $cursor, TargetInterface $target ): array {
-		$bar  = \WP_CLI\Utils\make_progress_bar( 'Importing into temporary tables', 100 );
+		$bar  = \WP_CLI\Utils\make_progress_bar( __( 'Importing into temporary tables', 'zipline' ), 100 );
 		$done = 0;
 
 		while ( ! $cursor['done'] ) {
@@ -1207,12 +1460,19 @@ final class Command {
 		$pairs = ReplacePairs::build( array( array( $old_home, home_url() ), array( $old_site, site_url() ) ), $paths );
 
 		if ( array() === $pairs ) {
-			\WP_CLI::log( 'The URL and path are unchanged; nothing to replace.' );
+			\WP_CLI::log( __( 'The URL and path are unchanged; nothing to replace.', 'zipline' ) );
 		}
 
 		$replace = TableReplacer::for_import( $cursor, $target, $pairs, $replace_guids );
-		$bar     = \WP_CLI\Utils\make_progress_bar( sprintf( 'Updating URLs and paths (%d patterns)', count( $pairs ) ), 100 );
-		$done    = 0;
+		$bar     = \WP_CLI\Utils\make_progress_bar(
+			sprintf(
+				/* translators: %s: number of search patterns. */
+				_n( 'Updating URLs and paths (%s pattern)', 'Updating URLs and paths (%s patterns)', count( $pairs ), 'zipline' ),
+				number_format_i18n( count( $pairs ) )
+			),
+			100
+		);
+		$done = 0;
 
 		while ( ! $replace['done'] ) {
 			$replace = TableReplacer::step( $replace, $target, microtime( true ) + self::STEP_SECONDS );
@@ -1224,7 +1484,13 @@ final class Command {
 		$bar->finish();
 
 		if ( $replace['skipped_serialized'] > 0 ) {
-			\WP_CLI::warning( sprintf( '%d stored value(s) looked like PHP serialized data but were already damaged, so they were left unchanged.', $replace['skipped_serialized'] ) );
+			\WP_CLI::warning(
+				sprintf(
+					/* translators: %s: number of stored values. */
+					_n( '%s stored value looked like PHP serialized data but was already damaged, so it was left unchanged.', '%s stored values looked like PHP serialized data but were already damaged, so they were left unchanged.', $replace['skipped_serialized'], 'zipline' ),
+					number_format_i18n( $replace['skipped_serialized'] )
+				)
+			);
 		}
 
 		return $replace;
@@ -1255,21 +1521,56 @@ final class Command {
 
 		foreach ( (array) ( $hello['checks'] ?? array() ) as $check ) {
 			if ( is_array( $check ) && 'error' === ( $check['level'] ?? '' ) ) {
-				\WP_CLI::error( sprintf( 'Zipline cannot move sites on %s: %s', $remote, (string) ( $check['message'] ?? '' ) ) );
+				\WP_CLI::error(
+					sprintf(
+						/* translators: 1: the other site's address, 2: the reason, a full sentence. */
+						__( 'Zipline cannot move sites on %1$s: %2$s', 'zipline' ),
+						$remote,
+						(string) ( $check['message'] ?? '' )
+					)
+				);
 			}
 		}
 
 		if ( is_array( $hello['job'] ?? null ) ) {
-			\WP_CLI::error( sprintf( '%s is busy with a %s (%s). Wait for it to finish, or cancel it there.', $remote, (string) ( $hello['job']['type'] ?? 'job' ), (string) ( $hello['job']['id'] ?? '' ) ) );
+			\WP_CLI::error(
+				sprintf(
+					/* translators: 1: the other site's address, 2: job type, such as export or pull, 3: job ID. */
+					__( '%1$s is busy with a %2$s (%3$s). Wait for it to finish, or cancel it there.', 'zipline' ),
+					$remote,
+					Pipelines::label( (string) ( $hello['job']['type'] ?? '?' ) ),
+					(string) ( $hello['job']['id'] ?? '' )
+				)
+			);
 		}
 
-		\WP_CLI::log( 'From: ' . ( Pipelines::PUSH === $type ? $here : $there ) );
-		\WP_CLI::log( 'To:   ' . ( Pipelines::PUSH === $type ? $there : $here ) );
+		\WP_CLI::log(
+			sprintf(
+				/* translators: Keep the spaces after the label: "From:" and "To:" line up. %s: site address and database engine, such as https://example.com (MySQL 8.0). */
+				__( 'From: %s', 'zipline' ),
+				Pipelines::PUSH === $type ? $here : $there
+			)
+		);
+		\WP_CLI::log(
+			sprintf(
+				/* translators: Keep the spaces after the label: "From:" and "To:" line up. %s: site address and database engine, such as https://example.com (MySQL 8.0). */
+				__( 'To:   %s', 'zipline' ),
+				Pipelines::PUSH === $type ? $there : $here
+			)
+		);
 
 		\WP_CLI::confirm(
 			Pipelines::PUSH === $type
-				? sprintf( 'Replace %s with this site? Its database is replaced and its wp-content files are overwritten; it keeps a backup (undo with `wp zipline undo-push`).', $remote )
-				: sprintf( 'Replace this site with %s? The database is replaced and wp-content files are overwritten; this site keeps a backup (undo with `wp zipline rollback`).', $remote ),
+				? sprintf(
+					/* translators: %s: the other site's address. */
+					__( 'Replace %s with this site? Its database is replaced and its wp-content files are overwritten; it keeps a backup (undo with `wp zipline undo-push`).', 'zipline' ),
+					$remote
+				)
+				: sprintf(
+					/* translators: %s: the other site's address. */
+					__( 'Replace this site with %s? The database is replaced and wp-content files are overwritten; this site keeps a backup (undo with `wp zipline rollback`).', 'zipline' ),
+					$remote
+				),
 			$assoc_args
 		);
 
@@ -1310,11 +1611,11 @@ final class Command {
 		$expires   = (string) ( $assoc_args['expires'] ?? 'never' );
 
 		if ( ! isset( $lifetimes[ $expires ] ) ) {
-			\WP_CLI::error( 'Use --expires=never, 1h, 1d, 7d or 30d.' );
+			\WP_CLI::error( __( 'Use --expires=never, 1h, 1d, 7d or 30d.', 'zipline' ) );
 		}
 
 		if ( null !== SiteKey::get() ) {
-			\WP_CLI::confirm( 'Replace this site’s key? Sites using the current key can no longer connect until you add the new one there.', $assoc_args );
+			\WP_CLI::confirm( __( 'Replace this site’s key? Sites using the current key can no longer connect until you add the new one there.', 'zipline' ), $assoc_args );
 		}
 
 		$key = SiteKey::create( $lifetimes[ $expires ] );
@@ -1326,11 +1627,18 @@ final class Command {
 
 		\WP_CLI::line( $key->encode() );
 		\WP_CLI::success(
-			sprintf(
-				'Created key %s%s. Add it on the other site (Connections screen, or `wp zipline connection add`). It is not shown again, and whoever has it can replace this site.',
-				$key->id,
-				null === $key->expires ? '' : sprintf( ', which stops working at %s UTC', gmdate( 'Y-m-d H:i', $key->expires ) )
-			)
+			null === $key->expires
+				? sprintf(
+					/* translators: %s: key ID. */
+					__( 'Created key %s. Add it on the other site (Connections screen, or `wp zipline connection add`). It is not shown again, and whoever has it can replace this site.', 'zipline' ),
+					$key->id
+				)
+				: sprintf(
+					/* translators: 1: key ID, 2: date and time, such as 2026-12-20 10:15. */
+					__( 'Created key %1$s, which stops working at %2$s UTC. Add it on the other site (Connections screen, or `wp zipline connection add`). It is not shown again, and whoever has it can replace this site.', 'zipline' ),
+					$key->id,
+					gmdate( 'Y-m-d H:i', $key->expires )
+				)
 		);
 	}
 
@@ -1346,7 +1654,7 @@ final class Command {
 		$name = strtolower( trim( $name ) );
 
 		if ( array() === $all ) {
-			\WP_CLI::error( 'There are no connections. Add one with: wp zipline connection add' );
+			\WP_CLI::error( __( 'There are no connections. Add one with: wp zipline connection add', 'zipline' ) );
 		}
 
 		$found = array();
@@ -1371,8 +1679,24 @@ final class Command {
 			}
 		}
 
+		if ( array() === $found ) {
+			\WP_CLI::error(
+				sprintf(
+					/* translators: %s: the connection name, ID or host that was looked for. */
+					__( 'No connection matches "%s". See: wp zipline connection list', 'zipline' ),
+					$name
+				)
+			);
+		}
+
 		if ( 1 !== count( $found ) ) {
-			\WP_CLI::error( sprintf( '%s. See: wp zipline connection list', array() === $found ? sprintf( 'No connection matches "%s"', $name ) : sprintf( 'More than one connection matches "%s"; use its id', $name ) ) );
+			\WP_CLI::error(
+				sprintf(
+					/* translators: %s: the connection name, ID or host that was looked for. */
+					__( 'More than one connection matches "%s"; use its id. See: wp zipline connection list', 'zipline' ),
+					$name
+				)
+			);
 		}
 
 		return array_values( $found )[0];
@@ -1387,7 +1711,7 @@ final class Command {
 		$key = ConnectionKey::from_array( $connection['key'] ?? null );
 
 		if ( null === $key ) {
-			\WP_CLI::error( 'This connection’s key is damaged. Remove it and add the other site again.' );
+			\WP_CLI::error( __( 'This connection’s key is damaged. Remove it and add the other site again.', 'zipline' ) );
 		}
 
 		return $key;
@@ -1405,8 +1729,19 @@ final class Command {
 			return $client->handshake();
 		} catch ( RemoteException $e ) {
 			$fallback = in_array( $e->error, array( 'zipline_remote_unreachable', 'zipline_remote_unexpected', 'zipline_remote_unsigned_answer', 'zipline_remote_missing', 'zipline_remote_moved', 'zipline_remote_protocol' ), true );
+			$reason   = rtrim( $e->getMessage(), '.' ) . '.';
 
-			\WP_CLI::error( rtrim( $e->getMessage(), '.' ) . '.' . ( $fallback ? ' You can still move the site with a file: `wp zipline export` on one side, `wp zipline import` on the other.' : '' ) );
+			if ( $fallback ) {
+				\WP_CLI::error(
+					sprintf(
+						/* translators: %s: why the other site cannot be reached, a full sentence. */
+						__( '%s You can still move the site with a file: `wp zipline export` on one side, `wp zipline import` on the other.', 'zipline' ),
+						$reason
+					)
+				);
+			}
+
+			\WP_CLI::error( $reason );
 		}
 	}
 
@@ -1418,21 +1753,51 @@ final class Command {
 	private static function print_remote( array $hello ): void {
 		$free = $hello['storage']['free'] ?? null;
 
+		$home    = (string) ( $hello['site']['home'] ?? '' );
+		$engine  = (string) ( $hello['engine']['label'] ?? '?' );
+		$wp      = (string) ( $hello['wordpress'] ?? '?' );
+		$php     = (string) ( $hello['php'] ?? '?' );
+		$zipline = (string) ( $hello['zipline'] ?? '?' );
+
 		\WP_CLI::log(
-			sprintf(
-				'Other site: %s (%s, WordPress %s, PHP %s, Zipline %s%s)',
-				(string) ( $hello['site']['home'] ?? '?' ),
-				(string) ( $hello['engine']['label'] ?? '?' ),
-				(string) ( $hello['wordpress'] ?? '?' ),
-				(string) ( $hello['php'] ?? '?' ),
-				(string) ( $hello['zipline'] ?? '?' ),
-				is_int( $free ) ? ', ' . Bytes::format( $free ) . ' free' : ''
-			)
+			is_int( $free )
+				? sprintf(
+					/* translators: 1: site address, 2: database engine, such as MySQL 8.0, 3: WordPress version, 4: PHP version, 5: Zipline version, 6: free disk space, such as 12.5 GB. */
+					__( 'Other site: %1$s (%2$s, WordPress %3$s, PHP %4$s, Zipline %5$s, %6$s free)', 'zipline' ),
+					'' === $home ? '?' : $home,
+					$engine,
+					$wp,
+					$php,
+					$zipline,
+					Bytes::format( $free )
+				)
+				: sprintf(
+					/* translators: 1: site address, 2: database engine, such as MySQL 8.0, 3: WordPress version, 4: PHP version, 5: Zipline version. */
+					__( 'Other site: %1$s (%2$s, WordPress %3$s, PHP %4$s, Zipline %5$s)', 'zipline' ),
+					'' === $home ? '?' : $home,
+					$engine,
+					$wp,
+					$php,
+					$zipline
+				)
 		);
 
 		foreach ( (array) ( $hello['checks'] ?? array() ) as $check ) {
 			if ( is_array( $check ) && is_string( $check['message'] ?? null ) ) {
-				\WP_CLI::warning( sprintf( 'On %s: %s', (string) ( $hello['site']['home'] ?? 'the other site' ), $check['message'] ) );
+				\WP_CLI::warning(
+					'' === $home
+						? sprintf(
+							/* translators: %s: a compatibility warning, a full sentence. */
+							__( 'On the other site: %s', 'zipline' ),
+							$check['message']
+						)
+						: sprintf(
+							/* translators: 1: the other site's address, 2: a message from or about that site, a full sentence. */
+							__( 'On %1$s: %2$s', 'zipline' ),
+							$home,
+							$check['message']
+						)
+				);
 			}
 		}
 	}
@@ -1451,13 +1816,19 @@ final class Command {
 		}
 
 		if ( ! Storage::ensure() ) {
-			\WP_CLI::error( 'Zipline cannot create its storage folder. Check that wp-content is writable.' );
+			\WP_CLI::error( __( 'Zipline cannot create its storage folder. Check that wp-content is writable.', 'zipline' ) );
 		}
 
 		try {
 			[ $job ] = ( new JobStore() )->create( $type, Pipelines::steps_for( $type ), $options );
 		} catch ( JobException $e ) {
-			\WP_CLI::error( $e->getMessage() . ' Carry on with `wp zipline resume`, or stop it with `wp zipline cancel`.' );
+			\WP_CLI::error(
+				sprintf(
+					/* translators: %s: why the job cannot start, a full sentence. */
+					__( '%s Carry on with `wp zipline resume`, or stop it with `wp zipline cancel`.', 'zipline' ),
+					$e->getMessage()
+				)
+			);
 		}
 
 		return $job;
@@ -1507,7 +1878,7 @@ final class Command {
 
 		$busy = static function () use ( &$waiting ): void {
 			if ( ! $waiting ) {
-				\WP_CLI::log( 'Another request (the admin screen?) is working on this job; following along…' );
+				\WP_CLI::log( __( 'Another request (the admin screen?) is working on this job; following along…', 'zipline' ) );
 				$waiting = true;
 			}
 		};
@@ -1536,14 +1907,20 @@ final class Command {
 			$kept    = Pipelines::PUSH === $job->type() ? ( Pipelines::result( $job )['archive'] ?? null ) : null;
 
 			if ( is_array( $kept ) ) {
-				\WP_CLI::log( sprintf( 'The archive is kept here, so you can still move the site by file: %s', (string) Archives::find( (string) $kept['name'] ) ) );
+				\WP_CLI::log(
+					sprintf(
+						/* translators: %s: archive file path. */
+						__( 'The archive is kept here, so you can still move the site by file: %s', 'zipline' ),
+						(string) Archives::find( (string) $kept['name'] )
+					)
+				);
 			}
 
-			\WP_CLI::error( sprintf( '%s failed: %s%s', ucfirst( str_replace( '_', ' ', $job->type() ) ), (string) $job->error(), in_array( $job->type(), array( Pipelines::IMPORT, Pipelines::PULL ), true ) && ! $swapped ? ' This site’s database was not changed.' : '' ) );
+			\WP_CLI::error( self::failed( $job, $swapped ) );
 		}
 
 		if ( Job::CANCELLED === $job->status() ) {
-			\WP_CLI::error( sprintf( '%s was cancelled.', ucfirst( $job->type() ) ) );
+			\WP_CLI::error( self::cancelled( $job ) );
 		}
 
 		$result = Pipelines::result( $job );
@@ -1559,8 +1936,9 @@ final class Command {
 
 			\WP_CLI::success(
 				sprintf(
-					'Exported %s files and the database (%s) in %s: %s',
-					number_format( (int) ( $packed['files'] ?? 0 ) ),
+					/* translators: 1: number of files, 2: archive size, such as 53.0 MB, 3: time taken, such as 2.4s, 4: archive file path. */
+					_n( 'Exported %1$s file and the database (%2$s) in %3$s: %4$s', 'Exported %1$s files and the database (%2$s) in %3$s: %4$s', (int) ( $packed['files'] ?? 0 ), 'zipline' ),
+					number_format_i18n( (int) ( $packed['files'] ?? 0 ) ),
 					Bytes::format( (int) ( $manifest['size'] ?? 0 ) ),
 					self::elapsed( $started ),
 					$archive
@@ -1569,45 +1947,236 @@ final class Command {
 			return;
 		}
 
-		if ( Pipelines::PUSH === $job->type() ) {
-			$remote = (string) ( $result['remote']['home'] ?? 'the other site' );
+		$remote = (string) ( $result['remote']['home'] ?? '' );
 
-			\WP_CLI::success( sprintf( 'Pushed to %s in %s. Log in there with this site’s accounts.', $remote, self::elapsed( $started ) ) );
-			\WP_CLI::log( sprintf( '%s kept its previous database and the files the push replaced. Undo with: wp zipline undo-push %s', $remote, $job->id() ) );
+		if ( Pipelines::PUSH === $job->type() ) {
+			if ( '' === $remote ) {
+				\WP_CLI::success(
+					sprintf(
+						/* translators: %s: time taken, such as 2.4s. */
+						__( 'Pushed to the other site in %s. Log in there with this site’s accounts.', 'zipline' ),
+						self::elapsed( $started )
+					)
+				);
+				\WP_CLI::log(
+					sprintf(
+						/* translators: %s: job ID. */
+						__( 'The other site kept its previous database and the files the push replaced. Undo with: wp zipline undo-push %s', 'zipline' ),
+						$job->id()
+					)
+				);
+				return;
+			}
+
+			\WP_CLI::success(
+				sprintf(
+					/* translators: 1: the other site's address, 2: time taken, such as 2.4s. */
+					__( 'Pushed to %1$s in %2$s. Log in there with this site’s accounts.', 'zipline' ),
+					$remote,
+					self::elapsed( $started )
+				)
+			);
+			\WP_CLI::log(
+				sprintf(
+					/* translators: 1: the other site's address, 2: job ID. */
+					__( '%1$s kept its previous database and the files the push replaced. Undo with: wp zipline undo-push %2$s', 'zipline' ),
+					$remote,
+					$job->id()
+				)
+			);
 			return;
 		}
 
 		if ( Pipelines::UNDO_PUSH === $job->type() ) {
-			\WP_CLI::success( sprintf( 'Undid the push in %s: %s has its previous database back, %s files put back and %s removed. Log in there with its own accounts.', self::elapsed( $started ), (string) ( $result['remote']['home'] ?? 'the other site' ), number_format( (int) $result['restored'] ), number_format( (int) $result['removed'] ) ) );
+			\WP_CLI::success(
+				'' === $remote
+					? sprintf(
+						/* translators: 1: time taken, such as 2.4s, 2: number of files put back, 3: number of files removed. */
+						__( 'Undid the push in %1$s: the other site has its previous database back, %2$s files put back and %3$s removed. Log in there with its own accounts.', 'zipline' ),
+						self::elapsed( $started ),
+						number_format_i18n( (int) $result['restored'] ),
+						number_format_i18n( (int) $result['removed'] )
+					)
+					: sprintf(
+						/* translators: 1: time taken, such as 2.4s, 2: the other site's address, 3: number of files put back, 4: number of files removed. */
+						__( 'Undid the push in %1$s: %2$s has its previous database back, %3$s files put back and %4$s removed. Log in there with its own accounts.', 'zipline' ),
+						self::elapsed( $started ),
+						$remote,
+						number_format_i18n( (int) $result['restored'] ),
+						number_format_i18n( (int) $result['removed'] )
+					)
+			);
 			return;
 		}
 
 		if ( Pipelines::PULL === $job->type() ) {
-			\WP_CLI::success( sprintf( 'Pulled %s in %s. Log in with a user account from that site.', (string) ( $result['remote']['home'] ?? 'the other site' ), self::elapsed( $started ) ) );
-
-			if ( ! empty( $result['backup'] ) ) {
-				\WP_CLI::log( sprintf( 'The previous database and the replaced files are kept as backup %1$s. Undo with: wp zipline rollback %1$s', (string) $result['backup'] ) );
-			}
+			\WP_CLI::success(
+				'' === $remote
+					? sprintf(
+						/* translators: %s: time taken, such as 2.4s. */
+						__( 'Pulled the other site in %s. Log in with a user account from that site.', 'zipline' ),
+						self::elapsed( $started )
+					)
+					: sprintf(
+						/* translators: 1: the other site's address, 2: time taken, such as 2.4s. */
+						__( 'Pulled %1$s in %2$s. Log in with a user account from that site.', 'zipline' ),
+						$remote,
+						self::elapsed( $started )
+					)
+			);
+			self::report_backup( $result );
 			return;
 		}
 
 		if ( Pipelines::ROLLBACK === $job->type() ) {
-			\WP_CLI::success( sprintf( 'Rolled back in %s: put back %s files, removed %s and restored the database. Log in with this site’s own accounts.', self::elapsed( $started ), number_format( (int) $result['restored'] ), number_format( (int) $result['removed'] ) ) );
+			\WP_CLI::success(
+				sprintf(
+					/* translators: 1: time taken, such as 2.4s, 2: number of files put back, 3: number of files removed. */
+					__( 'Rolled back in %1$s: put back %2$s files, removed %3$s and restored the database. Log in with this site’s own accounts.', 'zipline' ),
+					self::elapsed( $started ),
+					number_format_i18n( (int) $result['restored'] ),
+					number_format_i18n( (int) $result['removed'] )
+				)
+			);
 			return;
 		}
 
-		$source = (string) ( $result['source'] ?? 'the archive' );
+		$source = (string) ( $result['source'] ?? '' );
 
 		if ( Pipelines::CHECK === $job->type() ) {
-			\WP_CLI::success( sprintf( 'Check passed in %s: the database from %s imports cleanly here. Nothing on this site changed.', self::elapsed( $started ), $source ) );
+			\WP_CLI::success(
+				'' === $source
+					? sprintf(
+						/* translators: %s: time taken, such as 2.4s. */
+						__( 'Check passed in %s: the database from the archive imports cleanly here. Nothing on this site changed.', 'zipline' ),
+						self::elapsed( $started )
+					)
+					: sprintf(
+						/* translators: 1: time taken, such as 2.4s, 2: address of the site in the archive. */
+						__( 'Check passed in %1$s: the database from %2$s imports cleanly here. Nothing on this site changed.', 'zipline' ),
+						self::elapsed( $started ),
+						$source
+					)
+			);
 			return;
 		}
 
-		\WP_CLI::success( sprintf( 'Imported %s in %s. Log in with a user account from that site.', $source, self::elapsed( $started ) ) );
+		\WP_CLI::success(
+			'' === $source
+				? sprintf(
+					/* translators: %s: time taken, such as 2.4s. */
+					__( 'Imported the archive in %s. Log in with a user account from that site.', 'zipline' ),
+					self::elapsed( $started )
+				)
+				: sprintf(
+					/* translators: 1: address of the imported site, 2: time taken, such as 2.4s. */
+					__( 'Imported %1$s in %2$s. Log in with a user account from that site.', 'zipline' ),
+					$source,
+					self::elapsed( $started )
+				)
+		);
+		self::report_backup( $result );
+	}
 
-		if ( ! empty( $result['backup'] ) ) {
-			\WP_CLI::log( sprintf( 'The previous database and the replaced files are kept as backup %1$s. Undo with: wp zipline rollback %1$s', (string) $result['backup'] ) );
+	/**
+	 * Where an import or pull kept the backup, and how to undo it.
+	 *
+	 * @param array<string, mixed> $result Pipelines::result() of the job.
+	 */
+	private static function report_backup( array $result ): void {
+		if ( empty( $result['backup'] ) ) {
+			return;
 		}
+
+		\WP_CLI::log(
+			sprintf(
+				/* translators: %s: backup table prefix, such as zlb_ab12cd_. */
+				__( 'The previous database and the replaced files are kept as backup %1$s. Undo with: wp zipline rollback %1$s', 'zipline' ),
+				(string) $result['backup']
+			)
+		);
+	}
+
+	/**
+	 * Why a job failed, as one message.
+	 *
+	 * @param Job  $job     Failed job.
+	 * @param bool $swapped Whether an import had already switched databases.
+	 */
+	private static function failed( Job $job, bool $swapped ): string {
+		$error = (string) $job->error();
+
+		return match ( $job->type() ) {
+			Pipelines::EXPORT    => sprintf(
+				/* translators: %s: error message. */
+				__( 'Export failed: %s', 'zipline' ),
+				$error
+			),
+			Pipelines::IMPORT    => sprintf(
+				$swapped
+					/* translators: %s: error message. */
+					? __( 'Import failed: %s', 'zipline' )
+					/* translators: %s: error message. */
+					: __( 'Import failed: %s This site’s database was not changed.', 'zipline' ),
+				$error
+			),
+			Pipelines::CHECK     => sprintf(
+				/* translators: %s: error message. */
+				__( 'Check failed: %s', 'zipline' ),
+				$error
+			),
+			Pipelines::ROLLBACK  => sprintf(
+				/* translators: %s: error message. */
+				__( 'Rollback failed: %s', 'zipline' ),
+				$error
+			),
+			Pipelines::PUSH      => sprintf(
+				/* translators: %s: error message. */
+				__( 'Push failed: %s', 'zipline' ),
+				$error
+			),
+			Pipelines::PULL      => sprintf(
+				$swapped
+					/* translators: %s: error message. */
+					? __( 'Pull failed: %s', 'zipline' )
+					/* translators: %s: error message. */
+					: __( 'Pull failed: %s This site’s database was not changed.', 'zipline' ),
+				$error
+			),
+			Pipelines::UNDO_PUSH => sprintf(
+				/* translators: %s: error message. */
+				__( 'Undo push failed: %s', 'zipline' ),
+				$error
+			),
+			default              => sprintf(
+				/* translators: 1: job type, 2: error message. */
+				__( 'The %1$s job failed: %2$s', 'zipline' ),
+				Pipelines::label( $job->type() ),
+				$error
+			),
+		};
+	}
+
+	/**
+	 * That a job was cancelled, as one message.
+	 *
+	 * @param Job $job Cancelled job.
+	 */
+	private static function cancelled( Job $job ): string {
+		return match ( $job->type() ) {
+			Pipelines::EXPORT    => __( 'Export was cancelled.', 'zipline' ),
+			Pipelines::IMPORT    => __( 'Import was cancelled.', 'zipline' ),
+			Pipelines::CHECK     => __( 'Check was cancelled.', 'zipline' ),
+			Pipelines::ROLLBACK  => __( 'Rollback was cancelled.', 'zipline' ),
+			Pipelines::PUSH      => __( 'Push was cancelled.', 'zipline' ),
+			Pipelines::PULL      => __( 'Pull was cancelled.', 'zipline' ),
+			Pipelines::UNDO_PUSH => __( 'Undo push was cancelled.', 'zipline' ),
+			default              => sprintf(
+				/* translators: %s: job type. */
+				__( 'The %s job was cancelled.', 'zipline' ),
+				Pipelines::label( $job->type() )
+			),
+		};
 	}
 
 	/**
@@ -1617,7 +2186,8 @@ final class Command {
 	 */
 	private static function print_preview( array $preview ): void {
 		$site = static fn( array $facts ): string => sprintf(
-			'%s (%s, WordPress %s, PHP %s, prefix %s)',
+			/* translators: 1: site address, 2: database engine, such as MySQL 8.0, 3: WordPress version, 4: PHP version, 5: table prefix, such as wp_. */
+			__( '%1$s (%2$s, WordPress %3$s, PHP %4$s, prefix %5$s)', 'zipline' ),
 			(string) $facts['home'],
 			(string) $facts['engine']['label'],
 			(string) $facts['wpVersion'],
@@ -1625,20 +2195,34 @@ final class Command {
 			(string) $facts['prefix']
 		);
 
-		\WP_CLI::log( 'From:     ' . $site( (array) $preview['source'] ) );
-		\WP_CLI::log( 'To:       ' . $site( (array) $preview['destination'] ) );
 		\WP_CLI::log(
 			sprintf(
-				'Contents: %s tables, %s rows; %s files (%s)',
-				number_format( (int) $preview['database']['tables'] ),
-				number_format( (int) $preview['database']['rows'] ),
-				number_format( (int) $preview['files']['count'] ),
+				/* translators: Keep the spaces after the label: "From:", "To:", "Contents:" and "Rewrites:" line up, 10 characters wide. %s: site details. */
+				__( 'From:     %s', 'zipline' ),
+				$site( (array) $preview['source'] )
+			)
+		);
+		\WP_CLI::log(
+			sprintf(
+				/* translators: Keep the spaces after the label: "From:", "To:", "Contents:" and "Rewrites:" line up, 10 characters wide. %s: site details. */
+				__( 'To:       %s', 'zipline' ),
+				$site( (array) $preview['destination'] )
+			)
+		);
+		\WP_CLI::log(
+			sprintf(
+				/* translators: Keep the space after the label: "From:", "To:", "Contents:" and "Rewrites:" line up, 10 characters wide. 1: number of tables, 2: number of rows, 3: number of files, 4: their size, such as 53.0 MB. */
+				__( 'Contents: %1$s tables, %2$s rows; %3$s files (%4$s)', 'zipline' ),
+				number_format_i18n( (int) $preview['database']['tables'] ),
+				number_format_i18n( (int) $preview['database']['rows'] ),
+				number_format_i18n( (int) $preview['files']['count'] ),
 				Bytes::format( (int) $preview['files']['bytes'] )
 			)
 		);
 
 		foreach ( (array) $preview['replacements'] as $index => $pair ) {
-			\WP_CLI::log( sprintf( '%-10s%s → %s', 0 === $index ? 'Rewrites:' : '', $pair['from'], $pair['to'] ) );
+			// Label padded to 10 characters, then "old → new".
+			\WP_CLI::log( sprintf( '%-10s%s → %s', 0 === $index ? __( 'Rewrites:', 'zipline' ) : '', $pair['from'], $pair['to'] ) );
 		}
 
 		foreach ( (array) $preview['warnings'] as $warning ) {
@@ -1659,13 +2243,27 @@ final class Command {
 		}
 
 		if ( ! is_dir( dirname( $target ) ) ) {
-			\WP_CLI::warning( sprintf( 'The folder for %s does not exist; the archive stays at %s.', $target, $archive ) );
+			\WP_CLI::warning(
+				sprintf(
+					/* translators: 1: the path asked for, 2: the archive's current path. */
+					__( 'The folder for %1$s does not exist; the archive stays at %2$s.', 'zipline' ),
+					$target,
+					$archive
+				)
+			);
 			return $archive;
 		}
 
 		// rename() fails across file systems; copy then delete instead.
 		if ( ! @rename( $archive, $target ) && ( ! copy( $archive, $target ) || ! unlink( $archive ) ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename, WordPress.WP.AlternativeFunctions.unlink_unlink -- Moving a file the user asked for; the fallback reports failure.
-			\WP_CLI::warning( sprintf( 'Could not move the archive to %s; it stays at %s.', $target, $archive ) );
+			\WP_CLI::warning(
+				sprintf(
+					/* translators: 1: the path asked for, 2: the archive's current path. */
+					__( 'Could not move the archive to %1$s; it stays at %2$s.', 'zipline' ),
+					$target,
+					$archive
+				)
+			);
 			return $archive;
 		}
 
@@ -1687,7 +2285,7 @@ final class Command {
 		}
 
 		if ( null === $job ) {
-			\WP_CLI::error( 'No job is in progress. See: wp zipline jobs' );
+			\WP_CLI::error( __( 'No job is in progress. See: wp zipline jobs', 'zipline' ) );
 		}
 
 		return $job;
@@ -1722,6 +2320,10 @@ final class Command {
 	 * @param float $started microtime(true) at the start.
 	 */
 	private static function elapsed( float $started ): string {
-		return sprintf( '%.1fs', microtime( true ) - $started );
+		return sprintf(
+			/* translators: %s: number of seconds with one decimal, such as 2.4. */
+			__( '%ss', 'zipline' ),
+			number_format_i18n( microtime( true ) - $started, 1 )
+		);
 	}
 }

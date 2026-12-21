@@ -62,7 +62,14 @@ final class RemoteExport extends RemoteStep {
 				$remote = $this->start( $client, $job );
 				$state  = array( 'job' => (string) ( $remote['id'] ?? '' ) );
 				$job->set_state( self::NAME, $state );
-				$log->info( sprintf( 'Export started on %s (job %s).', self::remote_name( $job ), $state['job'] ) );
+				$log->info(
+					sprintf(
+						/* translators: 1: the other site's address, 2: job ID there. */
+						__( 'Export started on %1$s (job %2$s).', 'zipline' ),
+						self::remote_name( $job ),
+						$state['job']
+					)
+				);
 			}
 
 			$state = $this->follow( $job, $client, self::NAME, $state['job'], $deadline );
@@ -73,27 +80,81 @@ final class RemoteExport extends RemoteStep {
 		$where = self::remote_name( $job );
 
 		if ( in_array( $state['status'], array( 'failed', 'cancelled' ), true ) ) {
-			throw new FatalStepException(
+			throw new FatalStepException( self::failure( $where, 'failed' === $state['status'], $state['error'] ) );
+		}
+
+		if ( 'done' !== $state['status'] && '' === $state['message'] ) {
+			return StepResult::more(
+				$this->progress( $job ),
 				sprintf(
-					'The export on %s %s%s Nothing on this site was changed.',
-					$where,
-					'failed' === $state['status'] ? 'failed' : 'was cancelled there',
-					'' !== $state['error'] ? ': ' . rtrim( $state['error'], '.' ) . '.' : '.'
+					/* translators: %s: the other site's address. */
+					__( 'On %s: exporting', 'zipline' ),
+					$where
 				)
 			);
 		}
 
 		if ( 'done' !== $state['status'] ) {
-			return StepResult::more( $this->progress( $job ), sprintf( 'On %s: %s', $where, '' !== $state['message'] ? $state['message'] : 'exporting' ) );
+			return StepResult::more(
+				$this->progress( $job ),
+				sprintf(
+					/* translators: 1: the other site's address, 2: a message from or about that site, a full sentence. */
+					__( 'On %1$s: %2$s', 'zipline' ),
+					$where,
+					$state['message']
+				)
+			);
 		}
 
 		$archive = is_array( $state['result']['archive'] ?? null ) ? $state['result']['archive'] : array();
 
 		if ( ! is_string( $archive['name'] ?? null ) || (int) ( $archive['size'] ?? 0 ) <= 0 ) {
-			throw new FatalStepException( sprintf( 'The export on %s finished without an archive.', $where ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: the other site's address. */
+					__( 'The export on %s finished without an archive.', 'zipline' ),
+					$where
+				)
+			);
 		}
 
-		return StepResult::done( sprintf( '%s exported itself (%s).', $where, Bytes::format( (int) $archive['size'] ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: the other site's address, 2: archive size, such as 53.0 MB. */
+				__( '%1$s exported itself (%2$s).', 'zipline' ),
+				$where,
+				Bytes::format( (int) $archive['size'] )
+			)
+		);
+	}
+
+	/**
+	 * Why the pull stops when the export on the other site failed or was cancelled.
+	 *
+	 * @param string $where  The other site's address.
+	 * @param bool   $failed Whether it failed (otherwise it was cancelled).
+	 * @param string $error  Its error, if any.
+	 */
+	private static function failure( string $where, bool $failed, string $error ): string {
+		$error = '' !== $error ? rtrim( $error, '.' ) . '.' : '';
+
+		if ( $failed && '' !== $error ) {
+			/* translators: 1: the other site's address, 2: what went wrong, as a sentence. */
+			return sprintf( __( 'The export on %1$s failed: %2$s Nothing on this site was changed.', 'zipline' ), $where, $error );
+		}
+
+		if ( $failed ) {
+			/* translators: %s: the other site's address. */
+			return sprintf( __( 'The export on %s failed. Nothing on this site was changed.', 'zipline' ), $where );
+		}
+
+		if ( '' !== $error ) {
+			/* translators: 1: the other site's address, 2: what went wrong, as a sentence. */
+			return sprintf( __( 'The export on %1$s was cancelled there: %2$s Nothing on this site was changed.', 'zipline' ), $where, $error );
+		}
+
+		/* translators: %s: the other site's address. */
+		return sprintf( __( 'The export on %s was cancelled there. Nothing on this site was changed.', 'zipline' ), $where );
 	}
 
 	/**

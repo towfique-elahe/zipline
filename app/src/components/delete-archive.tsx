@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { AlertCircleIcon, Trash2Icon } from "lucide-react"
+import { __, sprintf } from "@wordpress/i18n"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
@@ -49,7 +50,11 @@ export function DeleteArchive({ archive }: { archive: ArchiveSummary }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Delete ${archive.name}`}
+            aria-label={sprintf(
+              /* translators: %s: an archive's file name. */
+              __("Delete %s", "zipline"),
+              archive.name
+            )}
           >
             <Trash2Icon />
           </Button>
@@ -57,22 +62,30 @@ export function DeleteArchive({ archive }: { archive: ArchiveSummary }) {
       />
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this archive?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {__("Delete this archive?", "zipline")}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {archive.name} ({formatBytes(archive.size)}) is removed from this
-            server, and download links to it stop working. Copies you downloaded
-            are not affected.
+            {sprintf(
+              /* translators: 1: an archive's file name, 2: its size, such as 336 MB. */
+              __(
+                "%1$s (%2$s) is removed from this server, and download links to it stop working. Copies you downloaded are not affected.",
+                "zipline"
+              ),
+              archive.name,
+              formatBytes(archive.size)
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (
           <Alert variant="destructive">
             <AlertCircleIcon />
-            <AlertTitle>Couldn’t delete it</AlertTitle>
+            <AlertTitle>{__("Couldn’t delete it", "zipline")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <AlertDialogCancel>{__("Keep it", "zipline")}</AlertDialogCancel>
           {!error && (
             <AlertDialogAction
               variant="destructive"
@@ -80,7 +93,7 @@ export function DeleteArchive({ archive }: { archive: ArchiveSummary }) {
               onClick={remove}
             >
               {busy && <Spinner data-icon="inline-start" />}
-              Delete archive
+              {__("Delete archive", "zipline")}
             </AlertDialogAction>
           )}
         </AlertDialogFooter>

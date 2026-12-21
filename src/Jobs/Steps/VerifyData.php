@@ -57,18 +57,45 @@ final class VerifyData extends AbstractStep {
 			$rows  += $actual;
 
 			if ( isset( $expected[ $source ] ) && (int) $expected[ $source ] !== $actual ) {
-				$wrong[] = sprintf( '%s (%d of %d rows)', $source, $actual, (int) $expected[ $source ] );
+				$wrong[] = sprintf(
+					/* translators: 1: table name, 2: number of rows imported, 3: number of rows in the archive. */
+					_n( '%1$s (%2$d of %3$d row)', '%1$s (%2$d of %3$d rows)', (int) $expected[ $source ], 'zipline' ),
+					$source,
+					$actual,
+					(int) $expected[ $source ]
+				);
 			}
 		}
 
 		$missing = array_diff( array_keys( $expected ), array_keys( (array) ( $import['tables'] ?? array() ) ) );
 
 		if ( array() !== $wrong || array() !== $missing ) {
-			throw new FatalStepException( 'The imported database does not match the archive: ' . implode( ', ', array_merge( $wrong, array_map( static fn( $t ): string => $t . ' (missing)', $missing ) ) ) . '. Nothing on this site was changed.' );
+			foreach ( $missing as $table ) {
+				$wrong[] = sprintf(
+					/* translators: %s: table name. */
+					__( '%s (missing)', 'zipline' ),
+					$table
+				);
+			}
+
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: comma-separated list of tables, each with what is wrong, such as "wp_posts (10 of 12 rows)". */
+					__( 'The imported database does not match the archive: %s. Nothing on this site was changed.', 'zipline' ),
+					implode( ', ', $wrong )
+				)
+			);
 		}
 
 		$job->set_state( self::NAME, array( 'rows' => $rows ) );
 
-		return StepResult::done( sprintf( 'Checked %s rows in %d tables: all present.', number_format( $rows ), count( (array) ( $import['tables'] ?? array() ) ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: number of rows, 2: number of tables. */
+				_n( 'Checked %1$s row in %2$d tables: all present.', 'Checked %1$s rows in %2$d tables: all present.', $rows, 'zipline' ),
+				number_format_i18n( $rows ),
+				count( (array) ( $import['tables'] ?? array() ) )
+			)
+		);
 	}
 }

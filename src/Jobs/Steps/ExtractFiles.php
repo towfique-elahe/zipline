@@ -100,7 +100,13 @@ final class ExtractFiles extends AbstractStep {
 			$target = $map->absolute( $entry->path );
 
 			if ( null === $target ) {
-				$log->warning( sprintf( 'Skipped %s: it is outside wp-content.', $entry->path ) );
+				$log->warning(
+					sprintf(
+						/* translators: %s: file path in the archive. */
+						__( 'Skipped %s: it is outside wp-content.', 'zipline' ),
+						$entry->path
+					)
+				);
 				continue;
 			}
 
@@ -129,17 +135,46 @@ final class ExtractFiles extends AbstractStep {
 		$job->set_state( self::NAME, $state );
 
 		if ( ! $state['done'] ) {
-			return StepResult::more( min( 0.99, $state['bytes'] / $total ), sprintf( 'Writing files: %s of %s', Bytes::format( (int) $state['bytes'], 1 ), Bytes::format( $total, 1 ) ) );
+			return StepResult::more(
+				min( 0.99, $state['bytes'] / $total ),
+				sprintf(
+					/* translators: 1: size written so far, such as 12.3 MB, 2: total size. */
+					__( 'Writing files: %1$s of %2$s', 'zipline' ),
+					Bytes::format( (int) $state['bytes'], 1 ),
+					Bytes::format( $total, 1 )
+				)
+			);
 		}
 
 		if ( $state['protected'] > 0 ) {
-			$log->info( sprintf( 'Kept %d of this site’s own environment files.', $state['protected'] ) );
+			$log->info(
+				sprintf(
+					/* translators: %s: number of files. */
+					_n( 'Kept %s of this site’s own environment files.', 'Kept %s of this site’s own environment files.', (int) $state['protected'], 'zipline' ),
+					number_format_i18n( (int) $state['protected'] )
+				)
+			);
 		}
 
 		$snapshot->write_summary( (int) $state['replaced'], (int) $state['added'], (int) $state['kept'] );
-		$log->info( sprintf( 'Kept the %s files this import replaced (%s) and noted the %s it added, for rollback.', number_format( (int) $state['replaced'] ), Bytes::format( (int) $state['kept'], 1 ), number_format( (int) $state['added'] ) ) );
+		$log->info(
+			sprintf(
+				/* translators: 1: number of files replaced, 2: their size, such as 12.3 MB, 3: number of files added. */
+				_n( 'Kept the %1$s file this import replaced (%2$s) and noted the %3$s it added, for rollback.', 'Kept the %1$s files this import replaced (%2$s) and noted the %3$s it added, for rollback.', (int) $state['replaced'], 'zipline' ),
+				number_format_i18n( (int) $state['replaced'] ),
+				Bytes::format( (int) $state['kept'], 1 ),
+				number_format_i18n( (int) $state['added'] )
+			)
+		);
 
-		return StepResult::done( sprintf( 'Wrote %s files (%s).', number_format( (int) $state['files'] ), Bytes::format( (int) $state['bytes'], 1 ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: number of files, 2: their size, such as 53.0 MB. */
+				_n( 'Wrote %1$s file (%2$s).', 'Wrote %1$s files (%2$s).', (int) $state['files'], 'zipline' ),
+				number_format_i18n( (int) $state['files'] ),
+				Bytes::format( (int) $state['bytes'], 1 )
+			)
+		);
 	}
 
 	/**
@@ -162,7 +197,14 @@ final class ExtractFiles extends AbstractStep {
 		$cursor = $snapshot->restore( FileSnapshot::start(), INF );
 
 		$snapshot->delete();
-		$log->info( sprintf( 'Put back %s files the import had replaced and removed %s it had added.', number_format( $cursor['restored'] ), number_format( $cursor['removed'] ) ) );
+		$log->info(
+			sprintf(
+				/* translators: 1: number of files put back, 2: number of files removed. */
+				_n( 'Put back %1$s file the import had replaced and removed %2$s it had added.', 'Put back %1$s files the import had replaced and removed %2$s it had added.', (int) $cursor['restored'], 'zipline' ),
+				number_format_i18n( (int) $cursor['restored'] ),
+				number_format_i18n( (int) $cursor['removed'] )
+			)
+		);
 	}
 
 	/**

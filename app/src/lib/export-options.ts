@@ -1,3 +1,5 @@
+import { __, sprintf } from "@wordpress/i18n"
+
 import type { SiteInfo } from "@/hooks/use-site"
 import { formatBytes } from "@/lib/format"
 import type { ExportOptions } from "@/lib/jobs"
@@ -14,41 +16,70 @@ export type Toggle = {
 }
 
 // Switches read "include", which is how people think about an export; the
-// API's options read "skip".
+// API's options read "skip". Titles are getters so they are translated when
+// a screen reads them, not when this module loads.
 export const TOGGLES: Toggle[] = [
   {
     key: "skip_media",
-    title: "Media library",
+    get title() {
+      return __("Media library", "zipline")
+    },
     description: (site) => {
       const media = site?.size.parts.find((part) => part.key === "media")
-      return `Images and files in wp-content/uploads${media ? ` (${formatBytes(media.bytes)})` : ""}.`
+
+      if (!media) {
+        return __("Images and files in wp-content/uploads.", "zipline")
+      }
+
+      return sprintf(
+        /* translators: %s: size of the media library, such as 336 MB. */
+        __("Images and files in wp-content/uploads (%s).", "zipline"),
+        formatBytes(media.bytes)
+      )
     },
   },
   {
     key: "skip_inactive_plugins",
-    title: "Inactive plugins",
-    description: () => "Plugins that are installed but switched off.",
+    get title() {
+      return __("Inactive plugins", "zipline")
+    },
+    description: () =>
+      __("Plugins that are installed but switched off.", "zipline"),
   },
   {
     key: "skip_inactive_themes",
-    title: "Inactive themes",
-    description: () => "Every theme except the active one and its parent.",
+    get title() {
+      return __("Inactive themes", "zipline")
+    },
+    description: () =>
+      __("Every theme except the active one and its parent.", "zipline"),
   },
   {
     key: "skip_spam",
-    title: "Spam and trashed comments",
-    description: () => "Comments marked as spam or moved to the bin.",
+    get title() {
+      return __("Spam and trashed comments", "zipline")
+    },
+    description: () =>
+      __("Comments marked as spam or moved to the bin.", "zipline"),
   },
   {
     key: "skip_revisions",
-    title: "Post revisions",
-    description: () => "Earlier saved versions of posts and pages.",
+    get title() {
+      return __("Post revisions", "zipline")
+    },
+    description: () =>
+      __("Earlier saved versions of posts and pages.", "zipline"),
   },
   {
     key: "skip_transients",
-    title: "Cached data",
+    get title() {
+      return __("Cached data", "zipline")
+    },
     description: () =>
-      "Transients that plugins rebuild on their own. The import clears them anyway.",
+      __(
+        "Transients that plugins rebuild on their own. The import clears them anyway.",
+        "zipline"
+      ),
   },
 ]
 

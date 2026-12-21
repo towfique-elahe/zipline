@@ -120,7 +120,7 @@ test("formats sizes exactly as the server does", () => {
     [336069765, "336 MB"],
     [999960, "1.0 MB"],
     [4294967296, "4.3 GB"],
-    [5e15, "5000 TB"],
+    [5e15, "5,000 TB"],
   ]
 
   for (const [bytes, text] of cases) {

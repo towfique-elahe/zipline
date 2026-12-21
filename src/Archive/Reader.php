@@ -53,14 +53,20 @@ final class Reader {
 		$handle = is_file( $path ) && is_readable( $path ) ? fopen( $path, 'rb' ) : false;
 
 		if ( false === $handle ) {
-			throw new ArchiveException( sprintf( 'Cannot open the archive %s.', $path ) );
+			throw new ArchiveException(
+				sprintf(
+					/* translators: %s: archive file path. */
+					__( 'Cannot open the archive %s.', 'zipline' ),
+					$path
+				)
+			);
 		}
 
 		$this->handle = $handle;
 
 		if ( fread( $handle, strlen( Format::MAGIC ) ) !== Format::MAGIC ) {
 			fclose( $handle );
-			throw new ArchiveException( 'This is not a Zipline archive, or it was changed in transfer (for example by an FTP client in text mode).' );
+			throw new ArchiveException( __( 'This is not a Zipline archive, or it was changed in transfer (for example by an FTP client in text mode).', 'zipline' ) );
 		}
 
 		$size   = (int) ( fstat( $handle )['size'] ?? 0 );
@@ -105,13 +111,13 @@ final class Reader {
 	 */
 	public function manifest(): Manifest {
 		if ( null === $this->manifest_offset ) {
-			throw new ArchiveException( 'The archive is incomplete: it has no manifest. The export or upload may have been cut off.' );
+			throw new ArchiveException( __( 'The archive is incomplete: it has no manifest. The export or upload may have been cut off.', 'zipline' ) );
 		}
 
 		$entry = $this->entry_at( $this->manifest_offset );
 
 		if ( null === $entry || Format::MANIFEST_PATH !== $entry->path ) {
-			throw new ArchiveException( 'The archive is damaged: its manifest is missing.' );
+			throw new ArchiveException( __( 'The archive is damaged: its manifest is missing.', 'zipline' ) );
 		}
 
 		return Manifest::from_json( $this->read( $entry ) );
@@ -160,7 +166,13 @@ final class Reader {
 		Format::validate_path( $entry->path );
 
 		if ( $entry->end_offset() > $this->entries_end ) {
-			throw new ArchiveException( sprintf( 'The archive is damaged or incomplete: %s is cut off.', $entry->path ) );
+			throw new ArchiveException(
+				sprintf(
+					/* translators: %s: path of a file inside the archive. */
+					__( 'The archive is damaged or incomplete: %s is cut off.', 'zipline' ),
+					$entry->path
+				)
+			);
 		}
 
 		return $entry;
@@ -198,20 +210,38 @@ final class Reader {
 	public function extract( Entry $entry, string $target ): void {
 		if ( $entry->is_directory() ) {
 			if ( ! is_dir( $target ) && ! mkdir( $target, 0755, true ) && ! is_dir( $target ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Streaming extraction; no WordPress dependency.
-				throw new ArchiveException( sprintf( 'Cannot create the folder %s.', $target ) );
+				throw new ArchiveException(
+					sprintf(
+						/* translators: %s: folder path. */
+						__( 'Cannot create the folder %s.', 'zipline' ),
+						$target
+					)
+				);
 			}
 			return;
 		}
 
 		$folder = dirname( $target );
 		if ( ! is_dir( $folder ) && ! mkdir( $folder, 0755, true ) && ! is_dir( $folder ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Streaming extraction; no WordPress dependency.
-			throw new ArchiveException( sprintf( 'Cannot create the folder %s.', $folder ) );
+			throw new ArchiveException(
+				sprintf(
+					/* translators: %s: folder path. */
+					__( 'Cannot create the folder %s.', 'zipline' ),
+					$folder
+				)
+			);
 		}
 
 		$output = fopen( $target, 0 === $entry->part_offset ? 'wb' : 'c+b' );
 
 		if ( false === $output ) {
-			throw new ArchiveException( sprintf( 'Cannot write %s.', $target ) );
+			throw new ArchiveException(
+				sprintf(
+					/* translators: %s: file path. */
+					__( 'Cannot write %s.', 'zipline' ),
+					$target
+				)
+			);
 		}
 
 		try {
@@ -221,7 +251,13 @@ final class Reader {
 				$entry,
 				static function ( string $chunk ) use ( $output, $target ): void {
 					if ( fwrite( $output, $chunk ) !== strlen( $chunk ) ) {
-						throw new ArchiveException( sprintf( 'Writing %s failed. The disk may be full.', $target ) );
+						throw new ArchiveException(
+							sprintf(
+								/* translators: %s: file path. */
+								__( 'Writing %s failed. The disk may be full.', 'zipline' ),
+								$target
+							)
+						);
 					}
 				}
 			);
@@ -253,7 +289,7 @@ final class Reader {
 		$inflate   = $entry->is_compressed() ? inflate_init( ZLIB_ENCODING_RAW ) : null;
 
 		if ( false === $inflate ) {
-			throw new ArchiveException( 'Cannot start decompression.' );
+			throw new ArchiveException( __( 'Cannot start decompression.', 'zipline' ) );
 		}
 
 		fseek( $this->handle, $entry->data_offset );
@@ -262,7 +298,13 @@ final class Reader {
 			$chunk = fread( $this->handle, min( Format::CHUNK_BYTES, $remaining ) );
 
 			if ( false === $chunk || '' === $chunk ) {
-				throw new ArchiveException( sprintf( 'The archive is cut off inside %s.', $entry->path ) );
+				throw new ArchiveException(
+					sprintf(
+						/* translators: %s: path of a file inside the archive. */
+						__( 'The archive is cut off inside %s.', 'zipline' ),
+						$entry->path
+					)
+				);
 			}
 
 			$remaining -= strlen( $chunk );
@@ -271,7 +313,13 @@ final class Reader {
 				$chunk = @inflate_add( $inflate, $chunk, 0 === $remaining ? ZLIB_FINISH : ZLIB_SYNC_FLUSH ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Damaged data is reported below.
 
 				if ( false === $chunk ) {
-					throw new ArchiveException( sprintf( 'The archive is damaged: %s cannot be decompressed.', $entry->path ) );
+					throw new ArchiveException(
+						sprintf(
+							/* translators: %s: path of a file inside the archive. */
+							__( 'The archive is damaged: %s cannot be decompressed.', 'zipline' ),
+							$entry->path
+						)
+					);
 				}
 			}
 
@@ -281,7 +329,13 @@ final class Reader {
 		}
 
 		if ( $length !== $entry->part_length || (int) hexdec( hash_final( $crc ) ) !== $entry->crc32 ) {
-			throw new ArchiveException( sprintf( 'The archive is damaged: %s does not match its checksum.', $entry->path ) );
+			throw new ArchiveException(
+				sprintf(
+					/* translators: %s: path of a file inside the archive. */
+					__( 'The archive is damaged: %s does not match its checksum.', 'zipline' ),
+					$entry->path
+				)
+			);
 		}
 	}
 }

@@ -14,6 +14,7 @@ import {
   ScrollTextIcon,
   Trash2Icon,
 } from "lucide-react"
+import { __, _n, _x, sprintf } from "@wordpress/i18n"
 
 import { ArchiveLinkButton } from "@/components/archive-link"
 import { DeleteArchive } from "@/components/delete-archive"
@@ -84,15 +85,185 @@ import { screenHref } from "@/lib/router"
 
 const JOBS_KEY = ["jobs"] as const
 
-const host = (url: string | null) => {
+/** The imported site's host, or null when the backup does not say. */
+const host = (url: string | null): string | null => {
   if (!url) {
-    return "an archive"
+    return null
   }
 
   try {
     return new URL(url).host
   } catch {
     return url
+  }
+}
+
+/** A backup's title: what it was taken before. */
+function backupTitle(backup: Backup): string {
+  if (backup.created === null) {
+    return sprintf(
+      /* translators: %s: the backup's table name prefix, such as zlb_ab12cd_. */
+      __("Backup tables %s", "zipline"),
+      backup.backup
+    )
+  }
+
+  const source = host(backup.source)
+
+  return source === null
+    ? __("Before importing an archive", "zipline")
+    : sprintf(
+        /* translators: %s: the host name of the imported site, such as example.com. */
+        __("Before importing %s", "zipline"),
+        source
+      )
+}
+
+/** One line of facts about a backup: when, how many tables, which files. */
+function backupDetails(backup: Backup, created: number): string {
+  const files = backup.files
+
+  return sprintf(
+    /* translators: 1, 2, 3: three short facts shown side by side, such as a time, a count and a job ID. Keep the separators or use your language’s. */
+    __("%1$s · %2$s · %3$s", "zipline"),
+    formatRelativeTime(created),
+    sprintf(
+      /* translators: %s: a number of database tables. */
+      _n("%s table", "%s tables", backup.tables, "zipline"),
+      formatNumber(backup.tables)
+    ),
+    files
+      ? sprintf(
+          /* translators: 1: number of files the import replaced, 2: their size, such as 2 MB, 3: number of files the import added. */
+          _n(
+            "%1$s file replaced (%2$s), %3$s added",
+            "%1$s files replaced (%2$s), %3$s added",
+            files.replaced,
+            "zipline"
+          ),
+          formatNumber(files.replaced),
+          formatBytes(files.bytes),
+          formatNumber(files.added)
+        )
+      : __("database only", "zipline")
+  )
+}
+
+/** What rolling back to a backup does, as whole sentences. */
+function rollbackDescription(backup: Backup): string {
+  const source = host(backup.source)
+  const files = backup.files
+
+  if (source !== null && files) {
+    return sprintf(
+      /* translators: 1: the host name of the imported site, such as example.com, 2: number of files the import replaced, 3: number of files it added. */
+      _n(
+        "Zipline restores this site’s database from before importing %1$s, puts back the %2$s file the import replaced and removes the %3$s it added. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards.",
+        "Zipline restores this site’s database from before importing %1$s, puts back the %2$s files the import replaced and removes the %3$s it added. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards.",
+        files.replaced,
+        "zipline"
+      ),
+      source,
+      formatNumber(files.replaced),
+      formatNumber(files.added)
+    )
+  }
+
+  if (source !== null) {
+    return sprintf(
+      /* translators: %s: the host name of the imported site, such as example.com. */
+      __(
+        "Zipline restores this site’s database from before importing %s; files stay as they are, since this import kept no copies of them. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards.",
+        "zipline"
+      ),
+      source
+    )
+  }
+
+  if (files) {
+    return sprintf(
+      /* translators: 1: number of files the import replaced, 2: number of files it added. */
+      _n(
+        "Zipline restores this site’s database from before importing an archive, puts back the %1$s file the import replaced and removes the %2$s it added. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards.",
+        "Zipline restores this site’s database from before importing an archive, puts back the %1$s files the import replaced and removes the %2$s it added. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards.",
+        files.replaced,
+        "zipline"
+      ),
+      formatNumber(files.replaced),
+      formatNumber(files.added)
+    )
+  }
+
+  return __(
+    "Zipline restores this site’s database from before importing an archive; files stay as they are, since this import kept no copies of them. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards.",
+    "zipline"
+  )
+}
+
+/** What deleting a backup removes, as a whole sentence. */
+function deleteDescription(backup: Backup): string {
+  return backup.files
+    ? sprintf(
+        /* translators: 1: number of database tables, 2: size of the kept files, such as 2 MB. */
+        _n(
+          "Its %1$s database table and %2$s of kept files are removed, and the import it belongs to can no longer be undone.",
+          "Its %1$s database tables and %2$s of kept files are removed, and the import it belongs to can no longer be undone.",
+          backup.tables,
+          "zipline"
+        ),
+        formatNumber(backup.tables),
+        formatBytes(backup.files.bytes)
+      )
+    : sprintf(
+        /* translators: %s: a number of database tables. */
+        _n(
+          "Its %s database table is removed, and the import it belongs to can no longer be undone.",
+          "Its %s database tables are removed, and the import it belongs to can no longer be undone.",
+          backup.tables,
+          "zipline"
+        ),
+        formatNumber(backup.tables)
+      )
+}
+
+/** Why rolling back has to wait, for each kind of job that may be running. */
+function busyMessage(type: JobType): string {
+  switch (type) {
+    case "export":
+      return __(
+        "An export is in progress; roll back once it has finished.",
+        "zipline"
+      )
+    case "import":
+      return __(
+        "An import is in progress; roll back once it has finished.",
+        "zipline"
+      )
+    case "check":
+      return __(
+        "A check is in progress; roll back once it has finished.",
+        "zipline"
+      )
+    case "rollback":
+      return __(
+        "A rollback is in progress; roll back once it has finished.",
+        "zipline"
+      )
+    case "push":
+      return __(
+        "A push is in progress; roll back once it has finished.",
+        "zipline"
+      )
+    case "pull":
+      return __(
+        "A pull is in progress; roll back once it has finished.",
+        "zipline"
+      )
+    case "undo_push":
+      return __(
+        "An undo of a push is in progress; roll back once it has finished.",
+        "zipline"
+      )
   }
 }
 
@@ -118,7 +289,7 @@ export function Backups() {
       <RollbackJob
         key={following}
         id={following}
-        backLabel="Back to backups"
+        backLabel={__("Back to backups", "zipline")}
         onBack={() => {
           setRollback(null)
           void queryClient.invalidateQueries({ queryKey: JOBS_KEY })
@@ -153,10 +324,12 @@ function BackupList({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Backups</CardTitle>
+        <CardTitle>{__("Backups", "zipline")}</CardTitle>
         <CardDescription>
-          Each import keeps the database and the files it replaced, so you can
-          undo it. Only the newest can be rolled back to.
+          {__(
+            "Each import keeps the database and the files it replaced, so you can undo it. Only the newest can be rolled back to.",
+            "zipline"
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -170,9 +343,12 @@ function BackupList({
               <EmptyMedia variant="icon">
                 <DatabaseBackupIcon />
               </EmptyMedia>
-              <EmptyTitle>No backups</EmptyTitle>
+              <EmptyTitle>{__("No backups", "zipline")}</EmptyTitle>
               <EmptyDescription>
-                Every import keeps one here, ready to undo it.
+                {__(
+                  "Every import keeps one here, ready to undo it.",
+                  "zipline"
+                )}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -208,8 +384,6 @@ function BackupRow({
   const [working, setWorking] = useState<"rollback" | "delete" | null>(null)
   const [dialog, setDialog] = useState<"rollback" | "delete" | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const files = backup.files
-
   const rollBack = async () => {
     setDialog(null)
     setWorking("rollback")
@@ -247,21 +421,18 @@ function BackupRow({
         <DatabaseBackupIcon className="size-5 shrink-0 text-muted-foreground" />
         <div className="flex min-w-0 basis-[calc(100%-2rem)] flex-col gap-0.5 sm:flex-1 sm:basis-0">
           <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
-            {backup.created === null
-              ? `Backup tables ${backup.backup}`
-              : `Before importing ${host(backup.source)}`}
-            {backup.latest && <Badge variant="secondary">Newest</Badge>}
+            {backupTitle(backup)}
+            {backup.latest && (
+              <Badge variant="secondary">{__("Newest", "zipline")}</Badge>
+            )}
           </span>
           <span className="text-xs text-muted-foreground">
             {backup.created === null
-              ? "No record: these tables can be deleted, not restored."
-              : [
-                  formatRelativeTime(backup.created),
-                  `${formatNumber(backup.tables)} tables`,
-                  files
-                    ? `${formatNumber(files.replaced)} files replaced (${formatBytes(files.bytes)}), ${formatNumber(files.added)} added`
-                    : "database only",
-                ].join(" · ")}
+              ? __(
+                  "No record: these tables can be deleted, not restored.",
+                  "zipline"
+                )
+              : backupDetails(backup, backup.created)}
           </span>
         </div>
 
@@ -282,27 +453,25 @@ function BackupRow({
                   ) : (
                     <RotateCcwIcon data-icon="inline-start" />
                   )}
-                  Roll back
+                  {__("Roll back", "zipline")}
                 </Button>
               }
             />
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Roll back this import?</AlertDialogTitle>
+                <AlertDialogTitle>
+                  {__("Roll back this import?", "zipline")}
+                </AlertDialogTitle>
                 <AlertDialogDescription>
-                  Zipline restores this site’s database from before importing{" "}
-                  {host(backup.source)}
-                  {files
-                    ? `, puts back the ${formatNumber(files.replaced)} files the import replaced and removes the ${formatNumber(files.added)} it added`
-                    : "; files stay as they are, since this import kept no copies of them"}
-                  . Anything changed on the site since is lost, and you log in
-                  with this site’s own accounts afterwards.
+                  {rollbackDescription(backup)}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Keep things as they are</AlertDialogCancel>
+                <AlertDialogCancel>
+                  {__("Keep things as they are", "zipline")}
+                </AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={rollBack}>
-                  Roll back
+                  {__("Roll back", "zipline")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -319,7 +488,11 @@ function BackupRow({
                 variant="ghost"
                 size="icon-sm"
                 disabled={busy !== undefined || working !== null}
-                aria-label={`Delete backup ${backup.backup}`}
+                aria-label={sprintf(
+                  /* translators: %s: the backup's table name prefix, such as zlb_ab12cd_. */
+                  __("Delete backup %s", "zipline"),
+                  backup.backup
+                )}
               >
                 {working === "delete" ? <Spinner /> : <Trash2Icon />}
               </Button>
@@ -327,20 +500,17 @@ function BackupRow({
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete this backup?</AlertDialogTitle>
+              <AlertDialogTitle>
+                {__("Delete this backup?", "zipline")}
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                Its {formatNumber(backup.tables)} database tables
-                {files
-                  ? ` and ${formatBytes(files.bytes)} of kept files`
-                  : ""}{" "}
-                are removed, and the import it belongs to can no longer be
-                undone.
+                {deleteDescription(backup)}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Keep it</AlertDialogCancel>
+              <AlertDialogCancel>{__("Keep it", "zipline")}</AlertDialogCancel>
               <AlertDialogAction variant="destructive" onClick={remove}>
-                Delete backup
+                {__("Delete backup", "zipline")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -349,14 +519,14 @@ function BackupRow({
 
       {busy && backup.restorable && (
         <p className="text-xs text-muted-foreground">
-          A {busy.type} is in progress; roll back once it has finished.
+          {busyMessage(busy.type)}
         </p>
       )}
 
       {error && (
         <Alert variant="destructive">
           <AlertCircleIcon />
-          <AlertTitle>That didn’t work</AlertTitle>
+          <AlertTitle>{__("That didn’t work", "zipline")}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -370,10 +540,12 @@ function ArchiveList() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Archives</CardTitle>
+        <CardTitle>{__("Archives", "zipline")}</CardTitle>
         <CardDescription>
-          Exports made here and archives uploaded for import. They stay until
-          you delete them.
+          {__(
+            "Exports made here and archives uploaded for import. They stay until you delete them.",
+            "zipline"
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -387,9 +559,9 @@ function ArchiveList() {
               <EmptyMedia variant="icon">
                 <FileArchiveIcon />
               </EmptyMedia>
-              <EmptyTitle>No archives</EmptyTitle>
+              <EmptyTitle>{__("No archives", "zipline")}</EmptyTitle>
               <EmptyDescription>
-                Exports and uploads show up here.
+                {__("Exports and uploads show up here.", "zipline")}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -418,9 +590,19 @@ function ArchiveRow({ archive }: { archive: ArchiveSummary }) {
             {archive.name}
           </span>
           <span className="text-xs text-muted-foreground">
-            {formatBytes(archive.size)} ·{" "}
-            {archive.origin === "export" ? "exported" : "uploaded"}{" "}
-            {formatRelativeTime(archive.modified)}
+            {archive.origin === "export"
+              ? sprintf(
+                  /* translators: 1: the archive's size, such as 336 MB, 2: when it was exported, such as "3 minutes ago". */
+                  __("%1$s · exported %2$s", "zipline"),
+                  formatBytes(archive.size),
+                  formatRelativeTime(archive.modified)
+                )
+              : sprintf(
+                  /* translators: 1: the archive's size, such as 336 MB, 2: when it was uploaded, such as "3 minutes ago". */
+                  __("%1$s · uploaded %2$s", "zipline"),
+                  formatBytes(archive.size),
+                  formatRelativeTime(archive.modified)
+                )}
           </span>
         </div>
       </div>
@@ -431,7 +613,7 @@ function ArchiveRow({ archive }: { archive: ArchiveSummary }) {
         render={<a href={archiveDownloadUrl(archive.name)} download />}
       >
         <DownloadIcon data-icon="inline-start" />
-        Download
+        {_x("Download", "verb", "zipline")}
       </Button>
       <ArchiveLinkButton name={archive.name} compact />
       <DeleteArchive archive={archive} />
@@ -439,39 +621,61 @@ function ArchiveRow({ archive }: { archive: ArchiveSummary }) {
   )
 }
 
-const TYPE_LABEL: Record<JobType, string> = {
-  export: "Export",
-  import: "Import",
-  check: "Check",
-  rollback: "Rollback",
-  push: "Push",
-  pull: "Pull",
-  undo_push: "Undo push",
+function typeLabel(type: JobType): string {
+  switch (type) {
+    case "export":
+      return _x("Export", "job type", "zipline")
+    case "import":
+      return _x("Import", "job type", "zipline")
+    case "check":
+      return _x("Check", "job type", "zipline")
+    case "rollback":
+      return _x("Rollback", "job type", "zipline")
+    case "push":
+      return _x("Push", "job type", "zipline")
+    case "pull":
+      return _x("Pull", "job type", "zipline")
+    case "undo_push":
+      return _x("Undo push", "job type", "zipline")
+  }
 }
 
-const STATUS: Record<
-  JobStatus,
-  {
-    label: string
-    variant: "default" | "secondary" | "destructive" | "outline"
+function statusLabel(status: JobStatus): string {
+  switch (status) {
+    case "queued":
+      return _x("Starting", "status", "zipline")
+    case "running":
+      return _x("In progress", "status", "zipline")
+    case "done":
+      return _x("Done", "status", "zipline")
+    case "failed":
+      return _x("Failed", "status", "zipline")
+    case "cancelled":
+      return _x("Cancelled", "status", "zipline")
   }
+}
+
+const STATUS_VARIANT: Record<
+  JobStatus,
+  "default" | "secondary" | "destructive" | "outline"
 > = {
-  queued: { label: "Starting", variant: "secondary" },
-  running: { label: "In progress", variant: "secondary" },
-  done: { label: "Done", variant: "default" },
-  failed: { label: "Failed", variant: "destructive" },
-  cancelled: { label: "Cancelled", variant: "outline" },
+  queued: "secondary",
+  running: "secondary",
+  done: "default",
+  failed: "destructive",
+  cancelled: "outline",
 }
 
 function History({ jobs }: { jobs: UseQueryResult<Job[]> }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>History</CardTitle>
+        <CardTitle>{__("History", "zipline")}</CardTitle>
         <CardDescription>
-          Every export, import, push, pull and rollback, newest first, including
-          those another site started here over a connection. Finished jobs are
-          cleared after the time set in Settings.
+          {__(
+            "Every export, import, push, pull and rollback, newest first, including those another site started here over a connection. Finished jobs are cleared after the time set in Settings.",
+            "zipline"
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -485,9 +689,12 @@ function History({ jobs }: { jobs: UseQueryResult<Job[]> }) {
               <EmptyMedia variant="icon">
                 <HistoryIcon />
               </EmptyMedia>
-              <EmptyTitle>Nothing yet</EmptyTitle>
+              <EmptyTitle>{__("Nothing yet", "zipline")}</EmptyTitle>
               <EmptyDescription>
-                Exports, imports, pushes, pulls and rollbacks show up here.
+                {__(
+                  "Exports, imports, pushes, pulls and rollbacks show up here.",
+                  "zipline"
+                )}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -495,15 +702,19 @@ function History({ jobs }: { jobs: UseQueryResult<Job[]> }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Job</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden md:table-cell">Started</TableHead>
-                <TableHead className="hidden md:table-cell">Took</TableHead>
+                <TableHead>{__("Job", "zipline")}</TableHead>
+                <TableHead>{__("Status", "zipline")}</TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {_x("Started", "table column: when a job started", "zipline")}
+                </TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {_x("Took", "table column: how long a job took", "zipline")}
+                </TableHead>
                 <TableHead className="hidden w-full md:table-cell">
-                  Last message
+                  {__("Last message", "zipline")}
                 </TableHead>
                 <TableHead>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{__("Actions", "zipline")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -522,7 +733,6 @@ function History({ jobs }: { jobs: UseQueryResult<Job[]> }) {
 function HistoryRow({ job }: { job: Job }) {
   const queryClient = useQueryClient()
   const [deleting, setDeleting] = useState(false)
-  const status = STATUS[job.status]
   const finished = isFinished(job)
 
   const remove = async () => {
@@ -541,9 +751,11 @@ function HistoryRow({ job }: { job: Job }) {
       <TableCell>
         <div className="flex flex-col">
           <span className="flex items-center gap-2 font-medium">
-            {TYPE_LABEL[job.type]}
+            {typeLabel(job.type)}
             {job.origin === "remote" && (
-              <Badge variant="outline">From another site</Badge>
+              <Badge variant="outline">
+                {__("From another site", "zipline")}
+              </Badge>
             )}
           </span>
           <span className="text-xs text-muted-foreground">{job.id}</span>
@@ -553,7 +765,9 @@ function HistoryRow({ job }: { job: Job }) {
         </div>
       </TableCell>
       <TableCell>
-        <Badge variant={status.variant}>{status.label}</Badge>
+        <Badge variant={STATUS_VARIANT[job.status]}>
+          {statusLabel(job.status)}
+        </Badge>
       </TableCell>
       <TableCell className="hidden text-muted-foreground md:table-cell">
         {formatRelativeTime(job.created)}
@@ -580,7 +794,11 @@ function HistoryRow({ job }: { job: Job }) {
             render={
               <a
                 href={screenHref("logs", { job: job.id })}
-                aria-label={`Log of ${job.id}`}
+                aria-label={sprintf(
+                  /* translators: %s: a job's ID, such as export-20261220-1a2b3c. */
+                  __("Log of %s", "zipline"),
+                  job.id
+                )}
               />
             }
           >
@@ -591,7 +809,11 @@ function HistoryRow({ job }: { job: Job }) {
             size="icon-sm"
             disabled={!finished || deleting}
             onClick={remove}
-            aria-label={`Delete ${job.id} from the history`}
+            aria-label={sprintf(
+              /* translators: %s: a job's ID, such as export-20261220-1a2b3c. */
+              __("Delete %s from the history", "zipline"),
+              job.id
+            )}
           >
             {deleting ? <Spinner /> : <Trash2Icon />}
           </Button>
@@ -605,11 +827,11 @@ function LoadError({ error, retry }: { error: Error; retry: () => void }) {
   return (
     <Alert variant="destructive">
       <AlertCircleIcon />
-      <AlertTitle>Couldn’t load this</AlertTitle>
+      <AlertTitle>{__("Couldn’t load this", "zipline")}</AlertTitle>
       <AlertDescription>
         <p>{error.message}</p>
         <Button variant="outline" size="sm" onClick={retry}>
-          Try again
+          {__("Try again", "zipline")}
         </Button>
       </AlertDescription>
     </Alert>

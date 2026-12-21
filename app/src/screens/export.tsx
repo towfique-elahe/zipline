@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { __, sprintf } from "@wordpress/i18n"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   AlertCircleIcon,
@@ -41,6 +42,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useJobRunner } from "@/hooks/use-job-runner"
 import { useSite, type SiteInfo } from "@/hooks/use-site"
 import { formatBytes, formatRelativeTime } from "@/lib/format"
+import { interpolate } from "@/lib/interpolate"
 import {
   archiveDownloadUrl,
   createJob,
@@ -70,7 +72,9 @@ export function Export() {
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Couldn’t load the export screen</AlertTitle>
+        <AlertTitle>
+          {__("Couldn’t load the export screen", "zipline")}
+        </AlertTitle>
         <AlertDescription>
           <p>{error?.message}</p>
           <Button
@@ -81,7 +85,7 @@ export function Export() {
               void jobs.refetch()
             }}
           >
-            Try again
+            {__("Try again", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -165,10 +169,12 @@ function ExportForm({
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
         <Card>
           <CardHeader>
-            <CardTitle>What to include</CardTitle>
+            <CardTitle>{__("What to include", "zipline")}</CardTitle>
             <CardDescription>
-              The database always travels whole, as standard SQL. Leave out what
-              the new site doesn’t need to make the archive smaller.
+              {__(
+                "The database always travels whole, as standard SQL. Leave out what the new site doesn’t need to make the archive smaller.",
+                "zipline"
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -202,7 +208,7 @@ function ExportForm({
               <FieldSeparator />
               <Field>
                 <FieldLabel htmlFor="zipline-exclude">
-                  Also leave out
+                  {__("Also leave out", "zipline")}
                 </FieldLabel>
                 <Textarea
                   id="zipline-exclude"
@@ -214,10 +220,13 @@ function ExportForm({
                   className="font-mono"
                 />
                 <FieldDescription>
-                  One per line. A folder ends with a slash and starts at the
-                  site root; a file name such as *.mp4 matches anywhere. It
-                  starts with the defaults from{" "}
-                  <a href={routeHref("settings")}>Settings</a>.
+                  {interpolate(
+                    __(
+                      "One per line. A folder ends with a slash and starts at the site root; a file name such as *.mp4 matches anywhere. It starts with the defaults from <a>Settings</a>.",
+                      "zipline"
+                    ),
+                    { a: <a href={routeHref("settings")} /> }
+                  )}
                 </FieldDescription>
               </Field>
             </FieldGroup>
@@ -230,7 +239,7 @@ function ExportForm({
       <div className="flex min-w-0 flex-col gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Export this site</CardTitle>
+            <CardTitle>{__("Export this site", "zipline")}</CardTitle>
             <CardDescription className="truncate">
               {new URL(site.url).host}
             </CardDescription>
@@ -244,38 +253,52 @@ function ExportForm({
           <CardContent className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <span className="text-xs tracking-wide text-muted-foreground uppercase">
-                To pack
+                {__("To pack", "zipline")}
               </span>
               <span className="font-heading text-3xl font-medium tabular-nums">
-                {site.size.complete ? "" : "at least "}
-                {formatBytes(estimate)}
+                {site.size.complete
+                  ? formatBytes(estimate)
+                  : sprintf(
+                      /* translators: %s: a size, such as 336 MB. */
+                      __("at least %s", "zipline"),
+                      formatBytes(estimate)
+                    )}
               </span>
               <span className="text-xs text-muted-foreground">
-                Before compression. Images and video barely shrink; code and the
-                database shrink a lot.
+                {__(
+                  "Before compression. Images and video barely shrink; code and the database shrink a lot.",
+                  "zipline"
+                )}
               </span>
             </div>
             <p className="text-sm text-muted-foreground">
-              The archive imports into any Zipline site, whether it runs MySQL,
-              MariaDB or SQLite.
+              {__(
+                "The archive imports into any Zipline site, whether it runs MySQL, MariaDB or SQLite.",
+                "zipline"
+              )}
             </p>
             {busy && (
               <Alert>
                 <AlertCircleIcon />
                 <AlertTitle>
                   {busy.type === "import"
-                    ? "An import is in progress"
-                    : "Another job is in progress"}
+                    ? __("An import is in progress", "zipline")
+                    : __("Another job is in progress", "zipline")}
                 </AlertTitle>
                 <AlertDescription>
-                  Wait for it to finish, or cancel it, before exporting.
+                  {__(
+                    "Wait for it to finish, or cancel it, before exporting.",
+                    "zipline"
+                  )}
                 </AlertDescription>
               </Alert>
             )}
             {start.isError && (
               <Alert variant="destructive">
                 <AlertCircleIcon />
-                <AlertTitle>The export didn’t start</AlertTitle>
+                <AlertTitle>
+                  {__("The export didn’t start", "zipline")}
+                </AlertTitle>
                 <AlertDescription>{start.error.message}</AlertDescription>
               </Alert>
             )}
@@ -292,7 +315,9 @@ function ExportForm({
               ) : (
                 <ArchiveIcon data-icon="inline-start" />
               )}
-              {start.isPending ? "Starting…" : "Start export"}
+              {start.isPending
+                ? __("Starting…", "zipline")
+                : __("Start export", "zipline")}
             </Button>
           </CardFooter>
         </Card>
@@ -307,39 +332,51 @@ function NeverIncluded({ site }: { site: SiteInfo }) {
   const items = [
     {
       title: "wp-config.php",
-      description:
+      description: __(
         "Each host has its own database details and keys. Zipline notes the extra settings it finds, so you can copy any you need.",
+        "zipline"
+      ),
     },
     site.engine.type === "sqlite"
       ? {
-          title: "Studio’s SQLite database and loader",
-          description:
+          title: __("Studio’s SQLite database and loader", "zipline"),
+          description: __(
             "The data travels as standard SQL instead, so the site can land on MySQL or MariaDB.",
+            "zipline"
+          ),
         }
       : {
-          title: "Database drop-ins",
-          description:
+          title: __("Database drop-ins", "zipline"),
+          description: __(
             "Host-specific files such as object-cache.php stay with this host.",
+            "zipline"
+          ),
         },
     {
-      title: "Caches, logs and other backups",
-      description:
+      title: __("Caches, logs and other backups", "zipline"),
+      description: __(
         "Page caches, debug logs, version control and other backup plugins’ archives.",
+        "zipline"
+      ),
     },
     {
-      title: "Zipline itself",
-      description:
+      title: __("Zipline itself", "zipline"),
+      description: __(
         "The site you import into keeps its own copy of Zipline and its storage.",
+        "zipline"
+      ),
     },
   ]
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Never included</CardTitle>
+        <CardTitle>{__("Never included", "zipline")}</CardTitle>
         <CardDescription>
-          These belong to this server, not to the site, so they always stay
-          behind.
+          {__(
+            "These belong to this server, not to the site, so they always stay behind.",
+            "zipline"
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -365,8 +402,10 @@ function RecentExports({ jobs }: { jobs: Job[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Recent exports</CardTitle>
-        <CardDescription>Archives made on this site.</CardDescription>
+        <CardTitle>{__("Recent exports", "zipline")}</CardTitle>
+        <CardDescription>
+          {__("Archives made on this site.", "zipline")}
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {jobs.map((job, index) => {
@@ -385,8 +424,12 @@ function RecentExports({ jobs }: { jobs: Job[] }) {
                     {archive.name}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {formatBytes(archive.size)} ·{" "}
-                    {formatRelativeTime(job.finished ?? job.updated)}
+                    {sprintf(
+                      /* translators: 1, 2: two short facts shown side by side, such as a size and a time. Keep the separator or use your language’s. */
+                      __("%1$s · %2$s", "zipline"),
+                      formatBytes(archive.size),
+                      formatRelativeTime(job.finished ?? job.updated)
+                    )}
                   </span>
                 </div>
                 <Button
@@ -397,7 +440,11 @@ function RecentExports({ jobs }: { jobs: Job[] }) {
                     <a
                       href={archiveDownloadUrl(archive.name)}
                       download
-                      aria-label={`Download ${archive.name}`}
+                      aria-label={sprintf(
+                        /* translators: %s: an archive's file name. */
+                        __("Download %s", "zipline"),
+                        archive.name
+                      )}
                     />
                   }
                 >
@@ -434,11 +481,13 @@ function ExportJob({
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Zipline can’t follow this export</AlertTitle>
+        <AlertTitle>
+          {__("Zipline can’t follow this export", "zipline")}
+        </AlertTitle>
         <AlertDescription>
           <p>{runner.fatal.message}</p>
           <Button variant="outline" size="sm" onClick={startOver}>
-            Back to export options
+            {__("Back to export options", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -459,11 +508,13 @@ function ExportJob({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CircleCheckIcon className="size-5" />
-                Your archive is ready
+                {__("Your archive is ready", "zipline")}
               </CardTitle>
               <CardDescription>
-                Install Zipline on the new site, open Import and upload this
-                file. It replaces that site with this one.
+                {__(
+                  "Install Zipline on the new site, open Import and upload this file. It replaces that site with this one.",
+                  "zipline"
+                )}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -484,10 +535,10 @@ function ExportJob({
                 render={<a href={archiveDownloadUrl(archive.name)} download />}
               >
                 <DownloadIcon data-icon="inline-start" />
-                Download archive
+                {__("Download archive", "zipline")}
               </Button>
               <Button size="lg" variant="secondary" onClick={startOver}>
-                New export
+                {__("New export", "zipline")}
               </Button>
               <ArchiveLinkButton name={archive.name} />
             </CardFooter>
@@ -497,15 +548,17 @@ function ExportJob({
         {job.status === "failed" && (
           <Alert variant="destructive">
             <AlertCircleIcon />
-            <AlertTitle>The export stopped</AlertTitle>
+            <AlertTitle>{__("The export stopped", "zipline")}</AlertTitle>
             <AlertDescription>
               <p>{job.error}</p>
               <p>
-                Zipline removed the unfinished archive. The activity list has
-                the details.
+                {__(
+                  "Zipline removed the unfinished archive. The activity list has the details.",
+                  "zipline"
+                )}
               </p>
               <Button variant="outline" size="sm" onClick={startOver}>
-                Back to export options
+                {__("Back to export options", "zipline")}
               </Button>
             </AlertDescription>
           </Alert>
@@ -514,11 +567,11 @@ function ExportJob({
         {job.status === "cancelled" && (
           <Alert>
             <AlertCircleIcon />
-            <AlertTitle>Export cancelled</AlertTitle>
+            <AlertTitle>{__("Export cancelled", "zipline")}</AlertTitle>
             <AlertDescription>
-              <p>The unfinished archive was removed.</p>
+              <p>{__("The unfinished archive was removed.", "zipline")}</p>
               <Button variant="outline" size="sm" onClick={startOver}>
-                New export
+                {__("New export", "zipline")}
               </Button>
             </AlertDescription>
           </Alert>
@@ -526,13 +579,21 @@ function ExportJob({
 
         <JobProgress
           job={job}
-          title={`Exporting ${site.name || new URL(site.url).host}`}
+          title={sprintf(
+            /* translators: %s: the site's name, or its host name such as example.com. */
+            __("Exporting %s", "zipline"),
+            site.name || new URL(site.url).host
+          )}
           connection={runner.connection}
           retryAt={runner.retryAt}
           onCancel={runner.cancel}
           onRetry={runner.retry}
-          cancelLabel="Cancel export"
-          cancelDescription="The unfinished archive is deleted. This site is not affected."
+          cancelLabel={__("Cancel export", "zipline")}
+          cancelTitle={__("Cancel the export?", "zipline")}
+          cancelDescription={__(
+            "The unfinished archive is deleted. This site is not affected.",
+            "zipline"
+          )}
         />
       </div>
 

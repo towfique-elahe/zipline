@@ -63,17 +63,17 @@ final class ConnectionKey {
 		public readonly int $created = 0
 	) {
 		if ( ! self::valid_api( $api ) ) {
-			throw new RemoteException( 'zipline_key_invalid', 'The connection key has an invalid site address.' );
+			throw new RemoteException( 'zipline_key_invalid', __( 'The connection key has an invalid site address.', 'zipline' ) );
 		}
 
 		if ( 1 !== preg_match( self::ID_PATTERN, $id ) ) {
-			throw new RemoteException( 'zipline_key_invalid', 'The connection key has an invalid id.' );
+			throw new RemoteException( 'zipline_key_invalid', __( 'The connection key has an invalid id.', 'zipline' ) );
 		}
 
 		$raw = self::base64url_decode( $secret );
 
 		if ( null === $raw || self::SECRET_BYTES !== strlen( $raw ) ) {
-			throw new RemoteException( 'zipline_key_invalid', 'The connection key has an invalid secret.' );
+			throw new RemoteException( 'zipline_key_invalid', __( 'The connection key has an invalid secret.', 'zipline' ) );
 		}
 	}
 
@@ -105,14 +105,14 @@ final class ConnectionKey {
 		$text = (string) preg_replace( '/\s+/', '', $text );
 
 		if ( ! str_starts_with( $text, self::PREFIX ) ) {
-			throw new RemoteException( 'zipline_key_invalid', 'This is not a Zipline connection key. Copy the whole key from the other site’s Connections screen.' );
+			throw new RemoteException( 'zipline_key_invalid', __( 'This is not a Zipline connection key. Copy the whole key from the other site’s Connections screen.', 'zipline' ) );
 		}
 
 		$json = self::base64url_decode( substr( $text, strlen( self::PREFIX ) ) );
 		$data = null === $json ? null : json_decode( $json, true );
 
 		if ( ! is_array( $data ) || ! is_string( $data['api'] ?? null ) || ! is_string( $data['id'] ?? null ) || ! is_string( $data['secret'] ?? null ) ) {
-			throw new RemoteException( 'zipline_key_invalid', 'The connection key is incomplete. Copy the whole key again.' );
+			throw new RemoteException( 'zipline_key_invalid', __( 'The connection key is incomplete. Copy the whole key again.', 'zipline' ) );
 		}
 
 		$expires = $data['expires'] ?? null;

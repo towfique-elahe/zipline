@@ -132,3 +132,86 @@ if ( ! function_exists( 'trailingslashit' ) ) {
 		return untrailingslashit( $value ) . '/';
 	}
 }
+
+/*
+ * Translation functions: unit tests run untranslated, so each returns the
+ * English text, as WordPress does when no translation is loaded.
+ */
+
+if ( ! function_exists( '__' ) ) {
+	/**
+	 * Core's __().
+	 *
+	 * @param string $text   Text.
+	 * @param string $domain Text domain.
+	 */
+	function __( $text, $domain = 'default' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Same signature as core.
+		return $text;
+	}
+}
+
+if ( ! function_exists( '_x' ) ) {
+	/**
+	 * Core's _x().
+	 *
+	 * @param string $text    Text.
+	 * @param string $context Context.
+	 * @param string $domain  Text domain.
+	 */
+	function _x( $text, $context, $domain = 'default' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Same signature as core.
+		return $text;
+	}
+}
+
+if ( ! function_exists( '_n' ) ) {
+	/**
+	 * Core's _n(), with English plural rules.
+	 *
+	 * @param string $single Singular.
+	 * @param string $plural Plural.
+	 * @param int    $number Number.
+	 * @param string $domain Text domain.
+	 */
+	function _n( $single, $plural, $number, $domain = 'default' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Same signature as core.
+		return 1 === (int) $number ? $single : $plural;
+	}
+}
+
+if ( ! function_exists( '_nx' ) ) {
+	/**
+	 * Core's _nx(), with English plural rules.
+	 *
+	 * @param string $single  Singular.
+	 * @param string $plural  Plural.
+	 * @param int    $number  Number.
+	 * @param string $context Context.
+	 * @param string $domain  Text domain.
+	 */
+	function _nx( $single, $plural, $number, $context, $domain = 'default' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Same signature as core.
+		return 1 === (int) $number ? $single : $plural;
+	}
+}
+
+if ( ! function_exists( 'esc_html__' ) ) {
+	/**
+	 * Core's esc_html__().
+	 *
+	 * @param string $text   Text.
+	 * @param string $domain Text domain.
+	 */
+	function esc_html__( $text, $domain = 'default' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Same signature as core.
+		return htmlspecialchars( $text, ENT_QUOTES );
+	}
+}
+
+if ( ! function_exists( 'number_format_i18n' ) ) {
+	/**
+	 * Core's number_format_i18n(), with English separators.
+	 *
+	 * @param float $number   Number.
+	 * @param int   $decimals Decimals.
+	 */
+	function number_format_i18n( $number, $decimals = 0 ): string {
+		return number_format( (float) $number, max( 0, (int) $decimals ) );
+	}
+}

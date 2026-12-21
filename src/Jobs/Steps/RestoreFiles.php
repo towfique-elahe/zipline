@@ -52,7 +52,7 @@ final class RestoreFiles extends AbstractStep {
 		if ( null === $record['job'] || ! Backups::snapshot( $record['job'] )->exists() ) {
 			$job->set_state( self::NAME, FileSnapshot::start() );
 
-			return StepResult::done( 'This import kept no copies of the files it replaced, so files stay as they are.' );
+			return StepResult::done( __( 'This import kept no copies of the files it replaced, so files stay as they are.', 'zipline' ) );
 		}
 
 		$snapshot = Backups::snapshot( $record['job'] );
@@ -74,9 +74,29 @@ final class RestoreFiles extends AbstractStep {
 
 		$job->set_state( self::NAME, $cursor );
 
-		$message = sprintf( 'Put back %s replaced files and removed %s added ones.', number_format( $cursor['restored'] ), number_format( $cursor['removed'] ) );
+		$restored = number_format_i18n( (int) $cursor['restored'] );
+		$removed  = number_format_i18n( (int) $cursor['removed'] );
 
-		return $cursor['done'] ? StepResult::done( $message ) : StepResult::more( 0.5, 'Putting files back: ' . lcfirst( $message ) );
+		if ( $cursor['done'] ) {
+			return StepResult::done(
+				sprintf(
+					/* translators: 1: number of files put back, 2: number of files removed. */
+					_n( 'Put back %1$s replaced file and removed %2$s added ones.', 'Put back %1$s replaced files and removed %2$s added ones.', (int) $cursor['restored'], 'zipline' ),
+					$restored,
+					$removed
+				)
+			);
+		}
+
+		return StepResult::more(
+			0.5,
+			sprintf(
+				/* translators: 1: number of files put back so far, 2: number of files removed so far. */
+				_n( 'Putting files back: put back %1$s replaced file and removed %2$s added ones.', 'Putting files back: put back %1$s replaced files and removed %2$s added ones.', (int) $cursor['restored'], 'zipline' ),
+				$restored,
+				$removed
+			)
+		);
 	}
 
 	/**
@@ -91,7 +111,13 @@ final class RestoreFiles extends AbstractStep {
 		$record = SwapRecords::all()[ $prefix ] ?? null;
 
 		if ( null === $record ) {
-			throw new FatalStepException( sprintf( 'There is no backup %s to roll back to.', $prefix ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: backup name (a table prefix). */
+					__( 'There is no backup %s to roll back to.', 'zipline' ),
+					$prefix
+				)
+			);
 		}
 
 		return $record;

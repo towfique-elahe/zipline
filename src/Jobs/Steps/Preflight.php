@@ -70,11 +70,11 @@ final class Preflight extends AbstractStep {
 		global $wpdb, $wp_version;
 
 		if ( is_multisite() ) {
-			throw new FatalStepException( 'Zipline 1.0 moves single sites only; this is a multisite network.' );
+			throw new FatalStepException( __( 'Zipline 1.0 moves single sites only; this is a multisite network.', 'zipline' ) );
 		}
 
 		if ( ! Storage::ensure() ) {
-			throw new FatalStepException( 'Zipline cannot create its storage folder. Check that wp-content is writable.' );
+			throw new FatalStepException( __( 'Zipline cannot create its storage folder. Check that wp-content is writable.', 'zipline' ) );
 		}
 
 		$engine   = EngineDetector::detect();
@@ -85,11 +85,24 @@ final class Preflight extends AbstractStep {
 		$free     = function_exists( 'disk_free_space' ) ? @disk_free_space( Storage::path() ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
 
 		if ( false !== $free && $free < self::MIN_FREE_BYTES ) {
-			throw new FatalStepException( sprintf( 'Only %s of disk space is free. Free up space and try again.', Bytes::format( (int) $free ) ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: free disk space, such as 120 MB. */
+					__( 'Only %s of disk space is free. Free up space and try again.', 'zipline' ),
+					Bytes::format( (int) $free )
+				)
+			);
 		}
 
 		if ( false !== $free && $free < $estimate ) {
-			$log->warning( sprintf( 'Free disk space (%s) may not be enough for this site (about %s before compression).', Bytes::format( (int) $free ), Bytes::format( $estimate ) ) );
+			$log->warning(
+				sprintf(
+					/* translators: 1: free disk space, such as 1.2 GB, 2: estimated site size. */
+					__( 'Free disk space (%1$s) may not be enough for this site (about %2$s before compression).', 'zipline' ),
+					Bytes::format( (int) $free ),
+					Bytes::format( $estimate )
+				)
+			);
 		}
 
 		$state = array(
@@ -123,9 +136,24 @@ final class Preflight extends AbstractStep {
 
 		Compatibility::log_warnings( $log );
 
-		$log->info( sprintf( 'Source: %s (%s, WordPress %s, PHP %s).', home_url(), $engine->label(), $wp_version, PHP_VERSION ) );
+		$log->info(
+			sprintf(
+				/* translators: 1: site address, 2: database engine and version, such as MySQL 8.0, 3: WordPress version, 4: PHP version. */
+				__( 'Source: %1$s (%2$s, WordPress %3$s, PHP %4$s).', 'zipline' ),
+				home_url(),
+				$engine->label(),
+				$wp_version,
+				PHP_VERSION
+			)
+		);
 
-		return StepResult::done( sprintf( 'Ready to export about %s.', Bytes::format( $estimate ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: %s: estimated site size, such as 1.2 GB. */
+				__( 'Ready to export about %s.', 'zipline' ),
+				Bytes::format( $estimate )
+			)
+		);
 	}
 
 	/**

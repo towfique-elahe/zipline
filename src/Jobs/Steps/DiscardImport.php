@@ -57,6 +57,6 @@ final class DiscardImport extends AbstractStep {
 
 		self::remove( $this->work_file( $job, UnpackDatabase::DUMP_FILE ) );
 
-		return StepResult::done( 'Check complete. The archive imports cleanly here; nothing on this site changed.' );
+		return StepResult::done( __( 'Check complete. The archive imports cleanly here; nothing on this site changed.', 'zipline' ) );
 	}
 }

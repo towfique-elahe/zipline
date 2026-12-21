@@ -113,13 +113,13 @@ final class Format {
 	 */
 	public static function unpack_header( string $header, string $path, int $data_offset ): Entry {
 		if ( self::HEADER_SIZE !== strlen( $header ) || ! str_starts_with( $header, self::ENTRY_MARKER ) ) {
-			throw new ArchiveException( 'The archive is damaged: an entry header is missing.' );
+			throw new ArchiveException( __( 'The archive is damaged: an entry header is missing.', 'zipline' ) );
 		}
 
 		$fields = unpack( 'Cflags/npath/Joffset/Jlength/Jstored/Jsize/Jmtime/Nmode/Ncrc', $header, 2 );
 
 		if ( false === $fields ) {
-			throw new ArchiveException( 'The archive is damaged: an entry header is unreadable.' );
+			throw new ArchiveException( __( 'The archive is damaged: an entry header is unreadable.', 'zipline' ) );
 		}
 
 		return new Entry(
@@ -192,7 +192,13 @@ final class Format {
 			|| array_intersect( array( '.', '..' ), explode( '/', $path ) ) !== array();
 
 		if ( $unsafe ) {
-			throw new ArchiveException( sprintf( 'Unsafe path in archive: "%s".', addcslashes( substr( $path, 0, 200 ), "\0..\37" ) ) );
+			throw new ArchiveException(
+				sprintf(
+					/* translators: %s: the path found in the archive. */
+					__( 'Unsafe path in archive: "%s".', 'zipline' ),
+					addcslashes( substr( $path, 0, 200 ), "\0..\37" )
+				)
+			);
 		}
 	}
 

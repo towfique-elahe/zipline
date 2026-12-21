@@ -439,8 +439,15 @@ final class RemoteController extends \WP_REST_Controller {
 		try {
 			Archives::delete( $path, $this->store );
 		} catch ( ArchiveInUseException $e ) {
-			/* translators: %s: job ID. */
-			return new \WP_Error( 'zipline_archive_in_use', sprintf( __( 'Job %s is using this archive.', 'zipline' ), $e->job ), array( 'status' => 409 ) );
+			return new \WP_Error(
+				'zipline_archive_in_use',
+				sprintf(
+					/* translators: %s: job ID. */
+					__( 'Job %s is using this archive.', 'zipline' ),
+					$e->job
+				),
+				array( 'status' => 409 )
+			);
 		} catch ( \RuntimeException $e ) {
 			return new \WP_Error( 'zipline_archive_delete_failed', __( 'The archive could not be deleted.', 'zipline' ), array( 'status' => 500 ) );
 		}

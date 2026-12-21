@@ -189,7 +189,7 @@ final class Signer {
 
 		foreach ( $query as $name => $value ) {
 			if ( ! is_scalar( $value ) && null !== $value ) {
-				throw new RemoteException( 'zipline_remote_query', 'Signed requests cannot carry lists in the query.', 400 );
+				throw new RemoteException( 'zipline_remote_query', __( 'Signed requests cannot carry lists in the query.', 'zipline' ), 400 );
 			}
 
 			$pairs[] = rawurlencode( (string) $name ) . '=' . rawurlencode( is_bool( $value ) ? ( $value ? '1' : '0' ) : (string) $value );

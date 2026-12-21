@@ -59,7 +59,7 @@ final class UnpackDatabase extends AbstractStep {
 
 		foreach ( $reader->entries( (int) $state['offset'] ) as $entry ) {
 			if ( Format::DATABASE_PATH !== $entry->path ) {
-				throw new FatalStepException( 'The archive’s database is not where its index says.' );
+				throw new FatalStepException( __( 'The archive’s database is not where its index says.', 'zipline' ) );
 			}
 
 			$reader->extract( $entry, $dump );
@@ -79,8 +79,21 @@ final class UnpackDatabase extends AbstractStep {
 		$job->set_state( self::NAME, $state );
 
 		return $done
-			? StepResult::done( sprintf( 'Unpacked the database (%s).', Bytes::format( (int) $state['bytes'], 1 ) ) )
-			: StepResult::more( 0.5, sprintf( 'Unpacking the database: %s', Bytes::format( (int) $state['bytes'], 1 ) ) );
+			? StepResult::done(
+				sprintf(
+					/* translators: %s: size of the database, such as 12.3 MB. */
+					__( 'Unpacked the database (%s).', 'zipline' ),
+					Bytes::format( (int) $state['bytes'], 1 )
+				)
+			)
+			: StepResult::more(
+				0.5,
+				sprintf(
+					/* translators: %s: size unpacked so far, such as 12.3 MB. */
+					__( 'Unpacking the database: %s', 'zipline' ),
+					Bytes::format( (int) $state['bytes'], 1 )
+				)
+			);
 	}
 
 	/**

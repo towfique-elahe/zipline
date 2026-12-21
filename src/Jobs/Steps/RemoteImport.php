@@ -56,7 +56,14 @@ final class RemoteImport extends RemoteStep {
 				$remote = $this->start( $client, $archive, (bool) $job->option( 'replace_guids', false ) );
 				$state  = array( 'job' => (string) ( $remote['id'] ?? '' ) );
 				$job->set_state( self::NAME, $state );
-				$log->info( sprintf( 'Import started on %s (job %s).', self::remote_name( $job ), $state['job'] ) );
+				$log->info(
+					sprintf(
+						/* translators: 1: the other site's address, 2: job ID there. */
+						__( 'Import started on %1$s (job %2$s).', 'zipline' ),
+						self::remote_name( $job ),
+						$state['job']
+					)
+				);
 			}
 
 			$state = $this->follow( $job, $client, self::NAME, $state['job'], $deadline );
@@ -67,25 +74,89 @@ final class RemoteImport extends RemoteStep {
 		$where = self::remote_name( $job );
 
 		if ( 'done' === $state['status'] ) {
-			return StepResult::done( sprintf( '%s imported this site.', $where ) );
-		}
-
-		if ( in_array( $state['status'], array( 'failed', 'cancelled' ), true ) ) {
-			$error   = $state['error'];
-			$swapped = ! empty( $state['result']['swapped'] );
-
-			throw new FatalStepException(
+			return StepResult::done(
 				sprintf(
-					'The import on %s %s%s %s',
-					$where,
-					'failed' === $state['status'] ? 'failed' : 'was cancelled there',
-					'' !== $error ? ': ' . rtrim( $error, '.' ) . '.' : '.',
-					$swapped ? 'Its database had already been replaced; undo the import there from Zipline’s Backups screen.' : 'That site was not changed.'
+					/* translators: %s: the other site's address. */
+					__( '%s imported this site.', 'zipline' ),
+					$where
 				)
 			);
 		}
 
-		return StepResult::more( $this->progress( $job ), sprintf( 'On %s: %s', $where, '' !== $state['message'] ? $state['message'] : 'importing' ) );
+		if ( in_array( $state['status'], array( 'failed', 'cancelled' ), true ) ) {
+			throw new FatalStepException( self::failure( $where, 'failed' === $state['status'], $state['error'], ! empty( $state['result']['swapped'] ) ) );
+		}
+
+		if ( '' === $state['message'] ) {
+			return StepResult::more(
+				$this->progress( $job ),
+				sprintf(
+					/* translators: %s: the other site's address. */
+					__( 'On %s: importing', 'zipline' ),
+					$where
+				)
+			);
+		}
+
+		return StepResult::more(
+			$this->progress( $job ),
+			sprintf(
+				/* translators: 1: the other site's address, 2: a message from or about that site, a full sentence. */
+				__( 'On %1$s: %2$s', 'zipline' ),
+				$where,
+				$state['message']
+			)
+		);
+	}
+
+	/**
+	 * Why the push stops when the import on the other site failed or was cancelled.
+	 *
+	 * @param string $where   The other site's address.
+	 * @param bool   $failed  Whether it failed (otherwise it was cancelled).
+	 * @param string $error   Its error, if any.
+	 * @param bool   $swapped Whether its database had already been replaced.
+	 */
+	private static function failure( string $where, bool $failed, string $error, bool $swapped ): string {
+		$error = '' !== $error ? rtrim( $error, '.' ) . '.' : '';
+
+		if ( $swapped ) {
+			if ( $failed && '' !== $error ) {
+				/* translators: 1: the other site's address, 2: what went wrong, as a sentence. */
+				return sprintf( __( 'The import on %1$s failed: %2$s Its database had already been replaced; undo the import there from Zipline’s Backups screen.', 'zipline' ), $where, $error );
+			}
+
+			if ( $failed ) {
+				/* translators: %s: the other site's address. */
+				return sprintf( __( 'The import on %s failed. Its database had already been replaced; undo the import there from Zipline’s Backups screen.', 'zipline' ), $where );
+			}
+
+			if ( '' !== $error ) {
+				/* translators: 1: the other site's address, 2: what went wrong, as a sentence. */
+				return sprintf( __( 'The import on %1$s was cancelled there: %2$s Its database had already been replaced; undo the import there from Zipline’s Backups screen.', 'zipline' ), $where, $error );
+			}
+
+			/* translators: %s: the other site's address. */
+			return sprintf( __( 'The import on %s was cancelled there. Its database had already been replaced; undo the import there from Zipline’s Backups screen.', 'zipline' ), $where );
+		}
+
+		if ( $failed && '' !== $error ) {
+			/* translators: 1: the other site's address, 2: what went wrong, as a sentence. */
+			return sprintf( __( 'The import on %1$s failed: %2$s That site was not changed.', 'zipline' ), $where, $error );
+		}
+
+		if ( $failed ) {
+			/* translators: %s: the other site's address. */
+			return sprintf( __( 'The import on %s failed. That site was not changed.', 'zipline' ), $where );
+		}
+
+		if ( '' !== $error ) {
+			/* translators: 1: the other site's address, 2: what went wrong, as a sentence. */
+			return sprintf( __( 'The import on %1$s was cancelled there: %2$s That site was not changed.', 'zipline' ), $where, $error );
+		}
+
+		/* translators: %s: the other site's address. */
+		return sprintf( __( 'The import on %s was cancelled there. That site was not changed.', 'zipline' ), $where );
 	}
 
 	/**

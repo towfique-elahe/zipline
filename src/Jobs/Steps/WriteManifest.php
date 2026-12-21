@@ -101,8 +101,21 @@ final class WriteManifest extends AbstractStep {
 			)
 		);
 
-		$log->info( sprintf( 'Archive: %s', $archive ) );
+		$log->info(
+			sprintf(
+				/* translators: %s: archive file path. */
+				__( 'Archive: %s', 'zipline' ),
+				$archive
+			)
+		);
 
-		return StepResult::done( sprintf( 'Archive ready: %s (%s).', basename( $archive ), Bytes::format( $size, 1 ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: archive file name, 2: archive size, such as 53.0 MB. */
+				__( 'Archive ready: %1$s (%2$s).', 'zipline' ),
+				basename( $archive ),
+				Bytes::format( $size, 1 )
+			)
+		);
 	}
 }

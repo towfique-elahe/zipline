@@ -57,7 +57,7 @@ final class StateStore {
 		$json = json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- No WordPress dependency here; flags are explicit.
 
 		if ( false === $json ) {
-			throw new ImportException( 'Cannot encode the progress record.' );
+			throw new ImportException( __( 'Cannot encode the progress record.', 'zipline' ) );
 		}
 
 		$quoted = RowEscaper::identifier( $table );
@@ -85,7 +85,7 @@ final class StateStore {
 		$decoded = json_decode( $data, true );
 
 		if ( ! is_array( $decoded ) ) {
-			throw new ImportException( 'A saved progress record is unreadable. Start again.' );
+			throw new ImportException( __( 'A saved progress record is unreadable. Start again.', 'zipline' ) );
 		}
 
 		return $decoded;

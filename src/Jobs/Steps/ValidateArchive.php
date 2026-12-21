@@ -56,18 +56,18 @@ final class ValidateArchive extends AbstractStep {
 		$archive = (string) $job->option( 'archive', '' );
 
 		if ( '' === $archive || ! is_readable( $archive ) ) {
-			throw new FatalStepException( 'The archive to import cannot be found.' );
+			throw new FatalStepException( __( 'The archive to import cannot be found.', 'zipline' ) );
 		}
 
 		if ( is_multisite() ) {
-			throw new FatalStepException( 'Zipline 1.0 imports into single sites only; this is a multisite network.' );
+			throw new FatalStepException( __( 'Zipline 1.0 imports into single sites only; this is a multisite network.', 'zipline' ) );
 		}
 
 		$reader   = new Reader( $archive );
 		$manifest = $reader->manifest();
 
 		if ( ! is_array( $manifest->get( 'site' ) ) || ! is_string( $manifest->get( 'site.home' ) ) ) {
-			throw new FatalStepException( 'This archive does not describe a site. It may come from an older Zipline build.' );
+			throw new FatalStepException( __( 'This archive does not describe a site. It may come from an older Zipline build.', 'zipline' ) );
 		}
 
 		$database = null;
@@ -84,13 +84,20 @@ final class ValidateArchive extends AbstractStep {
 		}
 
 		if ( null === $database ) {
-			throw new FatalStepException( 'The archive has no database.' );
+			throw new FatalStepException( __( 'The archive has no database.', 'zipline' ) );
 		}
 
 		$free = function_exists( 'disk_free_space' ) ? @disk_free_space( Storage::path() ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
 
 		if ( false !== $free && $free < $bytes ) {
-			throw new FatalStepException( sprintf( 'The site’s files need %s, but only %s of disk space is free here.', Bytes::format( $bytes ), Bytes::format( (int) $free ) ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: 1: size of the site's files, such as 2.1 GB, 2: free disk space. */
+					__( 'The site’s files need %1$s, but only %2$s of disk space is free here.', 'zipline' ),
+					Bytes::format( $bytes ),
+					Bytes::format( (int) $free )
+				)
+			);
 		}
 
 		$warnings = self::warnings( $manifest );
@@ -115,7 +122,8 @@ final class ValidateArchive extends AbstractStep {
 
 		$log->info(
 			sprintf(
-				'Archive from %s (%s, WordPress %s) into %s (%s).',
+				/* translators: 1: source site address, 2: its database engine and version, such as MySQL 8.0, 3: its WordPress version, 4: this site's address, 5: this site's database engine and version. */
+				__( 'Archive from %1$s (%2$s, WordPress %3$s) into %4$s (%5$s).', 'zipline' ),
 				(string) $manifest->get( 'site.home' ),
 				(string) $manifest->get( 'site.engine.label', '?' ),
 				$source,
@@ -124,7 +132,15 @@ final class ValidateArchive extends AbstractStep {
 			)
 		);
 
-		return StepResult::done( sprintf( 'Archive checked: %s files (%s) and %d tables.', number_format( $files ), Bytes::format( $bytes, 1 ), (int) $manifest->get( 'database.tables', 0 ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: number of files, 2: their size, such as 53.0 MB, 3: number of database tables. */
+				_n( 'Archive checked: %1$s file (%2$s) and %3$d tables.', 'Archive checked: %1$s files (%2$s) and %3$d tables.', $files, 'zipline' ),
+				number_format_i18n( $files ),
+				Bytes::format( $bytes, 1 ),
+				(int) $manifest->get( 'database.tables', 0 )
+			)
+		);
 	}
 
 	/**
@@ -138,7 +154,7 @@ final class ValidateArchive extends AbstractStep {
 		$state = $job->state( self::NAME );
 
 		if ( null === $state || ! is_array( $state['manifest'] ?? null ) ) {
-			throw new FatalStepException( 'The archive has not been validated for this job.' );
+			throw new FatalStepException( __( 'The archive has not been validated for this job.', 'zipline' ) );
 		}
 
 		return $state['manifest'];
@@ -159,17 +175,31 @@ final class ValidateArchive extends AbstractStep {
 		$source   = (string) $manifest->get( 'site.wp_version', '' );
 
 		if ( '' !== $source && version_compare( (string) $wp_version, $source, '<' ) ) {
-			$warnings[] = sprintf( 'The archive comes from WordPress %s, but this site runs %s. Update WordPress here soon after the import.', $source, $wp_version );
+			$warnings[] = sprintf(
+				/* translators: 1: the archive's WordPress version, 2: this site's WordPress version. */
+				__( 'The archive comes from WordPress %1$s, but this site runs %2$s. Update WordPress here soon after the import.', 'zipline' ),
+				$source,
+				$wp_version
+			);
 		}
 
 		$php = (string) $manifest->get( 'site.php_version', '' );
 		if ( '' !== $php && version_compare( PHP_VERSION, $php, '<' ) && version_compare( PHP_VERSION, (string) preg_replace( '/^(\d+\.\d+).*$/', '$1', $php ), '<' ) ) {
-			$warnings[] = sprintf( 'The source ran PHP %s; this server runs PHP %s. Plugins that need newer PHP may stop working.', $php, PHP_VERSION );
+			$warnings[] = sprintf(
+				/* translators: 1: the source's PHP version, 2: this server's PHP version. */
+				__( 'The source ran PHP %1$s; this server runs PHP %2$s. Plugins that need newer PHP may stop working.', 'zipline' ),
+				$php,
+				PHP_VERSION
+			);
 		}
 
 		$constants = array_values( array_map( 'strval', (array) $manifest->get( 'site.wp_config', array() ) ) );
 		if ( array() !== $constants ) {
-			$warnings[] = sprintf( 'The source’s wp-config.php sets %s. wp-config.php is never moved; add any you need to this site’s wp-config.php.', implode( ', ', $constants ) );
+			$warnings[] = sprintf(
+				/* translators: %s: comma-separated names of PHP constants, such as WP_MEMORY_LIMIT. */
+				__( 'The source’s wp-config.php sets %s. wp-config.php is never moved; add any you need to this site’s wp-config.php.', 'zipline' ),
+				implode( ', ', $constants )
+			);
 		}
 
 		return $warnings;

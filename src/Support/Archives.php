@@ -96,7 +96,13 @@ final class Archives {
 		}
 
 		if ( is_file( $path ) && ! unlink( $path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Private storage folder.
-			throw new \RuntimeException( sprintf( 'Cannot delete %s.', basename( $path ) ) );
+			throw new \RuntimeException(
+				sprintf(
+					/* translators: %s: archive file name. */
+					__( 'Cannot delete %s.', 'zipline' ),
+					basename( $path )
+				)
+			);
 		}
 	}
 

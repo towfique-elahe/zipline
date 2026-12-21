@@ -78,14 +78,30 @@ final class DumpDatabase extends AbstractStep {
 		if ( ! $cursor['done'] ) {
 			$table = $cursor['tables'][ $cursor['index'] ] ?? '';
 
-			return StepResult::more( Exporter::progress( $cursor ), sprintf( 'Exporting %s (table %d of %d)', $table, $cursor['index'] + 1, count( $cursor['tables'] ) ) );
+			return StepResult::more(
+				Exporter::progress( $cursor ),
+				sprintf(
+					/* translators: 1: table name, 2: table number, 3: number of tables. */
+					__( 'Exporting %1$s (table %2$d of %3$d)', 'zipline' ),
+					$table,
+					$cursor['index'] + 1,
+					count( $cursor['tables'] )
+				)
+			);
 		}
 
 		foreach ( $cursor['warnings'] as $warning ) {
 			$log->warning( $warning );
 		}
 
-		return StepResult::done( sprintf( 'Exported %d tables and %s rows.', count( $cursor['tables'] ), number_format( array_sum( $cursor['rows'] ) ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: number of tables, 2: number of rows. */
+				_n( 'Exported %1$d table and %2$s rows.', 'Exported %1$d tables and %2$s rows.', count( $cursor['tables'] ), 'zipline' ),
+				count( $cursor['tables'] ),
+				number_format_i18n( array_sum( $cursor['rows'] ) )
+			)
+		);
 	}
 
 	/**

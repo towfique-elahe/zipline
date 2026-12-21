@@ -69,7 +69,13 @@ final class UploadArchive extends RemoteStep {
 		$handle = fopen( $path, 'rb' );
 
 		if ( false === $handle ) {
-			throw new FatalStepException( sprintf( 'The archive %s cannot be read.', $name ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: archive file name. */
+					__( 'The archive %s cannot be read.', 'zipline' ),
+					$name
+				)
+			);
 		}
 
 		try {
@@ -87,7 +93,15 @@ final class UploadArchive extends RemoteStep {
 				$state['offset'] = (int) ( $started['offset'] ?? 0 );
 				$state['chunk']  = min( $state['chunk'], max( self::MIN_CHUNK, (int) ( $started['chunkSize'] ?? $state['chunk'] ) ) );
 				$job->set_state( self::NAME, $state );
-				$log->info( sprintf( 'Sending %s (%s) in chunks of up to %s.', $name, Bytes::format( $state['size'] ), Bytes::format( $state['chunk'] ) ) );
+				$log->info(
+					sprintf(
+						/* translators: 1: archive file name, 2: archive size, such as 2.1 GB, 3: largest chunk size, such as 1.0 MB. */
+						__( 'Sending %1$s (%2$s) in chunks of up to %3$s.', 'zipline' ),
+						$name,
+						Bytes::format( $state['size'] ),
+						Bytes::format( $state['chunk'] )
+					)
+				);
 			}
 
 			do {
@@ -100,10 +114,26 @@ final class UploadArchive extends RemoteStep {
 		}
 
 		if ( null === $state['archive'] ) {
-			return StepResult::more( $this->progress( $job ), sprintf( 'Sending the archive to %s: %s of %s', self::remote_name( $job ), Bytes::format( $state['offset'] ), Bytes::format( $state['size'] ) ) );
+			return StepResult::more(
+				$this->progress( $job ),
+				sprintf(
+					/* translators: 1: the other site's address, 2: size sent so far, such as 12.3 MB, 3: archive size. */
+					__( 'Sending the archive to %1$s: %2$s of %3$s', 'zipline' ),
+					self::remote_name( $job ),
+					Bytes::format( $state['offset'] ),
+					Bytes::format( $state['size'] )
+				)
+			);
 		}
 
-		return StepResult::done( sprintf( 'Sent %s to %s.', Bytes::format( $state['size'] ), self::remote_name( $job ) ) );
+		return StepResult::done(
+			sprintf(
+				/* translators: 1: archive size, such as 53.0 MB, 2: the other site's address. */
+				__( 'Sent %1$s to %2$s.', 'zipline' ),
+				Bytes::format( $state['size'] ),
+				self::remote_name( $job )
+			)
+		);
 	}
 
 	/**
@@ -134,7 +164,14 @@ final class UploadArchive extends RemoteStep {
 		try {
 			$this->client( $job )->call( 'DELETE', '/remote/uploads/' . $state['upload'], array(), null, 15 );
 		} catch ( \Throwable $e ) {
-			$log->warning( sprintf( 'Could not remove the unfinished upload on %s: %s', self::remote_name( $job ), $e->getMessage() ) );
+			$log->warning(
+				sprintf(
+					/* translators: 1: the other site's address, 2: what went wrong. */
+					__( 'Could not remove the unfinished upload on %1$s: %2$s', 'zipline' ),
+					self::remote_name( $job ),
+					$e->getMessage()
+				)
+			);
 		}
 	}
 
@@ -157,7 +194,13 @@ final class UploadArchive extends RemoteStep {
 		$bytes = (string) fread( $handle, max( 1, $length ) );
 
 		if ( strlen( $bytes ) !== $length ) {
-			throw new FatalStepException( sprintf( 'The archive %s changed or could not be read while it was being sent.', $name ) );
+			throw new FatalStepException(
+				sprintf(
+					/* translators: %s: archive file name. */
+					__( 'The archive %s changed or could not be read while it was being sent.', 'zipline' ),
+					$name
+				)
+			);
 		}
 
 		try {
@@ -198,19 +241,31 @@ final class UploadArchive extends RemoteStep {
 		$offset = $e->data['offset'] ?? null;
 
 		if ( 'zipline_upload_offset' === $e->error && is_int( $offset ) ) {
-			$log->info( sprintf( 'The other site has %s; carrying on from there.', Bytes::format( $offset ) ) );
+			$log->info(
+				sprintf(
+					/* translators: %s: size received so far, such as 12.3 MB. */
+					__( 'The other site has %s; carrying on from there.', 'zipline' ),
+					Bytes::format( $offset )
+				)
+			);
 			$state['offset'] = $offset;
 			return $state;
 		}
 
 		if ( 'zipline_upload_checksum' === $e->error ) {
-			$log->warning( 'A chunk was damaged on the way; sending it again.' );
+			$log->warning( __( 'A chunk was damaged on the way; sending it again.', 'zipline' ) );
 			return $state;
 		}
 
 		if ( 413 === $e->status && $state['chunk'] > self::MIN_CHUNK ) {
 			$state['chunk'] = max( self::MIN_CHUNK, intdiv( $state['chunk'], 2 ) );
-			$log->warning( sprintf( 'The other site (or a proxy in front of it) refused a chunk as too large; sending %s at a time.', Bytes::format( $state['chunk'] ) ) );
+			$log->warning(
+				sprintf(
+					/* translators: %s: new chunk size, such as 512 KB. */
+					__( 'The other site (or a proxy in front of it) refused a chunk as too large; sending %s at a time.', 'zipline' ),
+					Bytes::format( $state['chunk'] )
+				)
+			);
 			return $state;
 		}
 
@@ -230,7 +285,7 @@ final class UploadArchive extends RemoteStep {
 				}
 			}
 
-			$log->warning( 'The other site no longer has this upload (it may have expired); starting it again.' );
+			$log->warning( __( 'The other site no longer has this upload (it may have expired); starting it again.', 'zipline' ) );
 			$state['upload'] = null;
 			$state['offset'] = 0;
 
@@ -291,7 +346,7 @@ final class UploadArchive extends RemoteStep {
 		$path = (string) ( $job->state( WriteManifest::NAME )['archive'] ?? '' );
 
 		if ( '' === $path || ! is_file( $path ) ) {
-			throw new FatalStepException( 'The archive to send is missing. Start the push again.' );
+			throw new FatalStepException( __( 'The archive to send is missing. Start the push again.', 'zipline' ) );
 		}
 
 		return $path;

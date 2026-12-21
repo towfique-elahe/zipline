@@ -48,11 +48,11 @@ final class Manifest {
 		$data = json_decode( $json, true );
 
 		if ( ! is_array( $data ) || ! isset( $data['format'] ) || ! is_int( $data['format'] ) ) {
-			throw new ArchiveException( 'The archive’s manifest is unreadable.' );
+			throw new ArchiveException( __( 'The archive’s manifest is unreadable.', 'zipline' ) );
 		}
 
 		if ( $data['format'] > self::FORMAT_VERSION ) {
-			throw new ArchiveException( 'This archive was made by a newer version of Zipline. Update Zipline on this site to import it.' );
+			throw new ArchiveException( __( 'This archive was made by a newer version of Zipline. Update Zipline on this site to import it.', 'zipline' ) );
 		}
 
 		/**
@@ -72,7 +72,7 @@ final class Manifest {
 		$json = json_encode( $this->data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- No WordPress dependency here.
 
 		if ( false === $json ) {
-			throw new ArchiveException( 'Cannot encode the manifest.' );
+			throw new ArchiveException( __( 'Cannot encode the manifest.', 'zipline' ) );
 		}
 
 		return $json;

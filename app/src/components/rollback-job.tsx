@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { AlertCircleIcon, CircleCheckIcon, LogInIcon } from "lucide-react"
+import { __, _n, sprintf } from "@wordpress/i18n"
 
 import { JobActivity, JobProgress } from "@/components/job-progress"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -17,6 +18,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useJobRunner } from "@/hooks/use-job-runner"
 import { config } from "@/lib/config"
 import { formatNumber } from "@/lib/format"
+import { interpolate } from "@/lib/interpolate"
 import { createJob, isFinished } from "@/lib/jobs"
 
 const JOBS_KEY = ["jobs"] as const
@@ -26,11 +28,12 @@ export function RollbackJob({
   id,
   onBack,
   onRestart,
-  backLabel = "Back to import",
+  backLabel,
 }: {
   id: string
   onBack: () => void
   onRestart: (id: string) => void
+  /** The back button's text; "Back to import" when left out. */
   backLabel?: string
 }) {
   const queryClient = useQueryClient()
@@ -48,7 +51,9 @@ export function RollbackJob({
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Zipline can’t follow this rollback</AlertTitle>
+        <AlertTitle>
+          {__("Zipline can’t follow this rollback", "zipline")}
+        </AlertTitle>
         <AlertDescription>
           <p>{runner.fatal.message}</p>
           <Button
@@ -57,7 +62,7 @@ export function RollbackJob({
             nativeButton={false}
             render={<a href={config.loginUrl} />}
           >
-            Log in
+            {__("Log in", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -73,8 +78,8 @@ export function RollbackJob({
     )
   }
 
-  const restored = formatNumber(job.result.restored ?? 0)
-  const removed = formatNumber(job.result.removed ?? 0)
+  const restored = job.result.restored ?? 0
+  const removed = job.result.removed ?? 0
   const databaseBack = job.result.database === true
 
   const restart = async () => {
@@ -103,12 +108,20 @@ export function RollbackJob({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CircleCheckIcon className="size-5" />
-                Import undone
+                {__("Import undone", "zipline")}
               </CardTitle>
               <CardDescription>
-                This site is back to how it was before the import: {restored}{" "}
-                files put back, {removed} removed, and its previous database
-                restored. Log in with this site’s own accounts.
+                {sprintf(
+                  /* translators: 1: number of files put back, 2: number of files removed. */
+                  _n(
+                    "This site is back to how it was before the import: %1$s file put back, %2$s removed, and its previous database restored. Log in with this site’s own accounts.",
+                    "This site is back to how it was before the import: %1$s files put back, %2$s removed, and its previous database restored. Log in with this site’s own accounts.",
+                    restored,
+                    "zipline"
+                  ),
+                  formatNumber(restored),
+                  formatNumber(removed)
+                )}
               </CardDescription>
             </CardHeader>
             <CardFooter className="gap-2">
@@ -118,10 +131,10 @@ export function RollbackJob({
                 render={<a href={config.loginUrl} />}
               >
                 <LogInIcon data-icon="inline-start" />
-                Log in
+                {__("Log in", "zipline")}
               </Button>
               <Button variant="outline" size="lg" onClick={back}>
-                {backLabel}
+                {backLabel ?? __("Back to import", "zipline")}
               </Button>
             </CardFooter>
           </Card>
@@ -130,10 +143,14 @@ export function RollbackJob({
         {databaseBack && !isFinished(job) && (
           <Alert>
             <LogInIcon />
-            <AlertTitle>The previous database is live again</AlertTitle>
+            <AlertTitle>
+              {__("The previous database is live again", "zipline")}
+            </AlertTitle>
             <AlertDescription>
-              Its own users are back, so this tab may show you as logged out.
-              Keep it open while Zipline finishes.
+              {__(
+                "Its own users are back, so this tab may show you as logged out. Keep it open while Zipline finishes.",
+                "zipline"
+              )}
             </AlertDescription>
           </Alert>
         )}
@@ -141,13 +158,17 @@ export function RollbackJob({
         {job.status === "failed" && (
           <Alert variant="destructive">
             <AlertCircleIcon />
-            <AlertTitle>The rollback stopped</AlertTitle>
+            <AlertTitle>{__("The rollback stopped", "zipline")}</AlertTitle>
             <AlertDescription>
               <p>{job.error}</p>
               <p>
-                The backup is still there, and running the rollback again
-                carries on safely from where it stopped. You can also run{" "}
-                <code>wp zipline rollback</code>.
+                {interpolate(
+                  __(
+                    "The backup is still there, and running the rollback again carries on safely from where it stopped. You can also run <code>wp zipline rollback</code>.",
+                    "zipline"
+                  ),
+                  { code: <code /> }
+                )}
               </p>
               <Button
                 variant="outline"
@@ -156,7 +177,7 @@ export function RollbackJob({
                 onClick={restart}
               >
                 {restarting && <Spinner data-icon="inline-start" />}
-                Try again
+                {__("Try again", "zipline")}
               </Button>
               {restartError && <p>{restartError}</p>}
             </AlertDescription>
@@ -165,7 +186,7 @@ export function RollbackJob({
 
         <JobProgress
           job={job}
-          title="Undoing the import"
+          title={__("Undoing the import", "zipline")}
           connection={runner.connection}
           retryAt={runner.retryAt}
           onRetry={runner.retry}

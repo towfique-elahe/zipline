@@ -49,13 +49,15 @@
       "@lint",
       "@phpstan",
       "@test"
-    ]
+    ],
+    "i18n": "wp i18n make-pot . languages/zipline.pot --exclude=app,bin,tests,vendor,node_modules"
   },
   "scripts-descriptions": {
     "lint": "Check PHP against WordPress coding standards and PHP 8.1+ compatibility.",
     "lint:fix": "Fix what PHPCS can fix automatically.",
     "phpstan": "Run PHPStan static analysis.",
     "test": "Run the PHPUnit test suite.",
-    "check": "Run lint, PHPStan and tests."
+    "check": "Run lint, PHPStan and tests.",
+    "i18n": "Write the translation template languages/zipline.pot from src/ and build/ (run npm run build in app/ first). Needs WP-CLI."
   }
 }

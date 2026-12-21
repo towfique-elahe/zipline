@@ -98,7 +98,13 @@ final class Compatibility {
 	public static function log_warnings( Logger $log ): void {
 		foreach ( self::checks( false ) as $check ) {
 			if ( self::WARNING === $check['level'] && 'disk' !== $check['id'] ) {
-				$log->warning( 'This server: ' . $check['message'] );
+				$log->warning(
+					sprintf(
+						/* translators: %s: a warning about this server. */
+						__( 'This server: %s', 'zipline' ),
+						$check['message']
+					)
+				);
 			}
 		}
 	}
@@ -131,37 +137,75 @@ final class Compatibility {
 		};
 
 		if ( $facts['multisite'] ) {
-			$add( 'multisite', self::ERROR, 'This is a multisite network. Zipline 1.0 moves single sites only, so it cannot export, import, push or pull here.' );
+			$add( 'multisite', self::ERROR, __( 'This is a multisite network. Zipline 1.0 moves single sites only, so it cannot export, import, push or pull here.', 'zipline' ) );
 		}
 
 		if ( ! $facts['storage'] ) {
-			$add( 'storage', self::ERROR, 'Zipline cannot create its storage folder. Make wp-content (or wp-content/uploads) writable by the web server.' );
+			$add( 'storage', self::ERROR, __( 'Zipline cannot create its storage folder. Make wp-content (or wp-content/uploads) writable by the web server.', 'zipline' ) );
 		}
 
 		if ( null !== $facts['free'] && $facts['free'] < self::MIN_FREE_BYTES ) {
-			$add( 'disk', self::ERROR, sprintf( 'Only %s of disk space is free. Free up space before moving a site.', Bytes::format( $facts['free'] ) ) );
+			$add(
+				'disk',
+				self::ERROR,
+				sprintf(
+					/* translators: %s: free disk space, such as 52.4 MB. */
+					__( 'Only %s of disk space is free. Free up space before moving a site.', 'zipline' ),
+					Bytes::format( $facts['free'] )
+				)
+			);
 		} elseif ( null !== $facts['free'] && $facts['free'] < $facts['size'] ) {
-			$add( 'disk', self::WARNING, sprintf( 'Only %s of disk space is free, less than this site’s %s. An export, or an import of a site this size, may not fit.', Bytes::format( $facts['free'] ), Bytes::format( $facts['size'] ) ) );
+			$add(
+				'disk',
+				self::WARNING,
+				sprintf(
+					/* translators: 1: free disk space, such as 1.2 GB, 2: size of this site, such as 3.4 GB. */
+					__( 'Only %1$s of disk space is free, less than this site’s %2$s. An export, or an import of a site this size, may not fit.', 'zipline' ),
+					Bytes::format( $facts['free'] ),
+					Bytes::format( $facts['size'] )
+				)
+			);
 		}
 
 		if ( ! $facts['zlib'] ) {
-			$add( 'zlib', self::WARNING, 'PHP’s zlib extension is missing, so archives are stored uncompressed and come out larger. Ask your host to enable it.' );
+			$add( 'zlib', self::WARNING, __( 'PHP’s zlib extension is missing, so archives are stored uncompressed and come out larger. Ask your host to enable it.', 'zipline' ) );
 		}
 
 		if ( $facts['memory'] > 0 && $facts['memory'] < self::LOW_MEMORY ) {
-			$add( 'memory', self::WARNING, sprintf( 'PHP may use only %s of memory. Zipline works in small pieces, but large sites are faster and safer with 128 MB or more (memory_limit or WP_MAX_MEMORY_LIMIT).', Bytes::format( $facts['memory'] ) ) );
+			$add(
+				'memory',
+				self::WARNING,
+				sprintf(
+					/* translators: %s: memory limit, such as 64.0 MB. */
+					__( 'PHP may use only %s of memory. Zipline works in small pieces, but large sites are faster and safer with 128 MB or more (memory_limit or WP_MAX_MEMORY_LIMIT).', 'zipline' ),
+					Bytes::format( $facts['memory'] )
+				)
+			);
 		}
 
 		if ( $facts['max_execution_time'] > 0 && $facts['max_execution_time'] < self::SHORT_TIME && ! $facts['can_extend_time'] ) {
-			$add( 'time', self::WARNING, sprintf( 'PHP stops requests after %d seconds and Zipline cannot extend that. It works in shorter pieces, but a very large table or file may not fit; WP-CLI (wp zipline) has no time limit.', $facts['max_execution_time'] ) );
+			$add(
+				'time',
+				self::WARNING,
+				sprintf(
+					/* translators: %d: number of seconds. */
+					_n(
+						'PHP stops requests after %d second and Zipline cannot extend that. It works in shorter pieces, but a very large table or file may not fit; WP-CLI (wp zipline) has no time limit.',
+						'PHP stops requests after %d seconds and Zipline cannot extend that. It works in shorter pieces, but a very large table or file may not fit; WP-CLI (wp zipline) has no time limit.',
+						$facts['max_execution_time'],
+						'zipline'
+					),
+					$facts['max_execution_time']
+				)
+			);
 		}
 
 		if ( $facts['http_blocked'] ) {
-			$add( 'http', self::WARNING, 'WP_HTTP_BLOCK_EXTERNAL blocks outgoing requests, so push and pull cannot reach other sites (unless they are listed in WP_ACCESSIBLE_HOSTS). Export and import still work.' );
+			$add( 'http', self::WARNING, __( 'WP_HTTP_BLOCK_EXTERNAL blocks outgoing requests, so push and pull cannot reach other sites (unless they are listed in WP_ACCESSIBLE_HOSTS). Export and import still work.', 'zipline' ) );
 		}
 
 		if ( ! $facts['https'] ) {
-			$add( 'https', self::WARNING, 'PHP has neither cURL nor OpenSSL, so it cannot open https connections: push and pull to https sites will not work. Export and import still work.' );
+			$add( 'https', self::WARNING, __( 'PHP has neither cURL nor OpenSSL, so it cannot open https connections: push and pull to https sites will not work. Export and import still work.', 'zipline' ) );
 		}
 
 		$engine = $facts['engine'];
@@ -169,11 +213,30 @@ final class Compatibility {
 		$number = (string) preg_replace( '/^(\d+(?:\.\d+)*).*$/', '$1', $engine->version );
 
 		if ( null !== $tested && '' !== $number && version_compare( $number, $tested, '<' ) ) {
-			$add( 'database', self::WARNING, sprintf( 'This site runs %s %s. Zipline is tested with %s %s and newer; moves will likely work, but check the site carefully afterwards.', $engine->name(), $number, $engine->name(), $tested ) );
+			$add(
+				'database',
+				self::WARNING,
+				sprintf(
+					/* translators: 1: database product, MySQL or MariaDB, 2: its version on this site, 3: oldest version Zipline is tested with. */
+					__( 'This site runs %1$s %2$s. Zipline is tested with %1$s %3$s and newer; moves will likely work, but check the site carefully afterwards.', 'zipline' ),
+					$engine->name(),
+					$number,
+					$tested
+				)
+			);
 		}
 
 		if ( $engine->is_sqlite() && '' !== $engine->driver_version && version_compare( $engine->driver_version, self::TESTED_SQLITE_DRIVER, '<' ) ) {
-			$add( 'database', self::WARNING, sprintf( 'This site uses SQLite integration %s. Zipline is tested with %s and newer; update WordPress Studio (or the SQLite Database Integration plugin) first.', $engine->driver_version, self::TESTED_SQLITE_DRIVER ) );
+			$add(
+				'database',
+				self::WARNING,
+				sprintf(
+					/* translators: 1: version of the SQLite integration on this site, 2: oldest version Zipline is tested with. */
+					__( 'This site uses SQLite integration %1$s. Zipline is tested with %2$s and newer; update WordPress Studio (or the SQLite Database Integration plugin) first.', 'zipline' ),
+					$engine->driver_version,
+					self::TESTED_SQLITE_DRIVER
+				)
+			);
 		}
 
 		usort( $checks, static fn( array $a, array $b ): int => ( self::ERROR === $b['level'] ) <=> ( self::ERROR === $a['level'] ) );

@@ -82,7 +82,13 @@ final class TableSwapper {
 		$backup_prefix = $backup_prefix ?? 'zlb_' . substr( bin2hex( random_bytes( 3 ) ), 0, 6 ) . '_';
 
 		if ( 1 !== preg_match( self::BACKUP_PREFIX_PATTERN, $backup_prefix ) ) {
-			throw new ImportException( sprintf( 'Invalid backup prefix %s.', $backup_prefix ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: database table prefix of a backup. */
+					__( 'Invalid backup prefix %s.', 'zipline' ),
+					$backup_prefix
+				)
+			);
 		}
 
 		$swap = self::plan( $import, $target, $backup_prefix );
@@ -148,7 +154,13 @@ final class TableSwapper {
 	 */
 	public static function drop_backups( TargetInterface $target, string $backup_prefix ): int {
 		if ( 1 !== preg_match( self::BACKUP_PREFIX_PATTERN, $backup_prefix ) ) {
-			throw new ImportException( sprintf( 'Invalid backup prefix %s.', $backup_prefix ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: database table prefix of a backup. */
+					__( 'Invalid backup prefix %s.', 'zipline' ),
+					$backup_prefix
+				)
+			);
 		}
 
 		$target->open( $backup_prefix );
@@ -178,7 +190,13 @@ final class TableSwapper {
 
 		foreach ( $import['tables'] as $names ) {
 			if ( ! isset( $existing[ $names['temp'] ] ) ) {
-				throw new ImportException( sprintf( 'The imported table %s is missing, so nothing was swapped. Run the import again.', $names['temp'] ) );
+				throw new ImportException(
+					sprintf(
+						/* translators: %s: database table name. */
+						__( 'The imported table %s is missing, so nothing was swapped. Run the import again.', 'zipline' ),
+						$names['temp']
+					)
+				);
 			}
 
 			$backup = null;
@@ -382,7 +400,13 @@ final class TableSwapper {
 		$head   = '/^\s*CREATE\s+TABLE\s+(?:`(?:[^`]|``)+`|[A-Za-z0-9_$]+)/i';
 
 		if ( 1 !== preg_match( $head, $create ) ) {
-			throw new ImportException( sprintf( 'Cannot read the structure of %s.', $from ) );
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: database table name. */
+					__( 'Cannot read the structure of %s.', 'zipline' ),
+					$from
+				)
+			);
 		}
 
 		$target->execute( 'DROP TABLE IF EXISTS ' . RowEscaper::identifier( $to ) );

@@ -71,12 +71,20 @@ final class Elementor implements PostProcessor {
 
 		if ( $pages + $files + $fonts > 0 ) {
 			$log->info(
-				sprintf(
-					'Elementor: cleared generated CSS (%d records, %d files), rebuilt on the next page view%s.',
-					$pages,
-					$files,
-					$fonts > 0 ? sprintf( '; updated the address in %d local Google Fonts files', $fonts ) : ''
-				)
+				$fonts > 0
+					? sprintf(
+						/* translators: 1: number of database records, 2: number of CSS files, 3: number of font files. */
+						_n( 'Elementor: cleared generated CSS (%1$d record, %2$d files), rebuilt on the next page view; updated the address in %3$d local Google Fonts files.', 'Elementor: cleared generated CSS (%1$d records, %2$d files), rebuilt on the next page view; updated the address in %3$d local Google Fonts files.', $pages, 'zipline' ),
+						$pages,
+						$files,
+						$fonts
+					)
+					: sprintf(
+						/* translators: 1: number of database records, 2: number of CSS files. */
+						_n( 'Elementor: cleared generated CSS (%1$d record, %2$d files), rebuilt on the next page view.', 'Elementor: cleared generated CSS (%1$d records, %2$d files), rebuilt on the next page view.', $pages, 'zipline' ),
+						$pages,
+						$files
+					)
 			);
 		}
 	}

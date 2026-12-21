@@ -59,7 +59,7 @@ abstract class AbstractStep implements StepInterface {
 		$state = $job->state( Preflight::NAME );
 
 		if ( null === $state ) {
-			throw new FatalStepException( 'The preflight check has not run for this job.' );
+			throw new FatalStepException( __( 'The preflight check has not run for this job.', 'zipline' ) );
 		}
 
 		return $state;

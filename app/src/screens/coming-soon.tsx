@@ -1,3 +1,5 @@
+import { __, sprintf } from "@wordpress/i18n"
+
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Empty,
@@ -18,9 +20,22 @@ export function ComingSoon({ route }: { route: Route }) {
             <EmptyMedia variant="icon">
               <route.icon />
             </EmptyMedia>
-            <EmptyTitle>{route.title} is on its way</EmptyTitle>
+            <EmptyTitle>
+              {sprintf(
+                /* translators: %s: the screen's name, such as Export. */
+                __("%s is on its way", "zipline"),
+                route.title()
+              )}
+            </EmptyTitle>
             <EmptyDescription>
-              This screen is built in task {route.task} of the Zipline plan.
+              {sprintf(
+                /* translators: %s: a task number in the plan, such as M2.7. */
+                __(
+                  "This screen is built in task %s of the Zipline plan.",
+                  "zipline"
+                ),
+                route.task
+              )}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

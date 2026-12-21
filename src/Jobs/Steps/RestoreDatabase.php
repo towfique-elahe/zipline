@@ -72,8 +72,14 @@ final class RestoreDatabase extends AbstractStep implements EndsRequest {
 		}
 
 		$job->set_state( self::NAME, array( 'tables' => count( $swap['tables'] ) ) );
-		$log->info( sprintf( 'Restored the database from %s*.', $swap['backup_prefix'] ) );
+		$log->info(
+			sprintf(
+				/* translators: %s: backup table prefix, such as zlb_1a2b3c_. */
+				__( 'Restored the database from %s*.', 'zipline' ),
+				$swap['backup_prefix']
+			)
+		);
 
-		return StepResult::done( 'The database from before the import is live again.' );
+		return StepResult::done( __( 'The database from before the import is live again.', 'zipline' ) );
 	}
 }

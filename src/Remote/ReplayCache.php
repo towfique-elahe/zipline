@@ -56,7 +56,7 @@ final class ReplayCache {
 		$slot = $this->dir . '/' . intdiv( max( 0, $timestamp ), self::WINDOW );
 
 		if ( ! is_dir( $slot ) && ! mkdir( $slot, 0755, true ) && ! is_dir( $slot ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Private storage folder.
-			throw new RemoteException( 'zipline_remote_storage', 'This site cannot write to its Zipline storage folder.', 500 );
+			throw new RemoteException( 'zipline_remote_storage', __( 'This site cannot write to its Zipline storage folder.', 'zipline' ), 500 );
 		}
 
 		$file = $slot . '/' . $nonce;

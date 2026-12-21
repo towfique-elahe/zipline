@@ -100,7 +100,13 @@ final class FileSnapshot {
 	 */
 	public function open( int $committed ): void {
 		if ( ! is_dir( $this->dir . '/' . self::FILES ) && ! mkdir( $this->dir . '/' . self::FILES, 0755, true ) && ! is_dir( $this->dir . '/' . self::FILES ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Private storage folder.
-			throw new FilesystemException( sprintf( 'Cannot create the backup folder %s.', $this->dir ) );
+			throw new FilesystemException(
+				sprintf(
+					/* translators: %s: folder path. */
+					__( 'Cannot create the backup folder %s.', 'zipline' ),
+					$this->dir
+				)
+			);
 		}
 
 		foreach ( $this->lines( $committed ) as $entry ) {
@@ -112,7 +118,7 @@ final class FileSnapshot {
 		$handle = fopen( $this->dir . '/' . self::JOURNAL, 'ab' );
 
 		if ( false === $handle ) {
-			throw new FilesystemException( 'Cannot write the backup journal.' );
+			throw new FilesystemException( __( 'Cannot write the backup journal.', 'zipline' ) );
 		}
 
 		$this->journal = $handle;
@@ -171,7 +177,13 @@ final class FileSnapshot {
 		$bytes = is_file( $target ) && ! is_link( $target ) ? (int) filesize( $target ) : 0;
 
 		if ( ! is_dir( dirname( $backup ) ) && ! mkdir( dirname( $backup ), 0755, true ) && ! is_dir( dirname( $backup ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Private storage folder.
-			throw new FilesystemException( sprintf( 'Cannot create the backup folder for %s.', $relative ) );
+			throw new FilesystemException(
+				sprintf(
+					/* translators: %s: path of a file, relative to the site folder. */
+					__( 'Cannot create the backup folder for %s.', 'zipline' ),
+					$relative
+				)
+			);
 		}
 
 		// Journal first: a move that happened is then always on record.
@@ -184,7 +196,13 @@ final class FileSnapshot {
 		);
 
 		if ( ! rename( $target, $backup ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Moves the original aside, keeping links as links.
-			throw new FilesystemException( sprintf( 'Cannot keep a copy of %s before replacing it.', $relative ) );
+			throw new FilesystemException(
+				sprintf(
+					/* translators: %s: path of a file, relative to the site folder. */
+					__( 'Cannot keep a copy of %s before replacing it.', 'zipline' ),
+					$relative
+				)
+			);
 		}
 
 		return array( self::REPLACED, $bytes );
@@ -360,15 +378,33 @@ final class FileSnapshot {
 		if ( is_link( $target ) || is_file( $target ) ) {
 			unlink( $target ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- The import's version of the file.
 		} elseif ( is_dir( $target ) && ! rmdir( $target ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- An empty folder the import left in the way.
-			throw new FilesystemException( sprintf( 'Cannot put %s back: a folder is in the way.', $relative ) );
+			throw new FilesystemException(
+				sprintf(
+					/* translators: %s: path of a file, relative to the site folder. */
+					__( 'Cannot put %s back: a folder is in the way.', 'zipline' ),
+					$relative
+				)
+			);
 		}
 
 		if ( ! is_dir( dirname( $target ) ) && ! mkdir( dirname( $target ), 0755, true ) && ! is_dir( dirname( $target ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Restoring the site's own folder.
-			throw new FilesystemException( sprintf( 'Cannot create the folder for %s.', $relative ) );
+			throw new FilesystemException(
+				sprintf(
+					/* translators: %s: path of a file, relative to the site folder. */
+					__( 'Cannot create the folder for %s.', 'zipline' ),
+					$relative
+				)
+			);
 		}
 
 		if ( ! rename( $backup, $target ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Moves the original back.
-			throw new FilesystemException( sprintf( 'Cannot put %s back.', $relative ) );
+			throw new FilesystemException(
+				sprintf(
+					/* translators: %s: path of a file, relative to the site folder. */
+					__( 'Cannot put %s back.', 'zipline' ),
+					$relative
+				)
+			);
 		}
 
 		return true;
@@ -418,7 +454,7 @@ final class FileSnapshot {
 		$line = json_encode( $entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE ) . "\n"; // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Explicit flags.
 
 		if ( null === $this->journal || fwrite( $this->journal, $line ) !== strlen( $line ) || ! fflush( $this->journal ) ) {
-			throw new FilesystemException( 'Cannot write the backup journal. The disk may be full.' );
+			throw new FilesystemException( __( 'Cannot write the backup journal. The disk may be full.', 'zipline' ) );
 		}
 	}
 

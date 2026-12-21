@@ -45,7 +45,14 @@ final class PostProcessors {
 			try {
 				$processor->run( $context, $log );
 			} catch ( \Throwable $e ) {
-				$log->warning( sprintf( '%s: tidying up after the move did not finish (%s). The site works, but check that plugin’s pages.', $processor->name(), rtrim( $e->getMessage(), '.' ) ) );
+				$log->warning(
+					sprintf(
+						/* translators: 1: plugin name, such as Elementor, 2: what went wrong. */
+						__( '%1$s: tidying up after the move did not finish (%2$s). The site works, but check that plugin’s pages.', 'zipline' ),
+						$processor->name(),
+						rtrim( $e->getMessage(), '.' )
+					)
+				);
 			}
 		}
 	}

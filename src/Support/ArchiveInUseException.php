@@ -23,6 +23,12 @@ final class ArchiveInUseException extends \RuntimeException {
 	 * @param string $job ID of the job using the archive.
 	 */
 	public function __construct( public readonly string $job ) {
-		parent::__construct( sprintf( 'Job %s is using this archive. Let it finish, or cancel it, first.', $job ) );
+		parent::__construct(
+			sprintf(
+				/* translators: %s: job ID. */
+				__( 'Job %s is using this archive. Let it finish, or cancel it, first.', 'zipline' ),
+				$job
+			)
+		);
 	}
 }

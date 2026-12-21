@@ -126,7 +126,13 @@ final class Scanner {
 	 */
 	public static function start( string $list_file, array $roots, Exclusions $exclusions ): array {
 		if ( false === file_put_contents( $list_file, '' ) ) {
-			throw new FilesystemException( sprintf( 'Cannot create the file list %s.', $list_file ) );
+			throw new FilesystemException(
+				sprintf(
+					/* translators: %s: file path. */
+					__( 'Cannot create the file list %s.', 'zipline' ),
+					$list_file
+				)
+			);
 		}
 
 		$roots = array_map(
@@ -170,7 +176,13 @@ final class Scanner {
 		$handle     = fopen( $cursor['list'], 'c+b' );
 
 		if ( false === $handle ) {
-			throw new FilesystemException( sprintf( 'Cannot open the file list %s.', $cursor['list'] ) );
+			throw new FilesystemException(
+				sprintf(
+					/* translators: %s: file path. */
+					__( 'Cannot open the file list %s.', 'zipline' ),
+					$cursor['list']
+				)
+			);
 		}
 
 		try {
@@ -216,7 +228,14 @@ final class Scanner {
 		$names = is_readable( $folder['path'] ) ? scandir( $folder['path'] ) : false;
 
 		if ( false === $names ) {
-			return self::warn( $cursor, sprintf( 'Skipped %s: the folder cannot be read.', $folder['as'] ) );
+			return self::warn(
+				$cursor,
+				sprintf(
+					/* translators: %s: folder path, relative to the site folder. */
+					__( 'Skipped %s: the folder cannot be read.', 'zipline' ),
+					$folder['as']
+				)
+			);
 		}
 
 		$subfolders = array();
@@ -236,7 +255,14 @@ final class Scanner {
 				}
 
 				if ( is_link( $path ) ) {
-					$cursor = self::warn( $cursor, sprintf( 'Skipped %s: it is a symbolic link to a folder.', $archive ) );
+					$cursor = self::warn(
+						$cursor,
+						sprintf(
+							/* translators: %s: folder path, relative to the site folder. */
+							__( 'Skipped %s: it is a symbolic link to a folder.', 'zipline' ),
+							$archive
+						)
+					);
 					continue;
 				}
 
@@ -253,7 +279,14 @@ final class Scanner {
 			}
 
 			if ( ! is_file( $path ) || ! is_readable( $path ) ) {
-				$cursor = self::warn( $cursor, sprintf( 'Skipped %s: the file cannot be read.', $archive ) );
+				$cursor = self::warn(
+					$cursor,
+					sprintf(
+						/* translators: %s: file path, relative to the site folder. */
+						__( 'Skipped %s: the file cannot be read.', 'zipline' ),
+						$archive
+					)
+				);
 				continue;
 			}
 
@@ -301,7 +334,7 @@ final class Scanner {
 		) . "\n";
 
 		if ( fwrite( $handle, $line ) !== strlen( $line ) ) {
-			throw new FilesystemException( 'Writing the file list failed. The disk may be full.' );
+			throw new FilesystemException( __( 'Writing the file list failed. The disk may be full.', 'zipline' ) );
 		}
 	}
 

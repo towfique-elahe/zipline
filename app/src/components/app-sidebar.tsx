@@ -1,4 +1,5 @@
 import { MoonIcon, SunIcon, ZapIcon } from "lucide-react"
+import { __, sprintf } from "@wordpress/i18n"
 
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
@@ -16,9 +17,9 @@ import {
 } from "@/components/ui/sidebar"
 import { AUTHOR, config } from "@/lib/config"
 import { routeHref } from "@/lib/router"
-import { ROUTES, type Route } from "@/routes"
+import { groupLabel, ROUTES, type Route, type RouteGroup } from "@/routes"
 
-const GROUPS = ["Migrate", "Manage"] as const
+const GROUPS: RouteGroup[] = ["migrate", "manage"]
 
 /**
  * Zipline's navigation: a dark ("inverted") rounded panel, as in the preset's
@@ -51,7 +52,7 @@ export function AppSidebar({ active }: { active: Route }) {
       <SidebarContent>
         {GROUPS.map((group) => (
           <SidebarGroup key={group}>
-            <SidebarGroupLabel>{group}</SidebarGroupLabel>
+            <SidebarGroupLabel>{groupLabel(group)}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {ROUTES.filter((route) => route.group === group).map(
@@ -62,7 +63,7 @@ export function AppSidebar({ active }: { active: Route }) {
                         render={<a href={routeHref(route.id)} />}
                       >
                         <route.icon />
-                        <span>{route.title}</span>
+                        <span>{route.title()}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )
@@ -81,12 +82,21 @@ export function AppSidebar({ active }: { active: Route }) {
             rel="noreferrer"
             className="truncate text-xs text-sidebar-foreground/60 hover:text-sidebar-foreground"
           >
-            v{config.version} · by {AUTHOR.name}
+            {sprintf(
+              /* translators: 1: Zipline's version number, 2: the author's name. */
+              __("v%1$s · by %2$s", "zipline"),
+              config.version,
+              AUTHOR.name
+            )}
           </a>
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={
+              isDark
+                ? __("Switch to light mode", "zipline")
+                : __("Switch to dark mode", "zipline")
+            }
             onClick={() => setTheme(isDark ? "light" : "dark")}
           >
             {isDark ? <SunIcon /> : <MoonIcon />}

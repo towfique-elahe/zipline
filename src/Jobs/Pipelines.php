@@ -81,6 +81,26 @@ final class Pipelines {
 	public const UNDO_PUSH = 'undo_push';
 
 	/**
+	 * A job type as words for the middle of a sentence ("Another export is
+	 * still in progress"), in the admin's language. Unknown types come back
+	 * as they are.
+	 *
+	 * @param string $type Job type.
+	 */
+	public static function label( string $type ): string {
+		return match ( $type ) {
+			self::EXPORT    => _x( 'export', 'job type, in a sentence', 'zipline' ),
+			self::IMPORT    => _x( 'import', 'job type, in a sentence', 'zipline' ),
+			self::CHECK     => _x( 'check', 'job type, in a sentence', 'zipline' ),
+			self::ROLLBACK  => _x( 'rollback', 'job type, in a sentence', 'zipline' ),
+			self::PUSH      => _x( 'push', 'job type, in a sentence', 'zipline' ),
+			self::PULL      => _x( 'pull', 'job type, in a sentence', 'zipline' ),
+			self::UNDO_PUSH => _x( 'undo of a push', 'job type, in a sentence', 'zipline' ),
+			default         => $type,
+		};
+	}
+
+	/**
 	 * Step names for a job type.
 	 *
 	 * @param string $type Job type.
@@ -96,7 +116,13 @@ final class Pipelines {
 			self::UNDO_PUSH => array( ConnectRemote::NAME, RemoteRollback::NAME ),
 			self::PULL     => array( ConnectRemote::NAME, RemoteExport::NAME, DownloadArchive::NAME, ValidateArchive::NAME, UnpackDatabase::NAME, ImportDatabase::NAME, RewriteData::NAME, VerifyData::NAME, ExtractFiles::NAME, SwapTables::NAME, FinishImport::NAME, FinishPull::NAME ),
 			self::PUSH     => array( ConnectRemote::NAME, Preflight::NAME, ScanFiles::NAME, DumpDatabase::NAME, ArchiveFiles::NAME, WriteManifest::NAME, UploadArchive::NAME, RemoteImport::NAME, FinishPush::NAME ),
-			default        => throw new JobException( sprintf( 'Unknown job type "%s".', $type ) ),
+			default        => throw new JobException(
+				sprintf(
+					/* translators: %s: job type. */
+					__( 'Unknown job type "%s".', 'zipline' ),
+					$type
+				)
+			),
 		};
 	}
 

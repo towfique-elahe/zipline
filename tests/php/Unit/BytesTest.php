@@ -34,7 +34,7 @@ final class BytesTest extends TestCase {
 			'hundreds'         => array( 336069765, '336 MB' ),
 			'carry to next'    => array( 999960, '1.0 MB' ),
 			'gigabytes'        => array( 4294967296, '4.3 GB' ),
-			'beyond terabytes' => array( 5.0e15, '5000 TB' ),
+			'beyond terabytes' => array( 5.0e15, '5,000 TB' ),
 		);
 	}
 

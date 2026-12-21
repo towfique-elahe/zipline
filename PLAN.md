@@ -296,6 +296,13 @@ Done in 4.6 for push and pull:
 - Tailwind preflight is scoped under `.zipline`.
 - On Zipline's page, the WP admin notices and footer are hidden and the page is styled full-bleed, so it reads as its own app inside wp-admin.
 
+**Translations** (done in 5.3):
+- PHP uses `__()` and friends with the `zipline` text domain: screens, REST errors, exception messages, job logs and WP-CLI output.
+- The app imports `@wordpress/i18n`, which the build leaves out: the script uses WordPress's `wp-i18n`, and `wp_set_script_translations()` gives it the JSON translations.
+- The calls stay readable in `build/zipline-app.js`, with their `translators:` comments (a small Vite plugin turns them into JSDoc comments, which Rolldown keeps), so `wp i18n make-pot` and translate.wordpress.org find every string.
+- REST calls send `_locale=user`, so errors come back in the admin's language. Numbers and dates use the language on `<html lang>`.
+- `composer i18n` writes `languages/zipline.pot` (build the app first).
+
 **Screens** (each one maps to a card pattern in the screenshots):
 1. **Overview:** a site card with an engine badge ("SQLite · Studio" or "MySQL 8.0"), a size-breakdown bar chart (Contribution History style), a recent-jobs list (Recent Transactions style), and quick actions: Export, Import, Push and Pull.
 2. **Export:** toggle options for excluding media, spam comments, revisions, transients, inactive plugins and themes, and custom paths. Then a live stepper with a progress bar, ETA, cancel, and download at the end.

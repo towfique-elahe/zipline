@@ -87,7 +87,13 @@ final class Client {
 		if ( self::PROTOCOL !== ( $answer['protocol'] ?? null ) ) {
 			throw new RemoteException(
 				'zipline_remote_protocol',
-				sprintf( 'The other site runs Zipline %s, which cannot talk to this version. Update Zipline on both sites to the same version.', is_string( $answer['zipline'] ?? null ) ? $answer['zipline'] : '(unknown)' ),
+				is_string( $answer['zipline'] ?? null )
+					? sprintf(
+						/* translators: %s: Zipline version number on the other site. */
+						__( 'The other site runs Zipline %s, which cannot talk to this version. Update Zipline on both sites to the same version.', 'zipline' ),
+						$answer['zipline']
+					)
+					: __( 'The other site runs Zipline (unknown), which cannot talk to this version. Update Zipline on both sites to the same version.', 'zipline' ),
 				400
 			);
 		}
@@ -220,7 +226,18 @@ final class Client {
 			$location = $answer['headers']['location'] ?? '';
 			throw new RemoteException(
 				'zipline_remote_moved',
-				sprintf( '%s redirects to %s. If the site has moved (or now uses https), create a new connection key there and paste it here.', $host, '' !== $location ? $location : 'another address' ),
+				'' !== $location
+					? sprintf(
+						/* translators: 1: the other site's host, 2: the address it redirects to. */
+						__( '%1$s redirects to %2$s. If the site has moved (or now uses https), create a new connection key there and paste it here.', 'zipline' ),
+						$host,
+						$location
+					)
+					: sprintf(
+						/* translators: %s: the other site's host. */
+						__( '%s redirects to another address. If the site has moved (or now uses https), create a new connection key there and paste it here.', 'zipline' ),
+						$host
+					),
 				$status
 			);
 		}
@@ -228,19 +245,40 @@ final class Client {
 		// The other site's own refusals are never signed; read them as such.
 		if ( null !== $code && ( str_starts_with( $code, 'zipline_' ) || str_starts_with( $code, 'rest_' ) ) && $status >= 400 ) {
 			if ( 'rest_no_route' === $code ) {
-				throw new RemoteException( 'zipline_remote_missing', sprintf( 'Zipline is not active on %s, or is too old to accept connections. Install or update it there.', $host ), 404 );
+				throw new RemoteException(
+					'zipline_remote_missing',
+					sprintf(
+						/* translators: %s: the other site's host. */
+						__( 'Zipline is not active on %s, or is too old to accept connections. Install or update it there.', 'zipline' ),
+						$host
+					),
+					404
+				);
 			}
 
 			throw new RemoteException( $code, self::from_here( $code, $message, $host, $data ), $status, $data + array( 'unverified' => true ) );
 		}
 
 		if ( $status >= 200 && $status < 300 ) {
-			throw new RemoteException( 'zipline_remote_unsigned_answer', sprintf( 'The answer from %s was not signed with the connection key. Something between the two sites (a proxy or security plugin) may be changing it.', $host ), 502 );
+			throw new RemoteException(
+				'zipline_remote_unsigned_answer',
+				sprintf(
+					/* translators: %s: the other site's host. */
+					__( 'The answer from %s was not signed with the connection key. Something between the two sites (a proxy or security plugin) may be changing it.', 'zipline' ),
+					$host
+				),
+				502
+			);
 		}
 
 		throw new RemoteException(
 			'zipline_remote_unexpected',
-			sprintf( '%s answered with HTTP %d instead of Zipline. A firewall, password protection, a security plugin or maintenance mode may be blocking it.', $host, $status ),
+			sprintf(
+				/* translators: 1: the other site's host, 2: HTTP status code. */
+				__( '%1$s answered with HTTP %2$d instead of Zipline. A firewall, password protection, a security plugin or maintenance mode may be blocking it.', 'zipline' ),
+				$host,
+				$status
+			),
 			$status,
 			array( 'body' => substr( wp_strip_all_tags( $answer['body'] ), 0, 300 ) )
 		);
@@ -258,17 +296,47 @@ final class Client {
 	private static function from_here( string $code, string $message, string $host, array $data ): string {
 		$retry = is_int( $data['retry_after'] ?? null ) ? $data['retry_after'] : null;
 
-		return match ( $code ) {
-			'zipline_remote_no_key'      => sprintf( '%s no longer accepts connections: its connection key was revoked. Create a new key on its Connections screen and add it here again.', $host ),
-			'zipline_remote_unknown_key' => sprintf( '%s has a new connection key. Copy it from its Connections screen and add it here again.', $host ),
-			'zipline_remote_key_expired' => sprintf( 'The connection key for %s has expired. Create a new one on its Connections screen and add it here again.', $host ),
-			'zipline_remote_signature'   => sprintf( '%s did not accept this site’s signature. Add its current connection key here again.', $host ),
-			'zipline_remote_clock'       => sprintf( 'The clocks of this computer and %s differ by more than five minutes. Check the date and time on both.', $host ),
-			'zipline_remote_locked'      => sprintf( '%s refuses this address for a while after too many failed attempts.%s', $host, null === $retry ? '' : sprintf( ' Try again in %d s.', $retry ) ),
-			'zipline_remote_busy'        => sprintf( '%s asks this site to slow down.', $host ),
-			'zipline_remote_too_large'   => sprintf( '%s refused a request as too large.', $host ),
-			default                      => $message,
-		};
+		switch ( $code ) {
+			case 'zipline_remote_no_key':
+				/* translators: %s: the other site's host. */
+				return sprintf( __( '%s no longer accepts connections: its connection key was revoked. Create a new key on its Connections screen and add it here again.', 'zipline' ), $host );
+
+			case 'zipline_remote_unknown_key':
+				/* translators: %s: the other site's host. */
+				return sprintf( __( '%s has a new connection key. Copy it from its Connections screen and add it here again.', 'zipline' ), $host );
+
+			case 'zipline_remote_key_expired':
+				/* translators: %s: the other site's host. */
+				return sprintf( __( 'The connection key for %s has expired. Create a new one on its Connections screen and add it here again.', 'zipline' ), $host );
+
+			case 'zipline_remote_signature':
+				/* translators: %s: the other site's host. */
+				return sprintf( __( '%s did not accept this site’s signature. Add its current connection key here again.', 'zipline' ), $host );
+
+			case 'zipline_remote_clock':
+				/* translators: %s: the other site's host. */
+				return sprintf( __( 'The clocks of this computer and %s differ by more than five minutes. Check the date and time on both.', 'zipline' ), $host );
+
+			case 'zipline_remote_locked':
+				if ( null === $retry ) {
+					/* translators: %s: the other site's host. */
+					return sprintf( __( '%s refuses this address for a while after too many failed attempts.', 'zipline' ), $host );
+				}
+
+				/* translators: 1: the other site's host, 2: number of seconds. */
+				return sprintf( __( '%1$s refuses this address for a while after too many failed attempts. Try again in %2$d s.', 'zipline' ), $host, $retry );
+
+			case 'zipline_remote_busy':
+				/* translators: %s: the other site's host. */
+				return sprintf( __( '%s asks this site to slow down.', 'zipline' ), $host );
+
+			case 'zipline_remote_too_large':
+				/* translators: %s: the other site's host. */
+				return sprintf( __( '%s refused a request as too large.', 'zipline' ), $host );
+
+			default:
+				return $message;
+		}
 	}
 
 	/**
@@ -312,7 +380,12 @@ final class Client {
 		if ( is_wp_error( $response ) ) {
 			throw new RemoteException(
 				'zipline_remote_unreachable',
-				sprintf( 'Could not reach %s: %s.', self::host( $url ), rtrim( $response->get_error_message(), '.' ) ),
+				sprintf(
+					/* translators: 1: the other site's host, 2: what went wrong, from the WordPress HTTP API. */
+					__( 'Could not reach %1$s: %2$s.', 'zipline' ),
+					self::host( $url ),
+					rtrim( $response->get_error_message(), '.' )
+				),
 				0
 			);
 		}

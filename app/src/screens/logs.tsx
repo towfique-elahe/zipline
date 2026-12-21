@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { __, _n, _x, sprintf } from "@wordpress/i18n"
 import { useQuery } from "@tanstack/react-query"
 import {
   AlertCircleIcon,
@@ -37,7 +38,7 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { formatRelativeTime } from "@/lib/format"
+import { formatNumber, formatRelativeTime } from "@/lib/format"
 import {
   isFinished,
   jobLog,
@@ -45,6 +46,7 @@ import {
   type Job,
   type JobLogEntry,
 } from "@/lib/jobs"
+import { locale } from "@/lib/locale"
 import { replaceHashParam, useHashParam } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
@@ -55,18 +57,53 @@ const LINES = 2000
 
 type Level = "all" | "warning" | "error"
 
-const TYPE_LABEL: Record<Job["type"], string> = {
-  export: "Export",
-  import: "Import",
-  check: "Check",
-  rollback: "Rollback",
-  push: "Push",
-  pull: "Pull",
-  undo_push: "Undo push",
+function typeLabel(type: Job["type"]): string {
+  switch (type) {
+    case "export":
+      return _x("Export", "job type", "zipline")
+    case "import":
+      return _x("Import", "job type", "zipline")
+    case "check":
+      return _x("Check", "job type", "zipline")
+    case "rollback":
+      return _x("Rollback", "job type", "zipline")
+    case "push":
+      return _x("Push", "job type", "zipline")
+    case "pull":
+      return _x("Pull", "job type", "zipline")
+    case "undo_push":
+      return _x("Undo push", "job type", "zipline")
+  }
+}
+
+/** The log card's title: whole phrases, so each can be translated. */
+function logTitle(type: Job["type"]): string {
+  switch (type) {
+    case "export":
+      return __("Export log", "zipline")
+    case "import":
+      return __("Import log", "zipline")
+    case "check":
+      return __("Check log", "zipline")
+    case "rollback":
+      return __("Rollback log", "zipline")
+    case "push":
+      return __("Push log", "zipline")
+    case "pull":
+      return __("Pull log", "zipline")
+    case "undo_push":
+      return __("Undo push log", "zipline")
+  }
 }
 
 const jobLabel = (job: Job) =>
-  `${TYPE_LABEL[job.type]} · ${formatRelativeTime(job.created)} · ${job.id}`
+  sprintf(
+    /* translators: 1, 2, 3: three short facts shown side by side, such as a time, a count and a job ID. Keep the separators or use your language’s. */
+    __("%1$s · %2$s · %3$s", "zipline"),
+    typeLabel(job.type),
+    formatRelativeTime(job.created),
+    job.id
+  )
 
 /**
  * Every job's step-by-step log: pick a job, filter to warnings or errors,
@@ -84,11 +121,11 @@ export function Logs() {
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Couldn’t load the jobs</AlertTitle>
+        <AlertTitle>{__("Couldn’t load the jobs", "zipline")}</AlertTitle>
         <AlertDescription>
           <p>{jobs.error.message}</p>
           <Button variant="outline" size="sm" onClick={() => jobs.refetch()}>
-            Try again
+            {__("Try again", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -104,9 +141,12 @@ export function Logs() {
               <EmptyMedia variant="icon">
                 <ScrollTextIcon />
               </EmptyMedia>
-              <EmptyTitle>No logs yet</EmptyTitle>
+              <EmptyTitle>{__("No logs yet", "zipline")}</EmptyTitle>
               <EmptyDescription>
-                Every export, import, push, pull and rollback keeps a log here.
+                {__(
+                  "Every export, import, push, pull and rollback keeps a log here.",
+                  "zipline"
+                )}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -122,7 +162,9 @@ export function Logs() {
       <Card>
         <CardContent>
           <Field>
-            <FieldLabel htmlFor="zipline-log-job">Job</FieldLabel>
+            <FieldLabel htmlFor="zipline-log-job">
+              {__("Job", "zipline")}
+            </FieldLabel>
             <Select
               items={Object.fromEntries(
                 jobs.data.map((item) => [item.id, jobLabel(item)])
@@ -190,13 +232,35 @@ function JobLog({ job }: { job: Job }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          {TYPE_LABEL[job.type]} log
-          {running && <Badge variant="secondary">Live</Badge>}
+          {logTitle(job.type)}
+          {running && (
+            <Badge variant="secondary">{_x("Live", "status", "zipline")}</Badge>
+          )}
         </CardTitle>
         <CardDescription>
-          {job.id} · started {formatRelativeTime(job.created)}
-          {log.data &&
-            ` · ${warnings === 1 ? "1 warning" : `${warnings} warnings`}, ${errors === 1 ? "1 error" : `${errors} errors`}`}
+          {log.data
+            ? sprintf(
+                /* translators: 1: the job's ID, 2: when the job started, such as "3 minutes ago", 3: a count of warnings, such as "2 warnings", 4: a count of errors, such as "1 error". */
+                __("%1$s · started %2$s · %3$s, %4$s", "zipline"),
+                job.id,
+                formatRelativeTime(job.created),
+                sprintf(
+                  /* translators: %s: a number of warnings. */
+                  _n("%s warning", "%s warnings", warnings, "zipline"),
+                  formatNumber(warnings)
+                ),
+                sprintf(
+                  /* translators: %s: a number of errors. */
+                  _n("%s error", "%s errors", errors, "zipline"),
+                  formatNumber(errors)
+                )
+              )
+            : sprintf(
+                /* translators: 1: the job's ID, 2: when the job started, such as "3 minutes ago". */
+                __("%1$s · started %2$s", "zipline"),
+                job.id,
+                formatRelativeTime(job.created)
+              )}
         </CardDescription>
         <CardAction>
           <Button
@@ -206,7 +270,7 @@ function JobLog({ job }: { job: Job }) {
             onClick={download}
           >
             <DownloadIcon data-icon="inline-start" />
-            Download
+            {_x("Download", "verb", "zipline")}
           </Button>
         </CardAction>
       </CardHeader>
@@ -216,11 +280,17 @@ function JobLog({ job }: { job: Job }) {
           onValueChange={(value) => value[0] && setLevel(value[0] as Level)}
           variant="outline"
           size="sm"
-          aria-label="Show"
+          aria-label={_x("Show", "filter log lines", "zipline")}
         >
-          <ToggleGroupItem value="all">Everything</ToggleGroupItem>
-          <ToggleGroupItem value="warning">Warnings and errors</ToggleGroupItem>
-          <ToggleGroupItem value="error">Errors</ToggleGroupItem>
+          <ToggleGroupItem value="all">
+            {__("Everything", "zipline")}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="warning">
+            {__("Warnings and errors", "zipline")}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="error">
+            {__("Errors", "zipline")}
+          </ToggleGroupItem>
         </ToggleGroup>
 
         {log.isPending ? (
@@ -228,12 +298,14 @@ function JobLog({ job }: { job: Job }) {
         ) : log.isError ? (
           <Alert variant="destructive">
             <AlertCircleIcon />
-            <AlertTitle>Couldn’t load the log</AlertTitle>
+            <AlertTitle>{__("Couldn’t load the log", "zipline")}</AlertTitle>
             <AlertDescription>{log.error.message}</AlertDescription>
           </Alert>
         ) : entries.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {level === "all" ? "This log is empty." : "Nothing to show here."}
+            {level === "all"
+              ? __("This log is empty.", "zipline")
+              : __("Nothing to show here.", "zipline")}
           </p>
         ) : (
           <ol className="flex flex-col gap-1.5 font-mono text-xs">
@@ -243,7 +315,7 @@ function JobLog({ job }: { job: Job }) {
                 <span className="shrink-0 text-muted-foreground tabular-nums">
                   {entry.time === null
                     ? "        "
-                    : new Date(entry.time * 1000).toLocaleTimeString()}
+                    : new Date(entry.time * 1000).toLocaleTimeString(locale())}
                 </span>
                 <span
                   className={cn(

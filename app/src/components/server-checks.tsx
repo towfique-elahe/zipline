@@ -1,3 +1,4 @@
+import { __, sprintf } from "@wordpress/i18n"
 import { AlertCircleIcon, AlertTriangleIcon } from "lucide-react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -9,10 +10,10 @@ import type { ServerCheck } from "@/hooks/use-site"
  */
 export function ServerChecks({
   checks,
-  where = "this server",
+  where,
 }: {
   checks: ServerCheck[]
-  /** Whose server, for the titles: "this server" or another site's host. */
+  /** Another site's host, for the titles; leave out for this server. */
   where?: string
 }) {
   const errors = checks.filter((check) => check.level === "error")
@@ -24,9 +25,13 @@ export function ServerChecks({
         <Alert variant="destructive">
           <AlertCircleIcon />
           <AlertTitle>
-            {where === "this server"
-              ? "Zipline can’t move sites here yet"
-              : `Zipline can’t move sites on ${where}`}
+            {where === undefined
+              ? __("Zipline can’t move sites here yet", "zipline")
+              : sprintf(
+                  /* translators: %s: the other site's host name, such as example.com. */
+                  __("Zipline can’t move sites on %s", "zipline"),
+                  where
+                )}
           </AlertTitle>
           <AlertDescription>
             <CheckList checks={errors} />
@@ -36,7 +41,15 @@ export function ServerChecks({
       {warnings.length > 0 && (
         <Alert>
           <AlertTriangleIcon />
-          <AlertTitle>Worth knowing about {where}</AlertTitle>
+          <AlertTitle>
+            {where === undefined
+              ? __("Worth knowing about this server", "zipline")
+              : sprintf(
+                  /* translators: %s: the other site's host name, such as example.com. */
+                  __("Worth knowing about %s", "zipline"),
+                  where
+                )}
+          </AlertTitle>
           <AlertDescription>
             <CheckList checks={warnings} />
           </AlertDescription>

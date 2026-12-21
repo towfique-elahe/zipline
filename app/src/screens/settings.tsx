@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { AlertCircleIcon, CheckIcon, KeyRoundIcon } from "lucide-react"
+import { __, _n, _x, sprintf } from "@wordpress/i18n"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
@@ -33,7 +34,8 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
-import { formatBytes } from "@/lib/format"
+import { formatBytes, formatNumber } from "@/lib/format"
+import { interpolate } from "@/lib/interpolate"
 import {
   getSettings,
   RANGES,
@@ -66,7 +68,12 @@ function problem(name: NumberName, value: string): string | null {
     !Number.isInteger(number) ||
     number < min ||
     number > max
-    ? `Enter a whole number from ${min} to ${max}.`
+    ? sprintf(
+        /* translators: 1: the smallest number allowed, 2: the largest number allowed. */
+        __("Enter a whole number from %1$s to %2$s.", "zipline"),
+        formatNumber(min),
+        formatNumber(max)
+      )
     : null
 }
 
@@ -81,11 +88,11 @@ export function Settings() {
     return (
       <Alert variant="destructive">
         <AlertCircleIcon />
-        <AlertTitle>Couldn’t load the settings</AlertTitle>
+        <AlertTitle>{__("Couldn’t load the settings", "zipline")}</AlertTitle>
         <AlertDescription>
           <p>{info.error.message}</p>
           <Button variant="outline" size="sm" onClick={() => info.refetch()}>
-            Try again
+            {__("Try again", "zipline")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -188,37 +195,56 @@ function SettingsForm({ info }: { info: SettingsInfo }) {
     >
       <Card>
         <CardHeader>
-          <CardTitle>Speed</CardTitle>
+          <CardTitle>{__("Speed", "zipline")}</CardTitle>
           <CardDescription>
-            Zipline works in short requests so no host stops it halfway. Lower
-            these if requests fail with 502 or 504 errors.
+            {__(
+              "Zipline works in short requests so no host stops it halfway. Lower these if requests fail with 502 or 504 errors.",
+              "zipline"
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
             {number(
               "slice_seconds",
-              "Work per request",
-              <>
-                Each request from this screen works on a job for at most this
-                long. With this server’s limits it gets {info.php.slice_seconds}{" "}
-                seconds
-                {info.php.max_execution_time > 0 &&
-                  ` (PHP stops requests after ${info.php.max_execution_time})`}
-                . WP-CLI is not limited.
-              </>,
-              "seconds"
+              __("Work per request", "zipline"),
+              info.php.max_execution_time > 0
+                ? sprintf(
+                    /* translators: 1: seconds each request gets, 2: PHP's max_execution_time setting, in seconds. */
+                    _n(
+                      "Each request from this screen works on a job for at most this long. With this server’s limits it gets %1$s second (PHP stops requests after %2$s). WP-CLI is not limited.",
+                      "Each request from this screen works on a job for at most this long. With this server’s limits it gets %1$s seconds (PHP stops requests after %2$s). WP-CLI is not limited.",
+                      info.php.slice_seconds,
+                      "zipline"
+                    ),
+                    formatNumber(info.php.slice_seconds),
+                    formatNumber(info.php.max_execution_time)
+                  )
+                : sprintf(
+                    /* translators: %s: seconds each request gets. */
+                    _n(
+                      "Each request from this screen works on a job for at most this long. With this server’s limits it gets %s second. WP-CLI is not limited.",
+                      "Each request from this screen works on a job for at most this long. With this server’s limits it gets %s seconds. WP-CLI is not limited.",
+                      info.php.slice_seconds,
+                      "zipline"
+                    ),
+                    formatNumber(info.php.slice_seconds)
+                  ),
+              _x("seconds", "unit after a number field", "zipline")
             )}
             {number(
               "upload_chunk_mb",
-              "Largest upload piece",
-              <>
-                Uploads are sent in pieces of up to this size; 0 sizes them from
-                the server’s limits (post_max_size {info.php.post_max_size}).
-                Now: {formatBytes(info.php.upload_chunk)}. The browser makes
-                them smaller on its own on slow connections.
-              </>,
-              "MB"
+              __("Largest upload piece", "zipline"),
+              sprintf(
+                /* translators: 1: PHP's post_max_size setting, such as 64M, 2: the upload piece size now in use, such as 8 MB. */
+                __(
+                  "Uploads are sent in pieces of up to this size; 0 sizes them from the server’s limits (post_max_size %1$s). Now: %2$s. The browser makes them smaller on its own on slow connections.",
+                  "zipline"
+                ),
+                info.php.post_max_size,
+                formatBytes(info.php.upload_chunk)
+              ),
+              _x("MB", "unit: megabytes", "zipline")
             )}
           </FieldGroup>
         </CardContent>
@@ -226,14 +252,19 @@ function SettingsForm({ info }: { info: SettingsInfo }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Exports</CardTitle>
+          <CardTitle>{__("Exports", "zipline")}</CardTitle>
           <CardDescription>
-            What every export leaves out unless you change it for that export.
+            {__(
+              "What every export leaves out unless you change it for that export.",
+              "zipline"
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Field>
-            <FieldLabel htmlFor="zipline-exclude">Always leave out</FieldLabel>
+            <FieldLabel htmlFor="zipline-exclude">
+              {__("Always leave out", "zipline")}
+            </FieldLabel>
             <Textarea
               id="zipline-exclude"
               value={draft.exclude}
@@ -244,10 +275,13 @@ function SettingsForm({ info }: { info: SettingsInfo }) {
               className="font-mono"
             />
             <FieldDescription>
-              One per line. A folder ends with a slash and starts at the site
-              root; a file name such as *.mp4 matches anywhere. The export
-              screen starts with these, and <code>wp zipline export</code> uses
-              them unless given <code>--exclude-paths</code>.
+              {interpolate(
+                __(
+                  "One per line. A folder ends with a slash and starts at the site root; a file name such as *.mp4 matches anywhere. The export screen starts with these, and <code>wp zipline export</code> uses them unless given <code>--exclude-paths</code>.",
+                  "zipline"
+                ),
+                { code: <code /> }
+              )}
             </FieldDescription>
           </Field>
         </CardContent>
@@ -255,31 +289,40 @@ function SettingsForm({ info }: { info: SettingsInfo }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Housekeeping</CardTitle>
+          <CardTitle>{__("Housekeeping", "zipline")}</CardTitle>
           <CardDescription>
-            How long Zipline keeps history and backups on this server.
+            {__(
+              "How long Zipline keeps history and backups on this server.",
+              "zipline"
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
             {number(
               "keep_jobs_days",
-              "Keep finished jobs",
-              "Finished jobs and their logs are deleted after this many days. 0 keeps them.",
-              "days"
+              __("Keep finished jobs", "zipline"),
+              __(
+                "Finished jobs and their logs are deleted after this many days. 0 keeps them.",
+                "zipline"
+              ),
+              _x("days", "unit after a number field", "zipline")
             )}
             {number(
               "keep_backups",
-              "Keep import backups",
-              "After each import, only this many of the newest backups are kept; older ones are deleted. 0 keeps them all. Each backup holds a full copy of the database and the files its import replaced.",
-              "backups"
+              __("Keep import backups", "zipline"),
+              __(
+                "After each import, only this many of the newest backups are kept; older ones are deleted. 0 keeps them all. Each backup holds a full copy of the database and the files its import replaced.",
+                "zipline"
+              ),
+              _x("backups", "unit after a number field", "zipline")
             )}
           </FieldGroup>
         </CardContent>
         <CardFooter className="flex-wrap gap-2">
           <Button type="submit" disabled={!dirty || !valid || saving}>
             {saving && <Spinner data-icon="inline-start" />}
-            Save settings
+            {__("Save settings", "zipline")}
           </Button>
           <Button
             type="button"
@@ -289,7 +332,7 @@ function SettingsForm({ info }: { info: SettingsInfo }) {
               setSaved(false)
             }}
           >
-            Use the defaults
+            {__("Use the defaults", "zipline")}
           </Button>
           {saved && !dirty && (
             <span
@@ -297,7 +340,7 @@ function SettingsForm({ info }: { info: SettingsInfo }) {
               role="status"
             >
               <CheckIcon className="size-4" />
-              Saved
+              {__("Saved", "zipline")}
             </span>
           )}
         </CardFooter>
@@ -306,7 +349,7 @@ function SettingsForm({ info }: { info: SettingsInfo }) {
       {error && (
         <Alert variant="destructive">
           <AlertCircleIcon />
-          <AlertTitle>Couldn’t save the settings</AlertTitle>
+          <AlertTitle>{__("Couldn’t save the settings", "zipline")}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -318,19 +361,32 @@ function ServerFacts({ info }: { info: SettingsInfo }) {
   const { storage, php } = info
   const rows: [string, string][] = [
     [
-      "Archives",
-      `${storage.archives.count} · ${formatBytes(storage.archives.bytes)}`,
+      __("Archives", "zipline"),
+      sprintf(
+        /* translators: 1, 2: two short facts shown side by side, such as a size and a time. Keep the separator or use your language’s. */
+        __("%1$s · %2$s", "zipline"),
+        formatNumber(storage.archives.count),
+        formatBytes(storage.archives.bytes)
+      ),
     ],
-    ["Kept files of backups", formatBytes(storage.backups)],
-    ["Jobs and logs", formatBytes(storage.jobs)],
+    [__("Kept files of backups", "zipline"), formatBytes(storage.backups)],
+    [__("Jobs and logs", "zipline"), formatBytes(storage.jobs)],
     [
-      "Free space",
-      storage.free === null ? "unknown" : formatBytes(storage.free),
+      __("Free space", "zipline"),
+      storage.free === null
+        ? _x("unknown", "free space", "zipline")
+        : formatBytes(storage.free),
     ],
     ["PHP", php.version],
     [
       "max_execution_time",
-      php.max_execution_time > 0 ? `${php.max_execution_time} s` : "none",
+      php.max_execution_time > 0
+        ? sprintf(
+            /* translators: %d: a number of seconds. */
+            __("%d s", "zipline"),
+            php.max_execution_time
+          )
+        : _x("none", "no time limit", "zipline"),
     ],
     ["memory_limit", php.memory_limit],
     ["upload_max_filesize", php.upload_max_filesize],
@@ -340,10 +396,16 @@ function ServerFacts({ info }: { info: SettingsInfo }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Storage and server</CardTitle>
+        <CardTitle>{__("Storage and server", "zipline")}</CardTitle>
         <CardDescription className="break-all">
-          Zipline keeps everything in {storage.path}, which the web server
-          refuses to serve.
+          {sprintf(
+            /* translators: %s: a folder path on the server. */
+            __(
+              "Zipline keeps everything in %s, which the web server refuses to serve.",
+              "zipline"
+            ),
+            storage.path
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -382,10 +444,12 @@ function Links() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Download links</CardTitle>
+        <CardTitle>{__("Download links", "zipline")}</CardTitle>
         <CardDescription>
-          Links to archives work without logging in until they expire. Revoke
-          them all if one reached the wrong person.
+          {__(
+            "Links to archives work without logging in until they expire. Revoke them all if one reached the wrong person.",
+            "zipline"
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -398,23 +462,28 @@ function Links() {
                 ) : (
                   <KeyRoundIcon data-icon="inline-start" />
                 )}
-                Revoke all links
+                {__("Revoke all links", "zipline")}
               </Button>
             }
           />
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Revoke every download link?</AlertDialogTitle>
+              <AlertDialogTitle>
+                {__("Revoke every download link?", "zipline")}
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                Every link handed out so far stops working at once, including
-                downloads not yet started. Archives stay; make new links as
-                needed.
+                {__(
+                  "Every link handed out so far stops working at once, including downloads not yet started. Archives stay; make new links as needed.",
+                  "zipline"
+                )}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Keep them</AlertDialogCancel>
+              <AlertDialogCancel>
+                {__("Keep them", "zipline")}
+              </AlertDialogCancel>
               <AlertDialogAction variant="destructive" onClick={revoke}>
-                Revoke all links
+                {__("Revoke all links", "zipline")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -425,13 +494,15 @@ function Links() {
             role="status"
           >
             <CheckIcon className="size-4" />
-            Every earlier link has stopped working.
+            {__("Every earlier link has stopped working.", "zipline")}
           </p>
         )}
         {error && (
           <Alert variant="destructive">
             <AlertCircleIcon />
-            <AlertTitle>Couldn’t revoke the links</AlertTitle>
+            <AlertTitle>
+              {__("Couldn’t revoke the links", "zipline")}
+            </AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}

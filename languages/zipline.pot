@@ -1,0 +1,5933 @@
+# Copyright (C) 2026 Towfique Elahe
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Zipline 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/zipline\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-21T04:27:09+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: zipline\n"
+
+#. Plugin Name of the plugin
+#: zipline.php
+#: src/Admin/AdminPage.php:48
+#: src/Admin/AdminPage.php:49
+#: src/Admin/AdminPage.php:112
+msgid "Zipline"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: zipline.php
+msgid "https://towfiqueelahe.com/zipline"
+msgstr ""
+
+#. Description of the plugin
+#: zipline.php
+msgid "Move your WordPress site to any host, fast and smooth, in just a few clicks."
+msgstr ""
+
+#. Author of the plugin
+#: zipline.php
+msgid "Towfique Elahe"
+msgstr ""
+
+#. Author URI of the plugin
+#: zipline.php
+msgid "https://towfiqueelahe.com"
+msgstr ""
+
+#. translators: %s: path to the app folder.
+#: src/Admin/AdminPage.php:116
+#, php-format
+msgid "The Zipline admin app has not been built yet. Run <code>npm install</code> and then <code>npm run build</code> in <code>%s</code>."
+msgstr ""
+
+#: src/Admin/AdminPage.php:127
+msgid "Zipline needs JavaScript. Turn it on in your browser to use this screen."
+msgstr ""
+
+#: src/Admin/AdminPage.php:156
+msgid "Open Zipline"
+msgstr ""
+
+#: src/Archive/Format.php:116
+msgid "The archive is damaged: an entry header is missing."
+msgstr ""
+
+#: src/Archive/Format.php:122
+msgid "The archive is damaged: an entry header is unreadable."
+msgstr ""
+
+#. translators: %s: the path found in the archive.
+#: src/Archive/Format.php:198
+#, php-format
+msgid "Unsafe path in archive: \"%s\"."
+msgstr ""
+
+#: src/Archive/Manifest.php:51
+msgid "The archive’s manifest is unreadable."
+msgstr ""
+
+#: src/Archive/Manifest.php:55
+msgid "This archive was made by a newer version of Zipline. Update Zipline on this site to import it."
+msgstr ""
+
+#: src/Archive/Manifest.php:75
+msgid "Cannot encode the manifest."
+msgstr ""
+
+#. translators: %s: archive file path.
+#: src/Archive/Reader.php:59
+#, php-format
+msgid "Cannot open the archive %s."
+msgstr ""
+
+#: src/Archive/Reader.php:69
+msgid "This is not a Zipline archive, or it was changed in transfer (for example by an FTP client in text mode)."
+msgstr ""
+
+#: src/Archive/Reader.php:114
+msgid "The archive is incomplete: it has no manifest. The export or upload may have been cut off."
+msgstr ""
+
+#: src/Archive/Reader.php:120
+msgid "The archive is damaged: its manifest is missing."
+msgstr ""
+
+#. translators: %s: path of a file inside the archive.
+#: src/Archive/Reader.php:172
+#, php-format
+msgid "The archive is damaged or incomplete: %s is cut off."
+msgstr ""
+
+#. translators: %s: folder path.
+#: src/Archive/Reader.php:216
+#: src/Archive/Reader.php:229
+#, php-format
+msgid "Cannot create the folder %s."
+msgstr ""
+
+#. translators: %s: file path.
+#: src/Archive/Reader.php:241
+#, php-format
+msgid "Cannot write %s."
+msgstr ""
+
+#. translators: %s: file path.
+#: src/Archive/Reader.php:257
+#, php-format
+msgid "Writing %s failed. The disk may be full."
+msgstr ""
+
+#: src/Archive/Reader.php:292
+msgid "Cannot start decompression."
+msgstr ""
+
+#. translators: %s: path of a file inside the archive.
+#: src/Archive/Reader.php:304
+#, php-format
+msgid "The archive is cut off inside %s."
+msgstr ""
+
+#. translators: %s: path of a file inside the archive.
+#: src/Archive/Reader.php:319
+#, php-format
+msgid "The archive is damaged: %s cannot be decompressed."
+msgstr ""
+
+#. translators: %s: path of a file inside the archive.
+#: src/Archive/Reader.php:335
+#, php-format
+msgid "The archive is damaged: %s does not match its checksum."
+msgstr ""
+
+#. translators: %s: archive file path.
+#: src/Archive/Writer.php:76
+#, php-format
+msgid "Cannot create the archive %s."
+msgstr ""
+
+#. translators: %s: archive file path.
+#: src/Archive/Writer.php:104
+#, php-format
+msgid "Cannot reopen the archive %s."
+msgstr ""
+
+#: src/Archive/Writer.php:114
+msgid "Cannot resume: the archive does not match the saved progress."
+msgstr ""
+
+#. translators: %s: file path.
+#: src/Archive/Writer.php:151
+#: src/Cli/Command.php:234
+#: src/Cli/Command.php:550
+#, php-format
+msgid "Cannot read %s."
+msgstr ""
+
+#: src/Archive/Writer.php:321
+msgid "Cannot start compression."
+msgstr ""
+
+#: src/Archive/Writer.php:351
+msgid "Writing the archive failed. The disk may be full."
+msgstr ""
+
+#. translators: %s: a command-line option name, such as exclude.
+#: src/Cli/Command.php:153
+#, php-format
+msgid "--%s picks database tables and works with --db-only. To leave files out, use --exclude-paths."
+msgstr ""
+
+#: src/Cli/Command.php:225
+msgid "--old-url works with --db-only. Archives record their own address."
+msgstr ""
+
+#: src/Cli/Command.php:241
+msgid "This looks like a database dump. Import it with --db-only."
+msgstr ""
+
+#: src/Cli/Command.php:247
+msgid "This archive cannot be imported here."
+msgstr ""
+
+#. translators: 1: this site's address, 2: the address of the site in the archive.
+#: src/Cli/Command.php:258
+#, php-format
+msgid "Replace %1$s with the site from %2$s? The database is replaced (the current one is kept as a backup) and wp-content files are overwritten (not backed up)."
+msgstr ""
+
+#: src/Cli/Command.php:326
+msgid "No jobs."
+msgstr ""
+
+#. translators: 1: job ID, 2: job status, such as done or cancelled.
+#: src/Cli/Command.php:362
+#: src/Cli/Command.php:413
+#, php-format
+msgid "Job %1$s has already stopped (%2$s)."
+msgstr ""
+
+#. translators: 1: job type, such as export or pull, 2: job ID, 3: step name, such as archive_files.
+#: src/Cli/Command.php:373
+#, php-format
+msgid "Resuming %1$s job %2$s at \"%3$s\"."
+msgstr ""
+
+#: src/Cli/Command.php:422
+msgid "This import has already switched databases, so there is nothing to cancel. Let it finish with `wp zipline resume`, or undo it with `wp zipline rollback`."
+msgstr ""
+
+#. translators: 1: job type, such as export or pull, 2: job ID.
+#: src/Cli/Command.php:435
+#, php-format
+msgid "Cancelled %1$s job %2$s and cleaned up after it."
+msgstr ""
+
+#. translators: %s: job ID.
+#: src/Cli/Command.php:444
+#, php-format
+msgid "Asked the request working on %s to stop. It stops after its current piece of work."
+msgstr ""
+
+#: src/Cli/Command.php:466
+#: src/Cli/Command.php:1819
+#: src/Jobs/Steps/Preflight.php:77
+msgid "Zipline cannot create its storage folder. Check that wp-content is writable."
+msgstr ""
+
+#. translators: %s: number of tables.
+#: src/Cli/Command.php:489
+#, php-format
+msgid "Exporting %s table"
+msgid_plural "Exporting %s tables"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:507
+#: src/Cli/Command.php:2112
+#, php-format
+msgid "Export failed: %s"
+msgstr ""
+
+#. translators: 1: number of tables, 2: number of rows, 3: file size, such as 12.5 MB, 4: time taken, such as 2.4s, 5: file path.
+#: src/Cli/Command.php:520
+#, php-format
+msgid "Exported %1$s tables and %2$s rows (%3$s) in %4$s to %5$s"
+msgstr ""
+
+#: src/Cli/Command.php:562
+msgid "This file does not record the exported site’s URL. Pass it with --old-url=<url>."
+msgstr ""
+
+#. translators: Keep the spaces after the label: "From:" and "To:" line up. 1: site address, 2: database engine, such as MySQL 8.0, 3: table prefix, such as wp_.
+#: src/Cli/Command.php:568
+#, php-format
+msgid "From: %1$s (%2$s, prefix %3$s)"
+msgstr ""
+
+#: src/Cli/Command.php:570
+msgid "unknown engine"
+msgstr ""
+
+#. translators: Keep the spaces after the label: "From:" and "To:" line up. 1: site address, 2: database engine, such as MySQL 8.0, 3: table prefix, such as wp_.
+#: src/Cli/Command.php:577
+#, php-format
+msgid "To:   %1$s (%2$s, prefix %3$s)"
+msgstr ""
+
+#. translators: %s: this site's address.
+#: src/Cli/Command.php:588
+#, php-format
+msgid "Replace the database of %s? Its current tables are kept as a backup."
+msgstr ""
+
+#. translators: 1: number of options, 2: number of user settings.
+#: src/Cli/Command.php:607
+#, php-format
+msgid "Renamed the table prefix in %1$s option(s) and %2$s user setting(s)."
+msgstr ""
+
+#. translators: 1: time taken, such as 2.4s, 2: number of tables, 3: number of rows imported, 4: number of rows updated.
+#: src/Cli/Command.php:625
+#, php-format
+msgid "Dry run finished in %1$s: %2$s tables and %3$s rows would be imported, %4$s rows updated for the new URL. Nothing on this site changed."
+msgstr ""
+
+#: src/Cli/Command.php:635
+msgid "Swapping the new tables in…"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:649
+#, php-format
+msgid "Could not remove the temporary tables: %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:660
+#, php-format
+msgid "The new database is in place, but finishing up failed: %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:665
+#, php-format
+msgid "Import failed; this site was not changed: %s"
+msgstr ""
+
+#. translators: 1: number of tables, 2: number of rows, 3: time taken, such as 2.4s.
+#: src/Cli/Command.php:677
+#, php-format
+msgid "Imported %1$s tables and %2$s rows in %3$s. Log in with a user account from the imported site."
+msgstr ""
+
+#. translators: %s: backup table prefix, such as zlb_ab12cd_.
+#: src/Cli/Command.php:686
+#, php-format
+msgid "The previous database is kept as %1$s*. Undo with: wp zipline rollback %1$s"
+msgstr ""
+
+#: src/Cli/Command.php:846
+msgid "There is no finished push to undo. See: wp zipline jobs"
+msgstr ""
+
+#: src/Cli/Command.php:852
+msgid "The connection this push used has been removed. Add the other site again, or undo the import there with `wp zipline rollback`."
+msgstr ""
+
+#. translators: %s: date and time of the push, such as 2026-12-20 10:15 UTC.
+#: src/Cli/Command.php:862
+#, php-format
+msgid "Undo the push to the other site from %s? It gets back its previous database and files; anything changed there since is lost."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: date and time of the push, such as 2026-12-20 10:15 UTC.
+#: src/Cli/Command.php:867
+#, php-format
+msgid "Undo the push to %1$s from %2$s? It gets back its previous database and files; anything changed there since is lost."
+msgstr ""
+
+#: src/Cli/Command.php:961
+msgid "This site has no key: no other site can connect to it."
+msgstr ""
+
+#: src/Cli/Command.php:964
+msgid "Revoke this site’s key? No other site can push to or pull from it until you create a new one."
+msgstr ""
+
+#: src/Cli/Command.php:966
+msgid "Revoked. No other site can connect to this one."
+msgstr ""
+
+#: src/Cli/Command.php:979
+#: src/Rest/ConnectionsController.php:139
+msgid "This key has expired. Create a new one on the other site."
+msgstr ""
+
+#: src/Cli/Command.php:985
+msgid "This is this site’s own key. Add the key of the other site."
+msgstr ""
+
+#. translators: 1: connection name, 2: connection ID, such as 1a2b3c4d.
+#: src/Cli/Command.php:994
+#, php-format
+msgid "Added %1$s (%2$s). Push with `wp zipline push %2$s`, pull with `wp zipline pull %2$s`."
+msgstr ""
+
+#: src/Cli/Command.php:1001
+msgid "This connection is not encrypted (http). Requests are signed, so nobody can change them, but the site’s data could be read on the way."
+msgstr ""
+
+#. translators: 1: job type, such as export or pull, 2: job ID.
+#: src/Cli/Command.php:1016
+#, php-format
+msgid "It is busy with a %1$s (%2$s)."
+msgstr ""
+
+#: src/Cli/Command.php:1023
+msgid "Connected: the other site answered with a valid signature."
+msgstr ""
+
+#. translators: %s: connection name.
+#: src/Cli/Command.php:1033
+#, php-format
+msgid "Remove %s? This site forgets its key; the other site is not changed."
+msgstr ""
+
+#. translators: %s: connection name.
+#: src/Cli/Command.php:1042
+#, php-format
+msgid "Removed %s."
+msgstr ""
+
+#: src/Cli/Command.php:1052
+msgid "This site’s key: none (no other site can connect to it)."
+msgstr ""
+
+#. translators: %s: key ID.
+#: src/Cli/Command.php:1057
+#, php-format
+msgid "This site’s key: %s, never expires."
+msgstr ""
+
+#. translators: 1: key ID, 2: date and time, such as 2026-12-20 10:15.
+#: src/Cli/Command.php:1065
+#, php-format
+msgid "This site’s key: %1$s, expired %2$s UTC."
+msgstr ""
+
+#. translators: 1: key ID, 2: date and time, such as 2026-12-20 10:15.
+#: src/Cli/Command.php:1074
+#, php-format
+msgid "This site’s key: %1$s, expires %2$s UTC."
+msgstr ""
+
+#: src/Cli/Command.php:1091
+#: src/Cli/Command.php:1399
+msgctxt "table cell"
+msgid "yes"
+msgstr ""
+
+#: src/Cli/Command.php:1091
+msgctxt "table cell"
+msgid "no"
+msgstr ""
+
+#: src/Cli/Command.php:1097
+msgid "No connections. Add one with: wp zipline connection add"
+msgstr ""
+
+#: src/Cli/Command.php:1138
+msgid "There is no import to roll back."
+msgstr ""
+
+#. translators: %s: why the backup cannot be rolled back to, a full sentence.
+#: src/Cli/Command.php:1147
+#, php-format
+msgid "%s See: wp zipline backups"
+msgstr ""
+
+#. translators: %s: date and time of the import, such as 2026-12-20 10:15 UTC.
+#: src/Cli/Command.php:1160
+#, php-format
+msgid "Undo the import of an archive from %s?"
+msgstr ""
+
+#. translators: 1: address of the imported site, 2: date and time of the import, such as 2026-12-20 10:15 UTC.
+#: src/Cli/Command.php:1165
+#, php-format
+msgid "Undo the import of %1$s from %2$s?"
+msgstr ""
+
+#: src/Cli/Command.php:1170
+msgid "Only the database can be restored: this import kept no copies of the files it replaced."
+msgstr ""
+
+#. translators: 1: number of replaced files, 2: number of added files.
+#: src/Cli/Command.php:1173
+#, php-format
+msgid "This restores the database, puts back %1$s replaced files and removes %2$s added ones."
+msgstr ""
+
+#: src/Cli/Command.php:1234
+msgid "Make every download link handed out so far stop working?"
+msgstr ""
+
+#: src/Cli/Command.php:1236
+msgid "Every earlier download link has stopped working."
+msgstr ""
+
+#: src/Cli/Command.php:1246
+msgctxt "archive origin"
+msgid "export"
+msgstr ""
+
+#: src/Cli/Command.php:1246
+msgctxt "archive origin"
+msgid "upload"
+msgstr ""
+
+#: src/Cli/Command.php:1253
+msgid "No archives."
+msgstr ""
+
+#. translators: %s: archive file name.
+#: src/Cli/Command.php:1274
+#, php-format
+msgid "No archive named \"%s\". See: wp zipline archives"
+msgstr ""
+
+#. translators: 1: archive file name, 2: file size, such as 53.0 MB.
+#: src/Cli/Command.php:1284
+#, php-format
+msgid "Delete %1$s (%2$s)?"
+msgstr ""
+
+#. translators: %s: archive file name.
+#: src/Cli/Command.php:1300
+#, php-format
+msgid "Deleted %s."
+msgstr ""
+
+#. translators: 1: date and time, such as 2026-12-20 10:15, 2: archive file name, 3: download URL.
+#: src/Cli/Command.php:1321
+#, php-format
+msgid "Works without logging in until %1$s UTC. Download it with: wget -c -O %2$s '%3$s'"
+msgstr ""
+
+#. translators: %s: backup table prefix, such as zlb_ab12cd_.
+#: src/Cli/Command.php:1361
+#, php-format
+msgid "Delete backup %s? You will no longer be able to roll back to it."
+msgstr ""
+
+#. translators: %s: number of tables.
+#: src/Cli/Command.php:1376
+#, php-format
+msgid "Deleted %s backup table and the files kept with it."
+msgid_plural "Deleted %s backup tables and the files kept with them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of replaced files, 2: their size, such as 53.0 MB, 3: number of added files.
+#: src/Cli/Command.php:1394
+#, php-format
+msgid "%1$s replaced (%2$s), %3$s added"
+msgstr ""
+
+#: src/Cli/Command.php:1399
+msgid "no record"
+msgstr ""
+
+#: src/Cli/Command.php:1399
+msgid "newer import first"
+msgstr ""
+
+#: src/Cli/Command.php:1404
+msgid "No backups."
+msgstr ""
+
+#: src/Cli/Command.php:1421
+msgid "Importing into temporary tables"
+msgstr ""
+
+#: src/Cli/Command.php:1463
+msgid "The URL and path are unchanged; nothing to replace."
+msgstr ""
+
+#. translators: %s: number of search patterns.
+#: src/Cli/Command.php:1470
+#, php-format
+msgid "Updating URLs and paths (%s pattern)"
+msgid_plural "Updating URLs and paths (%s patterns)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of stored values.
+#: src/Cli/Command.php:1490
+#, php-format
+msgid "%s stored value looked like PHP serialized data but was already damaged, so it was left unchanged."
+msgid_plural "%s stored values looked like PHP serialized data but were already damaged, so they were left unchanged."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: the other site's address, 2: the reason, a full sentence.
+#: src/Cli/Command.php:1527
+#, php-format
+msgid "Zipline cannot move sites on %1$s: %2$s"
+msgstr ""
+
+#. translators: 1: the other site's address, 2: job type, such as export or pull, 3: job ID.
+#: src/Cli/Command.php:1539
+#, php-format
+msgid "%1$s is busy with a %2$s (%3$s). Wait for it to finish, or cancel it there."
+msgstr ""
+
+#. translators: Keep the spaces after the label: "From:" and "To:" line up. %s: site address and database engine, such as https://example.com (MySQL 8.0).
+#: src/Cli/Command.php:1550
+#, php-format
+msgid "From: %s"
+msgstr ""
+
+#. translators: Keep the spaces after the label: "From:" and "To:" line up. %s: site address and database engine, such as https://example.com (MySQL 8.0).
+#: src/Cli/Command.php:1557
+#, php-format
+msgid "To:   %s"
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Cli/Command.php:1566
+#, php-format
+msgid "Replace %s with this site? Its database is replaced and its wp-content files are overwritten; it keeps a backup (undo with `wp zipline undo-push`)."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Cli/Command.php:1571
+#, php-format
+msgid "Replace this site with %s? The database is replaced and wp-content files are overwritten; this site keeps a backup (undo with `wp zipline rollback`)."
+msgstr ""
+
+#: src/Cli/Command.php:1614
+msgid "Use --expires=never, 1h, 1d, 7d or 30d."
+msgstr ""
+
+#: src/Cli/Command.php:1618
+msgid "Replace this site’s key? Sites using the current key can no longer connect until you add the new one there."
+msgstr ""
+
+#. translators: %s: key ID.
+#: src/Cli/Command.php:1633
+#, php-format
+msgid "Created key %s. Add it on the other site (Connections screen, or `wp zipline connection add`). It is not shown again, and whoever has it can replace this site."
+msgstr ""
+
+#. translators: 1: key ID, 2: date and time, such as 2026-12-20 10:15.
+#: src/Cli/Command.php:1638
+#, php-format
+msgid "Created key %1$s, which stops working at %2$s UTC. Add it on the other site (Connections screen, or `wp zipline connection add`). It is not shown again, and whoever has it can replace this site."
+msgstr ""
+
+#: src/Cli/Command.php:1657
+msgid "There are no connections. Add one with: wp zipline connection add"
+msgstr ""
+
+#. translators: %s: the connection name, ID or host that was looked for.
+#: src/Cli/Command.php:1686
+#, php-format
+msgid "No connection matches \"%s\". See: wp zipline connection list"
+msgstr ""
+
+#. translators: %s: the connection name, ID or host that was looked for.
+#: src/Cli/Command.php:1696
+#, php-format
+msgid "More than one connection matches \"%s\"; use its id. See: wp zipline connection list"
+msgstr ""
+
+#: src/Cli/Command.php:1714
+msgid "This connection’s key is damaged. Remove it and add the other site again."
+msgstr ""
+
+#. translators: %s: why the other site cannot be reached, a full sentence.
+#: src/Cli/Command.php:1738
+#, php-format
+msgid "%s You can still move the site with a file: `wp zipline export` on one side, `wp zipline import` on the other."
+msgstr ""
+
+#. translators: 1: site address, 2: database engine, such as MySQL 8.0, 3: WordPress version, 4: PHP version, 5: Zipline version, 6: free disk space, such as 12.5 GB.
+#: src/Cli/Command.php:1766
+#, php-format
+msgid "Other site: %1$s (%2$s, WordPress %3$s, PHP %4$s, Zipline %5$s, %6$s free)"
+msgstr ""
+
+#. translators: 1: site address, 2: database engine, such as MySQL 8.0, 3: WordPress version, 4: PHP version, 5: Zipline version.
+#: src/Cli/Command.php:1776
+#, php-format
+msgid "Other site: %1$s (%2$s, WordPress %3$s, PHP %4$s, Zipline %5$s)"
+msgstr ""
+
+#. translators: %s: a compatibility warning, a full sentence.
+#: src/Cli/Command.php:1791
+#, php-format
+msgid "On the other site: %s"
+msgstr ""
+
+#. translators: 1: the other site's address, 2: a message from or about that site, a full sentence.
+#: src/Cli/Command.php:1796
+#: src/Jobs/Steps/ConnectRemote.php:109
+#: src/Jobs/Steps/RemoteExport.php:102
+#: src/Jobs/Steps/RemoteImport.php:105
+#: src/Jobs/Steps/RemoteRollback.php:95
+#, php-format
+msgid "On %1$s: %2$s"
+msgstr ""
+
+#. translators: %s: why the job cannot start, a full sentence.
+#: src/Cli/Command.php:1828
+#, php-format
+msgid "%s Carry on with `wp zipline resume`, or stop it with `wp zipline cancel`."
+msgstr ""
+
+#: src/Cli/Command.php:1881
+msgid "Another request (the admin screen?) is working on this job; following along…"
+msgstr ""
+
+#. translators: %s: archive file path.
+#: src/Cli/Command.php:1913
+#, php-format
+msgid "The archive is kept here, so you can still move the site by file: %s"
+msgstr ""
+
+#. translators: %s: time taken, such as 2.4s.
+#: src/Cli/Command.php:1957
+#, php-format
+msgid "Pushed to the other site in %s. Log in there with this site’s accounts."
+msgstr ""
+
+#. translators: %s: job ID.
+#: src/Cli/Command.php:1964
+#, php-format
+msgid "The other site kept its previous database and the files the push replaced. Undo with: wp zipline undo-push %s"
+msgstr ""
+
+#. translators: 1: the other site's address, 2: time taken, such as 2.4s.
+#: src/Cli/Command.php:1974
+#, php-format
+msgid "Pushed to %1$s in %2$s. Log in there with this site’s accounts."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: job ID.
+#: src/Cli/Command.php:1982
+#, php-format
+msgid "%1$s kept its previous database and the files the push replaced. Undo with: wp zipline undo-push %2$s"
+msgstr ""
+
+#. translators: 1: time taken, such as 2.4s, 2: number of files put back, 3: number of files removed.
+#: src/Cli/Command.php:1995
+#, php-format
+msgid "Undid the push in %1$s: the other site has its previous database back, %2$s files put back and %3$s removed. Log in there with its own accounts."
+msgstr ""
+
+#. translators: 1: time taken, such as 2.4s, 2: the other site's address, 3: number of files put back, 4: number of files removed.
+#: src/Cli/Command.php:2002
+#, php-format
+msgid "Undid the push in %1$s: %2$s has its previous database back, %3$s files put back and %4$s removed. Log in there with its own accounts."
+msgstr ""
+
+#. translators: %s: time taken, such as 2.4s.
+#: src/Cli/Command.php:2017
+#, php-format
+msgid "Pulled the other site in %s. Log in with a user account from that site."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: time taken, such as 2.4s.
+#: src/Cli/Command.php:2022
+#, php-format
+msgid "Pulled %1$s in %2$s. Log in with a user account from that site."
+msgstr ""
+
+#. translators: 1: time taken, such as 2.4s, 2: number of files put back, 3: number of files removed.
+#: src/Cli/Command.php:2035
+#, php-format
+msgid "Rolled back in %1$s: put back %2$s files, removed %3$s and restored the database. Log in with this site’s own accounts."
+msgstr ""
+
+#. translators: %s: time taken, such as 2.4s.
+#: src/Cli/Command.php:2051
+#, php-format
+msgid "Check passed in %s: the database from the archive imports cleanly here. Nothing on this site changed."
+msgstr ""
+
+#. translators: 1: time taken, such as 2.4s, 2: address of the site in the archive.
+#: src/Cli/Command.php:2056
+#, php-format
+msgid "Check passed in %1$s: the database from %2$s imports cleanly here. Nothing on this site changed."
+msgstr ""
+
+#. translators: %s: time taken, such as 2.4s.
+#: src/Cli/Command.php:2068
+#, php-format
+msgid "Imported the archive in %s. Log in with a user account from that site."
+msgstr ""
+
+#. translators: 1: address of the imported site, 2: time taken, such as 2.4s.
+#: src/Cli/Command.php:2073
+#, php-format
+msgid "Imported %1$s in %2$s. Log in with a user account from that site."
+msgstr ""
+
+#. translators: %s: backup table prefix, such as zlb_ab12cd_.
+#: src/Cli/Command.php:2094
+#, php-format
+msgid "The previous database and the replaced files are kept as backup %1$s. Undo with: wp zipline rollback %1$s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:2118
+#, php-format
+msgid "Import failed: %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:2120
+#, php-format
+msgid "Import failed: %s This site’s database was not changed."
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:2125
+#, php-format
+msgid "Check failed: %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:2130
+#, php-format
+msgid "Rollback failed: %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:2135
+#, php-format
+msgid "Push failed: %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:2141
+#, php-format
+msgid "Pull failed: %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:2143
+#, php-format
+msgid "Pull failed: %s This site’s database was not changed."
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Cli/Command.php:2148
+#, php-format
+msgid "Undo push failed: %s"
+msgstr ""
+
+#. translators: 1: job type, 2: error message.
+#: src/Cli/Command.php:2153
+#, php-format
+msgid "The %1$s job failed: %2$s"
+msgstr ""
+
+#: src/Cli/Command.php:2167
+msgid "Export was cancelled."
+msgstr ""
+
+#: src/Cli/Command.php:2168
+msgid "Import was cancelled."
+msgstr ""
+
+#: src/Cli/Command.php:2169
+msgid "Check was cancelled."
+msgstr ""
+
+#: src/Cli/Command.php:2170
+msgid "Rollback was cancelled."
+msgstr ""
+
+#: src/Cli/Command.php:2171
+msgid "Push was cancelled."
+msgstr ""
+
+#: src/Cli/Command.php:2172
+msgid "Pull was cancelled."
+msgstr ""
+
+#: src/Cli/Command.php:2173
+msgid "Undo push was cancelled."
+msgstr ""
+
+#. translators: %s: job type.
+#: src/Cli/Command.php:2176
+#, php-format
+msgid "The %s job was cancelled."
+msgstr ""
+
+#. translators: 1: site address, 2: database engine, such as MySQL 8.0, 3: WordPress version, 4: PHP version, 5: table prefix, such as wp_.
+#: src/Cli/Command.php:2190
+#, php-format
+msgid "%1$s (%2$s, WordPress %3$s, PHP %4$s, prefix %5$s)"
+msgstr ""
+
+#. translators: Keep the spaces after the label: "From:", "To:", "Contents:" and "Rewrites:" line up, 10 characters wide. %s: site details.
+#: src/Cli/Command.php:2201
+#, php-format
+msgid "From:     %s"
+msgstr ""
+
+#. translators: Keep the spaces after the label: "From:", "To:", "Contents:" and "Rewrites:" line up, 10 characters wide. %s: site details.
+#: src/Cli/Command.php:2208
+#, php-format
+msgid "To:       %s"
+msgstr ""
+
+#. translators: Keep the space after the label: "From:", "To:", "Contents:" and "Rewrites:" line up, 10 characters wide. 1: number of tables, 2: number of rows, 3: number of files, 4: their size, such as 53.0 MB.
+#: src/Cli/Command.php:2215
+#, php-format
+msgid "Contents: %1$s tables, %2$s rows; %3$s files (%4$s)"
+msgstr ""
+
+#: src/Cli/Command.php:2225
+msgid "Rewrites:"
+msgstr ""
+
+#. translators: 1: the path asked for, 2: the archive's current path.
+#: src/Cli/Command.php:2249
+#, php-format
+msgid "The folder for %1$s does not exist; the archive stays at %2$s."
+msgstr ""
+
+#. translators: 1: the path asked for, 2: the archive's current path.
+#: src/Cli/Command.php:2262
+#, php-format
+msgid "Could not move the archive to %1$s; it stays at %2$s."
+msgstr ""
+
+#: src/Cli/Command.php:2288
+msgid "No job is in progress. See: wp zipline jobs"
+msgstr ""
+
+#. translators: %s: number of seconds with one decimal, such as 2.4.
+#: src/Cli/Command.php:2325
+#, php-format
+msgid "%ss"
+msgstr ""
+
+#. translators: 1: number of database records, 2: number of CSS files, 3: number of font files.
+#: src/Compat/Elementor.php:77
+#, php-format
+msgid "Elementor: cleared generated CSS (%1$d record, %2$d files), rebuilt on the next page view; updated the address in %3$d local Google Fonts files."
+msgid_plural "Elementor: cleared generated CSS (%1$d records, %2$d files), rebuilt on the next page view; updated the address in %3$d local Google Fonts files."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of database records, 2: number of CSS files.
+#: src/Compat/Elementor.php:84
+#, php-format
+msgid "Elementor: cleared generated CSS (%1$d record, %2$d files), rebuilt on the next page view."
+msgid_plural "Elementor: cleared generated CSS (%1$d records, %2$d files), rebuilt on the next page view."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Compat/PageCaches.php:59
+msgid "Page caches"
+msgstr ""
+
+#. translators: 1: cache plugin name, such as WP Rocket, 2: number of files.
+#: src/Compat/PageCaches.php:75
+#, php-format
+msgid "%1$s (%2$d file)"
+msgid_plural "%1$s (%2$d files)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: comma-separated list of cache plugin names, such as "WP Rocket (12 files)".
+#: src/Compat/PageCaches.php:85
+#, php-format
+msgid "Emptied page caches that held the old site: %s."
+msgstr ""
+
+#. translators: 1: plugin name, such as Elementor, 2: what went wrong.
+#: src/Compat/PostProcessors.php:51
+#, php-format
+msgid "%1$s: tidying up after the move did not finish (%2$s). The site works, but check that plugin’s pages."
+msgstr ""
+
+#. translators: %d: number of scheduled actions.
+#: src/Compat/WooCommerce.php:65
+#, php-format
+msgid "Action Scheduler: released %d scheduled action claimed by the old server, so this site runs them."
+msgid_plural "Action Scheduler: released %d scheduled actions claimed by the old server, so this site runs them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Compat/WooCommerce.php:80
+msgid "WooCommerce is set to keep orders in its own tables (high-performance order storage), but the wc_orders tables are missing, so orders will look empty. Turn the setting off under WooCommerce › Settings › Advanced › Features, or move the site again with those tables."
+msgstr ""
+
+#. translators: 1: number of active webhooks, 2: number of scheduled deliveries or subscription payments.
+#: src/Compat/WooCommerce.php:126
+#, php-format
+msgid "This copy of the shop can still reach real services: %1$d active webhook and %2$d scheduled deliveries or subscription payments. Pause the webhooks (WooCommerce › Settings › Advanced › Webhooks) and payment gateways before testing here."
+msgid_plural "This copy of the shop can still reach real services: %1$d active webhooks and %2$d scheduled deliveries or subscription payments. Pause the webhooks (WooCommerce › Settings › Advanced › Webhooks) and payment gateways before testing here."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: file path.
+#: src/Database/Exporter.php:132
+#, php-format
+msgid "Cannot write the export file %s."
+msgstr ""
+
+#. translators: %s: file path.
+#: src/Database/Exporter.php:198
+#, php-format
+msgid "Cannot open the export file %s."
+msgstr ""
+
+#: src/Database/Exporter.php:207
+msgid "Cannot rewind the export file to the last completed batch."
+msgstr ""
+
+#. translators: 1: database table name, 2: database error message.
+#: src/Database/Exporter.php:337
+#, php-format
+msgid "Reading rows of %1$s failed: %2$s"
+msgstr ""
+
+#. translators: %s: database error message.
+#: src/Database/Exporter.php:448
+#, php-format
+msgid "Listing the database tables failed: %s"
+msgstr ""
+
+#. translators: 1: database table name, 2: its type as the database reports it, such as "view".
+#: src/Database/Exporter.php:475
+#, php-format
+msgid "%1$s is a %2$s, not a table; Zipline 1.0 does not export views."
+msgstr ""
+
+#. translators: 1: database table name, 2: database error message.
+#: src/Database/Exporter.php:505
+#, php-format
+msgid "Reading the structure of %1$s failed: %2$s"
+msgstr ""
+
+#. translators: 1: database table name, 2: database error message.
+#: src/Database/Exporter.php:533
+#, php-format
+msgid "Describing %1$s failed: %2$s"
+msgstr ""
+
+#: src/Database/Exporter.php:600
+msgid "Writing the export file failed. The disk may be full."
+msgstr ""
+
+#: src/Database/Exporter.php:617
+msgid "Cannot read the export file position."
+msgstr ""
+
+#. translators: %s: file path of the SQL dump.
+#: src/Database/Importer.php:84
+#, php-format
+msgid "Cannot read the SQL dump %s."
+msgstr ""
+
+#. translators: %s: database table prefix.
+#: src/Database/Importer.php:97
+#: src/Database/Importer.php:242
+#, php-format
+msgid "Invalid temporary prefix %s."
+msgstr ""
+
+#. translators: %s: the reason, an error message.
+#: src/Database/Importer.php:330
+#, php-format
+msgid "The dump contains a table definition Zipline cannot read: %s"
+msgstr ""
+
+#: src/Database/Importer.php:366
+msgid "The dump contains an INSERT Zipline cannot read."
+msgstr ""
+
+#. translators: %s: database table name.
+#: src/Database/Importer.php:375
+#, php-format
+msgid "The dump inserts into %s before defining it."
+msgstr ""
+
+#. translators: 1: database table name, 2: size of the statement in megabytes, 3: largest size the server accepts, in megabytes.
+#: src/Database/Importer.php:388
+#, php-format
+msgid "A row group for %1$s is %2$.1f MB, more than this database server accepts in one statement (max_allowed_packet, %3$.1f MB). Ask your host to raise max_allowed_packet above %2$.0f MB."
+msgstr ""
+
+#. translators: %s: the start of the SQL statement.
+#: src/Database/Importer.php:417
+#, php-format
+msgid "Skipped a statement Zipline does not run: %s"
+msgstr ""
+
+#. translators: 1: database table prefix, such as wp_, 2: database table name.
+#: src/Database/Importer.php:458
+#, php-format
+msgid "With the table prefix %1$s, the table %2$s would get a name longer than databases allow (64 characters). Use a shorter table prefix on the destination."
+msgstr ""
+
+#: src/Database/Importer.php:490
+msgid "The import’s temporary tables are gone. Start the import again."
+msgstr ""
+
+#: src/Database/Importer.php:494
+msgid "The import’s saved progress is unreadable. Start the import again."
+msgstr ""
+
+#. translators: %s: database table prefix.
+#: src/Database/PrefixRewriter.php:60
+#, php-format
+msgid "Invalid table prefix \"%s\"."
+msgstr ""
+
+#: src/Database/RowEscaper.php:74
+msgid "SQL has no literal for INF or NAN."
+msgstr ""
+
+#. translators: %s: a PHP type name, such as array.
+#: src/Database/RowEscaper.php:84
+#, php-format
+msgid "Cannot write a %s as SQL."
+msgstr ""
+
+#: src/Database/RowEscaper.php:130
+msgid "An INSERT needs at least one row."
+msgstr ""
+
+#: src/Database/SchemaNormalizer.php:145
+msgid "Not a CREATE TABLE statement."
+msgstr ""
+
+#. translators: %s: database table name.
+#: src/Database/SchemaNormalizer.php:204
+#, php-format
+msgid "Unbalanced parentheses in CREATE TABLE %s."
+msgstr ""
+
+#. translators: 1: database table name, 2: column name, 3: database product, such as MySQL, 4: its version, 5: column type, such as TEXT.
+#: src/Database/SchemaNormalizer.php:236
+#, php-format
+msgid "%1$s.%2$s: removed a default value, which %3$s %4$s does not allow on %5$s columns."
+msgstr ""
+
+#. translators: 1: database table name, 2: index type, FULLTEXT or SPATIAL.
+#: src/Database/SchemaNormalizer.php:271
+#, php-format
+msgid "%1$s: dropped a %2$s index, which SQLite does not support. Searches still work, just without that index."
+msgstr ""
+
+#. translators: %s: database table name.
+#: src/Database/SchemaNormalizer.php:281
+#, php-format
+msgid "%s: dropped a foreign key, which the SQLite driver does not enforce."
+msgstr ""
+
+#. translators: 1: database table name, 2: column name, 3: number of characters, 4: database product, such as MySQL, 5: its version.
+#: src/Database/SchemaNormalizer.php:332
+#, php-format
+msgid "%1$s: the unique index on %2$s now compares only the first %3$d characters, the most %4$s %5$s allows."
+msgstr ""
+
+#. translators: 1: database table name, 2: database product, such as MySQL, 3: its version.
+#: src/Database/SchemaNormalizer.php:348
+#, php-format
+msgid "%1$s: shortened index prefixes to fit the 767-byte key limit of %2$s %3$s."
+msgstr ""
+
+#. translators: 1: database table name, 2: storage engine name, such as MyISAM.
+#: src/Database/SchemaNormalizer.php:378
+#, php-format
+msgid "%1$s: converted from ENGINE=%2$s to InnoDB."
+msgstr ""
+
+#. translators: %s: database table name.
+#: src/Database/SchemaNormalizer.php:387
+#, php-format
+msgid "%s: removed table partitioning; the data is kept in one partition."
+msgstr ""
+
+#. translators: 1: database table name, 2: collation name, 3: database product, such as MySQL, 4: its version, 5: collation used instead.
+#: src/Database/SchemaNormalizer.php:402
+#: src/Database/SchemaNormalizer.php:448
+#, php-format
+msgid "%1$s: collation %2$s is not available on %3$s %4$s; using %5$s."
+msgstr ""
+
+#: src/Database/SqlStatementReader.php:101
+msgid "Chunk size must be positive and the offset not negative."
+msgstr ""
+
+#. translators: %s: file path.
+#: src/Database/SqlStatementReader.php:110
+#, php-format
+msgid "Cannot open SQL file %s."
+msgstr ""
+
+#: src/Database/SqlStatementReader.php:119
+msgid "Cannot seek to the resume offset."
+msgstr ""
+
+#: src/Database/SqlStatementReader.php:164
+msgid "A statement is larger than the allowed maximum."
+msgstr ""
+
+#: src/Database/SqlStatementReader.php:306
+msgid "The file ends inside a quoted string."
+msgstr ""
+
+#: src/Database/SqlStatementReader.php:310
+msgid "The file ends inside a /* comment */."
+msgstr ""
+
+#: src/Database/StateStore.php:60
+msgid "Cannot encode the progress record."
+msgstr ""
+
+#: src/Database/StateStore.php:88
+msgid "A saved progress record is unreadable. Start again."
+msgstr ""
+
+#. translators: %s: database table prefix of a backup.
+#: src/Database/TableSwapper.php:88
+#: src/Database/TableSwapper.php:160
+#, php-format
+msgid "Invalid backup prefix %s."
+msgstr ""
+
+#. translators: %s: database table name.
+#: src/Database/TableSwapper.php:196
+#, php-format
+msgid "The imported table %s is missing, so nothing was swapped. Run the import again."
+msgstr ""
+
+#. translators: %s: database table name.
+#: src/Database/TableSwapper.php:406
+#, php-format
+msgid "Cannot read the structure of %s."
+msgstr ""
+
+#. translators: 1: the start of the SQL statement, 2: database error message.
+#: src/Database/Target/WpdbTarget.php:103
+#, php-format
+msgid "The database rejected a statement (%1$s): %2$s"
+msgstr ""
+
+#. translators: 1: the start of the SQL query, 2: database error message.
+#: src/Database/Target/WpdbTarget.php:132
+#: src/Database/Target/WpdbTarget.php:163
+#, php-format
+msgid "A query failed (%1$s): %2$s"
+msgstr ""
+
+#. translators: %s: database error message.
+#: src/Database/Target/WpdbTarget.php:224
+#, php-format
+msgid "Listing tables failed: %s"
+msgstr ""
+
+#: src/Database/Target/WpdbTarget.php:246
+msgid "unknown error"
+msgstr ""
+
+#. translators: %s: folder path.
+#: src/Filesystem/FileSnapshot.php:106
+#, php-format
+msgid "Cannot create the backup folder %s."
+msgstr ""
+
+#: src/Filesystem/FileSnapshot.php:121
+msgid "Cannot write the backup journal."
+msgstr ""
+
+#. translators: %s: path of a file, relative to the site folder.
+#: src/Filesystem/FileSnapshot.php:183
+#, php-format
+msgid "Cannot create the backup folder for %s."
+msgstr ""
+
+#. translators: %s: path of a file, relative to the site folder.
+#: src/Filesystem/FileSnapshot.php:202
+#, php-format
+msgid "Cannot keep a copy of %s before replacing it."
+msgstr ""
+
+#. translators: %s: path of a file, relative to the site folder.
+#: src/Filesystem/FileSnapshot.php:384
+#, php-format
+msgid "Cannot put %s back: a folder is in the way."
+msgstr ""
+
+#. translators: %s: path of a file, relative to the site folder.
+#: src/Filesystem/FileSnapshot.php:394
+#, php-format
+msgid "Cannot create the folder for %s."
+msgstr ""
+
+#. translators: %s: path of a file, relative to the site folder.
+#: src/Filesystem/FileSnapshot.php:404
+#, php-format
+msgid "Cannot put %s back."
+msgstr ""
+
+#: src/Filesystem/FileSnapshot.php:457
+msgid "Cannot write the backup journal. The disk may be full."
+msgstr ""
+
+#. translators: %s: file path.
+#: src/Filesystem/Scanner.php:132
+#, php-format
+msgid "Cannot create the file list %s."
+msgstr ""
+
+#. translators: %s: file path.
+#: src/Filesystem/Scanner.php:182
+#, php-format
+msgid "Cannot open the file list %s."
+msgstr ""
+
+#. translators: %s: folder path, relative to the site folder.
+#: src/Filesystem/Scanner.php:235
+#, php-format
+msgid "Skipped %s: the folder cannot be read."
+msgstr ""
+
+#. translators: %s: folder path, relative to the site folder.
+#: src/Filesystem/Scanner.php:262
+#, php-format
+msgid "Skipped %s: it is a symbolic link to a folder."
+msgstr ""
+
+#. translators: %s: file path, relative to the site folder.
+#: src/Filesystem/Scanner.php:286
+#, php-format
+msgid "Skipped %s: the file cannot be read."
+msgstr ""
+
+#: src/Filesystem/Scanner.php:337
+msgid "Writing the file list failed. The disk may be full."
+msgstr ""
+
+#: src/Jobs/ImportPreview.php:50
+#: src/Jobs/Steps/ValidateArchive.php:70
+msgid "This archive does not describe a site. It may come from an older Zipline build."
+msgstr ""
+
+#: src/Jobs/ImportPreview.php:59
+#: src/Jobs/Steps/ValidateArchive.php:63
+msgid "Zipline 1.0 imports into single sites only; this is a multisite network."
+msgstr ""
+
+#: src/Jobs/Job.php:357
+msgid "Cancelled."
+msgstr ""
+
+#. translators: 1: job type, such as export or pull, 2: job ID.
+#: src/Jobs/JobStore.php:57
+#: src/Rest/JobsController.php:427
+#, php-format
+msgid "Another %1$s is still in progress (%2$s). Finish or cancel it first."
+msgstr ""
+
+#: src/Jobs/JobStore.php:67
+msgid "Cannot create the job folder."
+msgstr ""
+
+#. translators: %s: job ID.
+#: src/Jobs/JobStore.php:90
+#, php-format
+msgid "Job %s does not exist."
+msgstr ""
+
+#: src/Jobs/JobStore.php:118
+msgid "Cannot save the job. The disk may be full."
+msgstr ""
+
+#: src/Jobs/JobStore.php:220
+#: src/Support/Backups.php:41
+msgid "Invalid job ID."
+msgstr ""
+
+#: src/Jobs/Pipelines.php:92
+msgctxt "job type, in a sentence"
+msgid "export"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:93
+msgctxt "job type, in a sentence"
+msgid "import"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:94
+msgctxt "job type, in a sentence"
+msgid "check"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:95
+msgctxt "job type, in a sentence"
+msgid "rollback"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:96
+msgctxt "job type, in a sentence"
+msgid "push"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:97
+msgctxt "job type, in a sentence"
+msgid "pull"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:98
+msgctxt "job type, in a sentence"
+msgid "undo of a push"
+msgstr ""
+
+#. translators: %s: job type.
+#: src/Jobs/Pipelines.php:122
+#, php-format
+msgid "Unknown job type \"%s\"."
+msgstr ""
+
+#: src/Jobs/Runner.php:118
+#: src/Rest/JobsController.php:502
+msgid "Another request is working on this job. Try again in a moment."
+msgstr ""
+
+#. translators: 1: job type, such as export or pull, 2: job ID.
+#: src/Jobs/Runner.php:138
+#, php-format
+msgid "Started %1$s job %2$s."
+msgstr ""
+
+#. translators: %d: PHP's memory_limit in megabytes.
+#: src/Jobs/Runner.php:266
+#, php-format
+msgid "PHP ran out of memory (memory_limit is %dM)."
+msgstr ""
+
+#. translators: %d: PHP's max_execution_time in seconds.
+#: src/Jobs/Runner.php:274
+#, php-format
+msgid "PHP’s time limit stopped the request (max_execution_time is %d second)."
+msgid_plural "PHP’s time limit stopped the request (max_execution_time is %d seconds)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: PHP's error message, in English.
+#: src/Jobs/Runner.php:284
+#, php-format
+msgid "PHP stopped with an error: %s"
+msgstr ""
+
+#: src/Jobs/Runner.php:289
+msgid "The server stopped the request before the step could save its progress (a time or memory limit, or a restart)."
+msgstr ""
+
+#. translators: %s: step name.
+#: src/Jobs/Runner.php:317
+#, php-format
+msgid "This version of Zipline cannot run the step \"%s\"."
+msgstr ""
+
+#. translators: 1: step name, such as archive, 2: what went wrong.
+#: src/Jobs/Runner.php:334
+#, php-format
+msgid "%1$s failed: %2$s"
+msgstr ""
+
+#. translators: 1: step name, such as archive, 2: what the step did.
+#: src/Jobs/Runner.php:356
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: src/Jobs/Runner.php:365
+msgid "Job finished."
+msgstr ""
+
+#. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong.
+#: src/Jobs/Runner.php:415
+#, php-format
+msgid "%1$s was interrupted (attempt %2$d of %3$d): %4$s"
+msgstr ""
+
+#. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong.
+#: src/Jobs/Runner.php:423
+#, php-format
+msgid "%1$s failed (attempt %2$d of %3$d): %4$s"
+msgstr ""
+
+#. translators: 1: number of attempts, 2: step name, such as archive, 3: why the server stopped, as a sentence.
+#: src/Jobs/Runner.php:434
+#, php-format
+msgid "The server stopped Zipline’s requests %1$d times in a row during the %2$s step, even with smaller batches. %3$s Ask your host to raise PHP’s memory_limit or max_execution_time, or run the migration with WP-CLI (wp zipline), which has no time limit."
+msgstr ""
+
+#. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence, 5: number of seconds.
+#: src/Jobs/Runner.php:449
+#, php-format
+msgid "%1$s was interrupted (attempt %2$d of %3$d): %4$s Trying again in %5$s s with smaller batches."
+msgstr ""
+
+#. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence.
+#: src/Jobs/Runner.php:452
+#, php-format
+msgid "%1$s was interrupted (attempt %2$d of %3$d): %4$s Trying again with smaller batches."
+msgstr ""
+
+#. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence, 5: number of seconds.
+#: src/Jobs/Runner.php:455
+#, php-format
+msgid "%1$s failed (attempt %2$d of %3$d): %4$s Trying again in %5$s s with smaller batches."
+msgstr ""
+
+#. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence.
+#: src/Jobs/Runner.php:458
+#, php-format
+msgid "%1$s failed (attempt %2$d of %3$d): %4$s Trying again with smaller batches."
+msgstr ""
+
+#. translators: 1: step name, such as archive, 2: what went wrong.
+#: src/Jobs/Runner.php:489
+#, php-format
+msgid "Cleaning up after %1$s failed: %2$s"
+msgstr ""
+
+#: src/Jobs/Runner.php:499
+msgid "Job cancelled."
+msgstr ""
+
+#. translators: %s: what went wrong.
+#: src/Jobs/Runner.php:505
+#, php-format
+msgid "Job failed: %s"
+msgstr ""
+
+#: src/Jobs/Steps/AbstractStep.php:62
+msgid "The preflight check has not run for this job."
+msgstr ""
+
+#: src/Jobs/Steps/ArchiveFiles.php:86
+msgid "The database dump is missing."
+msgstr ""
+
+#. translators: 1: size packed so far, such as 12.3 MB, 2: total size.
+#: src/Jobs/Steps/ArchiveFiles.php:110
+#, php-format
+msgid "Packing files: %1$s of %2$s"
+msgstr ""
+
+#. translators: 1: number of files, 2: archive size, such as 53.0 MB.
+#: src/Jobs/Steps/ArchiveFiles.php:124
+#, php-format
+msgid "Packed %1$s file and the database (%2$s)."
+msgid_plural "Packed %1$s files and the database (%2$s)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Jobs/Steps/ArchiveFiles.php:163
+msgid "The file list is missing."
+msgstr ""
+
+#. translators: %s: file path.
+#: src/Jobs/Steps/ArchiveFiles.php:211
+#, php-format
+msgid "Skipped %s: it was deleted or became unreadable after the scan."
+msgstr ""
+
+#: src/Jobs/Steps/ConnectRemote.php:58
+msgid "This connection points at this site itself. Add the key of the other site."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/ConnectRemote.php:65
+#, php-format
+msgid "%s is a multisite network; Zipline 1.0 moves single sites only."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/ConnectRemote.php:75
+#, php-format
+msgid "Zipline on %s cannot create its storage folder. Make wp-content writable there."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: job type, such as export or import, 3: job ID.
+#: src/Jobs/Steps/ConnectRemote.php:88
+#, php-format
+msgid "%1$s is busy with another %2$s (%3$s). Wait for it to finish, or cancel it there."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: job ID.
+#: src/Jobs/Steps/ConnectRemote.php:95
+#, php-format
+msgid "%1$s is busy with another job (%2$s). Wait for it to finish, or cancel it there."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/ConnectRemote.php:121
+#, php-format
+msgid "The connection to %s is not encrypted (http). Requests are signed, so they cannot be changed or replayed, but the site’s data can be read on the way."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: database engine and version, such as MySQL 8.0, 3: WordPress version, 4: Zipline version.
+#: src/Jobs/Steps/ConnectRemote.php:145
+#, php-format
+msgid "Connected to %1$s (%2$s, WordPress %3$s, Zipline %4$s)."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/ConnectRemote.php:156
+#, php-format
+msgid "Connected to %s."
+msgstr ""
+
+#: src/Jobs/Steps/DiscardImport.php:60
+msgid "Check complete. The archive imports cleanly here; nothing on this site changed."
+msgstr ""
+
+#: src/Jobs/Steps/DownloadArchive.php:69
+msgid "There is no archive to download. Start the pull again."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: size downloaded so far, such as 12.3 MB, 3: archive size.
+#: src/Jobs/Steps/DownloadArchive.php:93
+#, php-format
+msgid "Downloading from %1$s: %2$s of %3$s"
+msgstr ""
+
+#. translators: 1: archive size, such as 53.0 MB, 2: the other site's address.
+#: src/Jobs/Steps/DownloadArchive.php:104
+#, php-format
+msgid "Downloaded %1$s from %2$s."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong.
+#: src/Jobs/Steps/DownloadArchive.php:149
+#, php-format
+msgid "Could not delete the archive on %1$s: %2$s"
+msgstr ""
+
+#. translators: %s: file name.
+#: src/Jobs/Steps/DownloadArchive.php:180
+#, php-format
+msgid "Zipline cannot write %s. Check that its storage folder is writable."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: number of bytes received, 3: number of bytes asked for.
+#: src/Jobs/Steps/DownloadArchive.php:211
+#, php-format
+msgid "%1$s sent %2$d bytes where up to %3$d was asked for."
+msgid_plural "%1$s sent %2$d bytes where up to %3$d were asked for."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: free disk space, such as 1.2 GB.
+#: src/Jobs/Steps/DownloadArchive.php:224
+#, php-format
+msgid "Could not save the download. Only %s of disk space is free here."
+msgstr ""
+
+#. translators: %s: what is wrong with the archive, as a sentence.
+#: src/Jobs/Steps/DownloadArchive.php:252
+#, php-format
+msgid "The downloaded archive is not complete: %s Start the pull again."
+msgstr ""
+
+#. translators: %s: file name.
+#: src/Jobs/Steps/DownloadArchive.php:262
+#, php-format
+msgid "The download is complete but could not be saved as %s."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/DownloadArchive.php:293
+#: src/Jobs/Steps/FinishPush.php:57
+#, php-format
+msgid "Could not delete the archive on %1$s: %2$s You can delete it there on the Backups screen."
+msgstr ""
+
+#. translators: 1: size of the archive, such as 53.0 MB, 2: free disk space, such as 12.4 MB.
+#: src/Jobs/Steps/DownloadArchive.php:332
+#: src/Support/Uploads.php:86
+#, php-format
+msgid "The archive is %1$s, but only %2$s of disk space is free here."
+msgstr ""
+
+#. translators: 1: free disk space, such as 3.4 GB, 2: archive size.
+#: src/Jobs/Steps/DownloadArchive.php:343
+#, php-format
+msgid "Only %1$s of disk space is free. Importing a %2$s archive also needs room to unpack it and to back up this site."
+msgstr ""
+
+#. translators: 1: table name, 2: table number, 3: number of tables.
+#: src/Jobs/Steps/DumpDatabase.php:85
+#, php-format
+msgid "Exporting %1$s (table %2$d of %3$d)"
+msgstr ""
+
+#. translators: 1: number of tables, 2: number of rows.
+#: src/Jobs/Steps/DumpDatabase.php:100
+#, php-format
+msgid "Exported %1$d table and %2$s rows."
+msgid_plural "Exported %1$d tables and %2$s rows."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: file path in the archive.
+#: src/Jobs/Steps/ExtractFiles.php:106
+#, php-format
+msgid "Skipped %s: it is outside wp-content."
+msgstr ""
+
+#. translators: 1: size written so far, such as 12.3 MB, 2: total size.
+#: src/Jobs/Steps/ExtractFiles.php:142
+#, php-format
+msgid "Writing files: %1$s of %2$s"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/Jobs/Steps/ExtractFiles.php:153
+#, php-format
+msgid "Kept %s of this site’s own environment files."
+msgid_plural "Kept %s of this site’s own environment files."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files replaced, 2: their size, such as 12.3 MB, 3: number of files added.
+#: src/Jobs/Steps/ExtractFiles.php:163
+#, php-format
+msgid "Kept the %1$s file this import replaced (%2$s) and noted the %3$s it added, for rollback."
+msgid_plural "Kept the %1$s files this import replaced (%2$s) and noted the %3$s it added, for rollback."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: their size, such as 53.0 MB.
+#: src/Jobs/Steps/ExtractFiles.php:173
+#, php-format
+msgid "Wrote %1$s file (%2$s)."
+msgid_plural "Wrote %1$s files (%2$s)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files put back, 2: number of files removed.
+#: src/Jobs/Steps/ExtractFiles.php:203
+#, php-format
+msgid "Put back %1$s file the import had replaced and removed %2$s it had added."
+msgid_plural "Put back %1$s files the import had replaced and removed %2$s it had added."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of transients.
+#: src/Jobs/Steps/FinishImport.php:73
+#, php-format
+msgid "Cleared %s cached transient; permalinks rebuild on the next visit."
+msgid_plural "Cleared %s cached transients; permalinks rebuild on the next visit."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: backup name (a table prefix), 2: number of backups kept.
+#: src/Jobs/Steps/FinishImport.php:85
+#, php-format
+msgid "Deleted backup %1$s: the settings keep the newest %2$d."
+msgid_plural "Deleted backup %1$s: the settings keep the newest %2$d."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Jobs/Steps/FinishImport.php:92
+msgid "Import complete. Log in with a user account from the imported site."
+msgstr ""
+
+#: src/Jobs/Steps/FinishPull.php:53
+msgid "Pulled the other site into this site. Log in with that site’s user names and passwords."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/FinishPull.php:59
+#, php-format
+msgid "Pulled %s into this site. Log in with that site’s user names and passwords."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/FinishPush.php:80
+#, php-format
+msgid "Pushed to %s. Log in there with this site’s user names and passwords."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/FinishPush.php:88
+#, php-format
+msgid "Pushed to %s. Log in there with this site’s accounts."
+msgstr ""
+
+#: src/Jobs/Steps/FinishRollback.php:56
+msgid "Rollback complete. The site is back to how it was before importing the archive. Log in with this site’s own accounts."
+msgstr ""
+
+#. translators: %s: where the import came from: a site address or an archive name.
+#: src/Jobs/Steps/FinishRollback.php:62
+#, php-format
+msgid "Rollback complete. The site is back to how it was before importing %s. Log in with this site’s own accounts."
+msgstr ""
+
+#. translators: %d: number of tables.
+#: src/Jobs/Steps/ImportDatabase.php:58
+#, php-format
+msgid "Removed %d table left by an interrupted run; starting the database import over."
+msgid_plural "Removed %d tables left by an interrupted run; starting the database import over."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: percentage done.
+#: src/Jobs/Steps/ImportDatabase.php:89
+#, php-format
+msgid "Importing the database: %d%%"
+msgstr ""
+
+#. translators: 1: number of tables, 2: number of rows.
+#: src/Jobs/Steps/ImportDatabase.php:102
+#, php-format
+msgid "Imported %1$d table and %2$s rows into temporary tables."
+msgid_plural "Imported %1$d tables and %2$s rows into temporary tables."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Jobs/Steps/ImportDatabase.php:122
+msgid "Removed the temporary tables."
+msgstr ""
+
+#: src/Jobs/Steps/Preflight.php:73
+msgid "Zipline 1.0 moves single sites only; this is a multisite network."
+msgstr ""
+
+#. translators: %s: free disk space, such as 120 MB.
+#: src/Jobs/Steps/Preflight.php:91
+#, php-format
+msgid "Only %s of disk space is free. Free up space and try again."
+msgstr ""
+
+#. translators: 1: free disk space, such as 1.2 GB, 2: estimated site size.
+#: src/Jobs/Steps/Preflight.php:101
+#, php-format
+msgid "Free disk space (%1$s) may not be enough for this site (about %2$s before compression)."
+msgstr ""
+
+#. translators: 1: site address, 2: database engine and version, such as MySQL 8.0, 3: WordPress version, 4: PHP version.
+#: src/Jobs/Steps/Preflight.php:142
+#, php-format
+msgid "Source: %1$s (%2$s, WordPress %3$s, PHP %4$s)."
+msgstr ""
+
+#. translators: %s: estimated site size, such as 1.2 GB.
+#: src/Jobs/Steps/Preflight.php:153
+#, php-format
+msgid "Ready to export about %s."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: job ID there.
+#: src/Jobs/Steps/RemoteExport.php:68
+#, php-format
+msgid "Export started on %1$s (job %2$s)."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteExport.php:91
+#, php-format
+msgid "On %s: exporting"
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteExport.php:115
+#, php-format
+msgid "The export on %s finished without an archive."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: archive size, such as 53.0 MB.
+#: src/Jobs/Steps/RemoteExport.php:124
+#, php-format
+msgid "%1$s exported itself (%2$s)."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteExport.php:143
+#, php-format
+msgid "The export on %1$s failed: %2$s Nothing on this site was changed."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteExport.php:148
+#, php-format
+msgid "The export on %s failed. Nothing on this site was changed."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteExport.php:153
+#, php-format
+msgid "The export on %1$s was cancelled there: %2$s Nothing on this site was changed."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteExport.php:157
+#, php-format
+msgid "The export on %s was cancelled there. Nothing on this site was changed."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: job ID there.
+#: src/Jobs/Steps/RemoteImport.php:62
+#, php-format
+msgid "Import started on %1$s (job %2$s)."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteImport.php:80
+#, php-format
+msgid "%s imported this site."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteImport.php:95
+#, php-format
+msgid "On %s: importing"
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteImport.php:126
+#, php-format
+msgid "The import on %1$s failed: %2$s Its database had already been replaced; undo the import there from Zipline’s Backups screen."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteImport.php:131
+#, php-format
+msgid "The import on %s failed. Its database had already been replaced; undo the import there from Zipline’s Backups screen."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteImport.php:136
+#, php-format
+msgid "The import on %1$s was cancelled there: %2$s Its database had already been replaced; undo the import there from Zipline’s Backups screen."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteImport.php:140
+#, php-format
+msgid "The import on %s was cancelled there. Its database had already been replaced; undo the import there from Zipline’s Backups screen."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteImport.php:145
+#, php-format
+msgid "The import on %1$s failed: %2$s That site was not changed."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteImport.php:150
+#, php-format
+msgid "The import on %s failed. That site was not changed."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteImport.php:155
+#, php-format
+msgid "The import on %1$s was cancelled there: %2$s That site was not changed."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteImport.php:159
+#, php-format
+msgid "The import on %s was cancelled there. That site was not changed."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: job ID there.
+#: src/Jobs/Steps/RemoteRollback.php:63
+#, php-format
+msgid "Rollback started on %1$s (job %2$s)."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteRollback.php:84
+#, php-format
+msgid "On %s: rolling back"
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteRollback.php:105
+#, php-format
+msgid "%s is back to how it was before the push."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteRollback.php:113
+#, php-format
+msgid "%s is back to how it was before the push. Log in there with its own accounts."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteRollback.php:131
+#, php-format
+msgid "The rollback on %1$s failed: %2$s Running it again carries on from where it stopped."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteRollback.php:136
+#, php-format
+msgid "The rollback on %s failed. Running it again carries on from where it stopped."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteRollback.php:141
+#, php-format
+msgid "The rollback on %1$s was cancelled there: %2$s Running it again carries on from where it stopped."
+msgstr ""
+
+#. translators: %s: the other site's address.
+#: src/Jobs/Steps/RemoteRollback.php:145
+#, php-format
+msgid "The rollback on %s was cancelled there. Running it again carries on from where it stopped."
+msgstr ""
+
+#: src/Jobs/Steps/RemoteStep.php:98
+msgid "In touch with the other site again."
+msgstr ""
+
+#: src/Jobs/Steps/RemoteStep.php:134
+msgid "The connection to the other site has been removed. Add it again on the Connections screen and start over."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: job type, such as import or export.
+#: src/Jobs/Steps/RemoteStep.php:221
+#, php-format
+msgid "Asked %1$s to cancel its %2$s."
+msgstr ""
+
+#. translators: 1: job type, such as import or export, 2: the other site's address, 3: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteStep.php:230
+#, php-format
+msgid "Could not cancel the %1$s on %2$s: %3$s Cancel it there."
+msgstr ""
+
+#. translators: 1: what went wrong, as a sentence, 2: number of seconds.
+#: src/Jobs/Steps/RemoteStep.php:299
+#, php-format
+msgid "Waiting for the other site: %1$s Trying again in %2$d s."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong, as a sentence, 3: number of seconds.
+#: src/Jobs/Steps/RemoteStep.php:305
+#, php-format
+msgid "Waiting for %1$s: %2$s Trying again in %3$d s."
+msgstr ""
+
+#. translators: 1: number of minutes, 2: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteStep.php:338
+#, php-format
+msgid "Lost contact with the other site for more than %1$d minute. %2$s"
+msgid_plural "Lost contact with the other site for more than %1$d minutes. %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: the other site's address, 2: number of minutes, 3: what went wrong, as a sentence.
+#: src/Jobs/Steps/RemoteStep.php:346
+#, php-format
+msgid "Lost contact with %1$s for more than %2$d minute. %3$s"
+msgid_plural "Lost contact with %1$s for more than %2$d minutes. %3$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: backup table prefix, such as zlb_1a2b3c_.
+#: src/Jobs/Steps/RestoreDatabase.php:78
+#, php-format
+msgid "Restored the database from %s*."
+msgstr ""
+
+#: src/Jobs/Steps/RestoreDatabase.php:83
+msgid "The database from before the import is live again."
+msgstr ""
+
+#: src/Jobs/Steps/RestoreFiles.php:55
+msgid "This import kept no copies of the files it replaced, so files stay as they are."
+msgstr ""
+
+#. translators: 1: number of files put back, 2: number of files removed.
+#: src/Jobs/Steps/RestoreFiles.php:84
+#, php-format
+msgid "Put back %1$s replaced file and removed %2$s added ones."
+msgid_plural "Put back %1$s replaced files and removed %2$s added ones."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files put back so far, 2: number of files removed so far.
+#: src/Jobs/Steps/RestoreFiles.php:95
+#, php-format
+msgid "Putting files back: put back %1$s replaced file and removed %2$s added ones."
+msgid_plural "Putting files back: put back %1$s replaced files and removed %2$s added ones."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: backup name (a table prefix).
+#: src/Jobs/Steps/RestoreFiles.php:117
+#: src/Support/Backups.php:120
+#, php-format
+msgid "There is no backup %s to roll back to."
+msgstr ""
+
+#: src/Jobs/Steps/RewriteData.php:57
+#: src/Jobs/Steps/SwapTables.php:57
+msgid "The database has not been imported for this job."
+msgstr ""
+
+#. translators: 1: number of options, 2: number of user settings.
+#: src/Jobs/Steps/RewriteData.php:72
+#, php-format
+msgid "Renamed the table prefix in %1$d option(s) and %2$d user setting(s)."
+msgstr ""
+
+#. translators: %d: number of patterns.
+#: src/Jobs/Steps/RewriteData.php:85
+#, php-format
+msgid "Replacing %d URL and path pattern."
+msgid_plural "Replacing %d URL and path patterns."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Jobs/Steps/RewriteData.php:91
+msgid "Updating URLs and paths"
+msgstr ""
+
+#. translators: %d: percentage done.
+#: src/Jobs/Steps/RewriteData.php:109
+#, php-format
+msgid "Updating URLs and paths: %d%%"
+msgstr ""
+
+#. translators: %s: number of stored values.
+#: src/Jobs/Steps/RewriteData.php:123
+#, php-format
+msgid "%s stored value was already damaged serialized data and was left unchanged."
+msgid_plural "%s stored values were already damaged serialized data and were left unchanged."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of rows.
+#: src/Jobs/Steps/RewriteData.php:134
+#, php-format
+msgid "Updated %s row for this site’s URL and folders."
+msgid_plural "Updated %s rows for this site’s URL and folders."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files found.
+#: src/Jobs/Steps/ScanFiles.php:71
+#, php-format
+msgid "Listing files: %s found so far"
+msgstr ""
+
+#. translators: 1: number of files, 2: their size, such as 53.0 MB.
+#: src/Jobs/Steps/ScanFiles.php:84
+#, php-format
+msgid "Found %1$s file (%2$s)."
+msgid_plural "Found %1$s files (%2$s)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of tables, 2: backup table prefix, such as zlb_1a2b3c_.
+#: src/Jobs/Steps/SwapTables.php:73
+#, php-format
+msgid "Swapped %1$d table in. The previous database is kept as %2$s* for rollback, with the replaced files."
+msgid_plural "Swapped %1$d tables in. The previous database is kept as %2$s* for rollback, with the replaced files."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Jobs/Steps/SwapTables.php:79
+msgid "The imported database is live."
+msgstr ""
+
+#: src/Jobs/Steps/UnpackDatabase.php:62
+msgid "The archive’s database is not where its index says."
+msgstr ""
+
+#. translators: %s: size of the database, such as 12.3 MB.
+#: src/Jobs/Steps/UnpackDatabase.php:85
+#, php-format
+msgid "Unpacked the database (%s)."
+msgstr ""
+
+#. translators: %s: size unpacked so far, such as 12.3 MB.
+#: src/Jobs/Steps/UnpackDatabase.php:93
+#, php-format
+msgid "Unpacking the database: %s"
+msgstr ""
+
+#. translators: %s: archive file name.
+#: src/Jobs/Steps/UploadArchive.php:75
+#, php-format
+msgid "The archive %s cannot be read."
+msgstr ""
+
+#. translators: 1: archive file name, 2: archive size, such as 2.1 GB, 3: largest chunk size, such as 1.0 MB.
+#: src/Jobs/Steps/UploadArchive.php:99
+#, php-format
+msgid "Sending %1$s (%2$s) in chunks of up to %3$s."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: size sent so far, such as 12.3 MB, 3: archive size.
+#: src/Jobs/Steps/UploadArchive.php:121
+#, php-format
+msgid "Sending the archive to %1$s: %2$s of %3$s"
+msgstr ""
+
+#. translators: 1: archive size, such as 53.0 MB, 2: the other site's address.
+#: src/Jobs/Steps/UploadArchive.php:132
+#, php-format
+msgid "Sent %1$s to %2$s."
+msgstr ""
+
+#. translators: 1: the other site's address, 2: what went wrong.
+#: src/Jobs/Steps/UploadArchive.php:170
+#, php-format
+msgid "Could not remove the unfinished upload on %1$s: %2$s"
+msgstr ""
+
+#. translators: %s: archive file name.
+#: src/Jobs/Steps/UploadArchive.php:200
+#, php-format
+msgid "The archive %s changed or could not be read while it was being sent."
+msgstr ""
+
+#. translators: %s: size received so far, such as 12.3 MB.
+#: src/Jobs/Steps/UploadArchive.php:247
+#, php-format
+msgid "The other site has %s; carrying on from there."
+msgstr ""
+
+#: src/Jobs/Steps/UploadArchive.php:256
+msgid "A chunk was damaged on the way; sending it again."
+msgstr ""
+
+#. translators: %s: new chunk size, such as 512 KB.
+#: src/Jobs/Steps/UploadArchive.php:265
+#, php-format
+msgid "The other site (or a proxy in front of it) refused a chunk as too large; sending %s at a time."
+msgstr ""
+
+#: src/Jobs/Steps/UploadArchive.php:288
+msgid "The other site no longer has this upload (it may have expired); starting it again."
+msgstr ""
+
+#: src/Jobs/Steps/UploadArchive.php:349
+msgid "The archive to send is missing. Start the push again."
+msgstr ""
+
+#: src/Jobs/Steps/ValidateArchive.php:59
+msgid "The archive to import cannot be found."
+msgstr ""
+
+#: src/Jobs/Steps/ValidateArchive.php:87
+msgid "The archive has no database."
+msgstr ""
+
+#. translators: 1: size of the site's files, such as 2.1 GB, 2: free disk space.
+#: src/Jobs/Steps/ValidateArchive.php:96
+#, php-format
+msgid "The site’s files need %1$s, but only %2$s of disk space is free here."
+msgstr ""
+
+#. translators: 1: source site address, 2: its database engine and version, such as MySQL 8.0, 3: its WordPress version, 4: this site's address, 5: this site's database engine and version.
+#: src/Jobs/Steps/ValidateArchive.php:126
+#, php-format
+msgid "Archive from %1$s (%2$s, WordPress %3$s) into %4$s (%5$s)."
+msgstr ""
+
+#. translators: 1: number of files, 2: their size, such as 53.0 MB, 3: number of database tables.
+#: src/Jobs/Steps/ValidateArchive.php:138
+#, php-format
+msgid "Archive checked: %1$s file (%2$s) and %3$d tables."
+msgid_plural "Archive checked: %1$s files (%2$s) and %3$d tables."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Jobs/Steps/ValidateArchive.php:157
+msgid "The archive has not been validated for this job."
+msgstr ""
+
+#. translators: 1: the archive's WordPress version, 2: this site's WordPress version.
+#: src/Jobs/Steps/ValidateArchive.php:180
+#, php-format
+msgid "The archive comes from WordPress %1$s, but this site runs %2$s. Update WordPress here soon after the import."
+msgstr ""
+
+#. translators: 1: the source's PHP version, 2: this server's PHP version.
+#: src/Jobs/Steps/ValidateArchive.php:190
+#, php-format
+msgid "The source ran PHP %1$s; this server runs PHP %2$s. Plugins that need newer PHP may stop working."
+msgstr ""
+
+#. translators: %s: comma-separated names of PHP constants, such as WP_MEMORY_LIMIT.
+#: src/Jobs/Steps/ValidateArchive.php:200
+#, php-format
+msgid "The source’s wp-config.php sets %s. wp-config.php is never moved; add any you need to this site’s wp-config.php."
+msgstr ""
+
+#. translators: 1: table name, 2: number of rows imported, 3: number of rows in the archive.
+#: src/Jobs/Steps/VerifyData.php:62
+#, php-format
+msgid "%1$s (%2$d of %3$d row)"
+msgid_plural "%1$s (%2$d of %3$d rows)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: table name.
+#: src/Jobs/Steps/VerifyData.php:76
+#, php-format
+msgid "%s (missing)"
+msgstr ""
+
+#. translators: %s: comma-separated list of tables, each with what is wrong, such as "wp_posts (10 of 12 rows)".
+#: src/Jobs/Steps/VerifyData.php:84
+#, php-format
+msgid "The imported database does not match the archive: %s. Nothing on this site was changed."
+msgstr ""
+
+#. translators: 1: number of rows, 2: number of tables.
+#: src/Jobs/Steps/VerifyData.php:95
+#, php-format
+msgid "Checked %1$s row in %2$d tables: all present."
+msgid_plural "Checked %1$s rows in %2$d tables: all present."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: archive file path.
+#: src/Jobs/Steps/WriteManifest.php:107
+#, php-format
+msgid "Archive: %s"
+msgstr ""
+
+#. translators: 1: archive file name, 2: archive size, such as 53.0 MB.
+#: src/Jobs/Steps/WriteManifest.php:115
+#, php-format
+msgid "Archive ready: %1$s (%2$s)."
+msgstr ""
+
+#: src/Plugin.php:100
+msgid "Zipline could not create its storage folder. Make sure wp-content (or wp-content/uploads) is writable by the web server."
+msgstr ""
+
+#: src/Remote/Auth.php:88
+msgid "The request was larger than this server accepts. Send smaller pieces."
+msgstr ""
+
+#. translators: %s: Zipline version number on the other site.
+#: src/Remote/Client.php:93
+#, php-format
+msgid "The other site runs Zipline %s, which cannot talk to this version. Update Zipline on both sites to the same version."
+msgstr ""
+
+#: src/Remote/Client.php:96
+msgid "The other site runs Zipline (unknown), which cannot talk to this version. Update Zipline on both sites to the same version."
+msgstr ""
+
+#. translators: 1: the other site's host, 2: the address it redirects to.
+#: src/Remote/Client.php:232
+#, php-format
+msgid "%1$s redirects to %2$s. If the site has moved (or now uses https), create a new connection key there and paste it here."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:238
+#, php-format
+msgid "%s redirects to another address. If the site has moved (or now uses https), create a new connection key there and paste it here."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:252
+#, php-format
+msgid "Zipline is not active on %s, or is too old to accept connections. Install or update it there."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:267
+#, php-format
+msgid "The answer from %s was not signed with the connection key. Something between the two sites (a proxy or security plugin) may be changing it."
+msgstr ""
+
+#. translators: 1: the other site's host, 2: HTTP status code.
+#: src/Remote/Client.php:278
+#, php-format
+msgid "%1$s answered with HTTP %2$d instead of Zipline. A firewall, password protection, a security plugin or maintenance mode may be blocking it."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:302
+#, php-format
+msgid "%s no longer accepts connections: its connection key was revoked. Create a new key on its Connections screen and add it here again."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:306
+#, php-format
+msgid "%s has a new connection key. Copy it from its Connections screen and add it here again."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:310
+#, php-format
+msgid "The connection key for %s has expired. Create a new one on its Connections screen and add it here again."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:314
+#, php-format
+msgid "%s did not accept this site’s signature. Add its current connection key here again."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:318
+#, php-format
+msgid "The clocks of this computer and %s differ by more than five minutes. Check the date and time on both."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:323
+#, php-format
+msgid "%s refuses this address for a while after too many failed attempts."
+msgstr ""
+
+#. translators: 1: the other site's host, 2: number of seconds.
+#: src/Remote/Client.php:327
+#, php-format
+msgid "%1$s refuses this address for a while after too many failed attempts. Try again in %2$d s."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:331
+#, php-format
+msgid "%s asks this site to slow down."
+msgstr ""
+
+#. translators: %s: the other site's host.
+#: src/Remote/Client.php:335
+#, php-format
+msgid "%s refused a request as too large."
+msgstr ""
+
+#. translators: 1: the other site's host, 2: what went wrong, from the WordPress HTTP API.
+#: src/Remote/Client.php:385
+#, php-format
+msgid "Could not reach %1$s: %2$s."
+msgstr ""
+
+#: src/Remote/ConnectionKey.php:66
+msgid "The connection key has an invalid site address."
+msgstr ""
+
+#: src/Remote/ConnectionKey.php:70
+msgid "The connection key has an invalid id."
+msgstr ""
+
+#: src/Remote/ConnectionKey.php:76
+msgid "The connection key has an invalid secret."
+msgstr ""
+
+#: src/Remote/ConnectionKey.php:108
+msgid "This is not a Zipline connection key. Copy the whole key from the other site’s Connections screen."
+msgstr ""
+
+#: src/Remote/ConnectionKey.php:115
+msgid "The connection key is incomplete. Copy the whole key again."
+msgstr ""
+
+#: src/Remote/ReplayCache.php:59
+msgid "This site cannot write to its Zipline storage folder."
+msgstr ""
+
+#: src/Remote/Signer.php:192
+msgid "Signed requests cannot carry lists in the query."
+msgstr ""
+
+#: src/Remote/Verifier.php:89
+msgid "Too many failed attempts from this address. Try again later."
+msgstr ""
+
+#: src/Remote/Verifier.php:96
+msgid "This site does not accept connections: create a connection key on its Zipline Connections screen first."
+msgstr ""
+
+#: src/Remote/Verifier.php:109
+msgid "Too many requests. Slow down and try again shortly."
+msgstr ""
+
+#: src/Remote/Verifier.php:114
+msgid "This request was already received once. Sign every request afresh."
+msgstr ""
+
+#: src/Remote/Verifier.php:134
+msgid "This site’s connection key has been replaced or revoked. Paste its current key on the other site."
+msgstr ""
+
+#: src/Remote/Verifier.php:138
+msgid "This site’s connection key has expired. Create a new one on its Connections screen."
+msgstr ""
+
+#: src/Remote/Verifier.php:144
+msgid "The two sites’ clocks differ by more than five minutes. Check the date and time on both computers."
+msgstr ""
+
+#: src/Remote/Verifier.php:151
+msgid "The request body was changed or cut short on the way."
+msgstr ""
+
+#: src/Remote/Verifier.php:157
+msgid "The request signature does not match this site’s connection key."
+msgstr ""
+
+#: src/Remote/Verifier.php:190
+msgid "This request is not signed with a Zipline connection key."
+msgstr ""
+
+#. translators: %s: database table name.
+#: src/Replace/TableReplacer.php:351
+#, php-format
+msgid "%s has no primary key, so URLs in it were not updated."
+msgstr ""
+
+#: src/Rest/ArchivesController.php:97
+msgid "Seconds the link works for."
+msgstr ""
+
+#: src/Rest/ArchivesController.php:118
+msgid "Expiry of a signed link (Unix time)."
+msgstr ""
+
+#: src/Rest/ArchivesController.php:122
+msgid "Signature of a signed link."
+msgstr ""
+
+#: src/Rest/ArchivesController.php:169
+msgid "This download link is not valid. It may have expired: ask for a new one in Zipline."
+msgstr ""
+
+#. translators: %s: job ID.
+#: src/Rest/ArchivesController.php:230
+#: src/Support/ArchiveInUseException.php:29
+#, php-format
+msgid "Job %s is using this archive. Let it finish, or cancel it, first."
+msgstr ""
+
+#: src/Rest/ArchivesController.php:236
+msgid "The archive could not be deleted. Check the storage folder’s permissions."
+msgstr ""
+
+#: src/Rest/ArchivesController.php:297
+#: src/Rest/RemoteController.php:400
+msgid "The archive cannot be read."
+msgstr ""
+
+#: src/Rest/ArchivesController.php:397
+#: src/Rest/JobsController.php:808
+#: src/Rest/RemoteController.php:494
+msgid "That archive is not in Zipline’s storage folder."
+msgstr ""
+
+#: src/Rest/ArchivesController.php:406
+msgid "Sorry, you are not allowed to manage Zipline archives."
+msgstr ""
+
+#: src/Rest/BackupsController.php:79
+msgid "Sorry, you are not allowed to manage Zipline backups."
+msgstr ""
+
+#: src/Rest/BackupsController.php:107
+msgid "There is no such backup."
+msgstr ""
+
+#: src/Rest/BackupsController.php:111
+msgid "A job is in progress. Let it finish before deleting backups."
+msgstr ""
+
+#: src/Rest/ConnectionKeyController.php:56
+msgid "Seconds until the key stops working; 0 for never."
+msgstr ""
+
+#: src/Rest/ConnectionKeyController.php:82
+#: src/Rest/ConnectionsController.php:110
+msgid "Sorry, you are not allowed to manage Zipline connections."
+msgstr ""
+
+#: src/Rest/ConnectionsController.php:66
+msgid "The connection key copied from the other site."
+msgstr ""
+
+#: src/Rest/ConnectionsController.php:72
+msgid "A name for the connection; the other site’s name when empty."
+msgstr ""
+
+#: src/Rest/ConnectionsController.php:150
+msgid "This is this site’s own key. Paste the key of the other site."
+msgstr ""
+
+#: src/Rest/ConnectionsController.php:249
+msgid "That connection does not exist."
+msgstr ""
+
+#: src/Rest/JobsController.php:113
+msgid "Most jobs to return."
+msgstr ""
+
+#: src/Rest/JobsController.php:127
+msgid "What the job does."
+msgstr ""
+
+#: src/Rest/JobsController.php:133
+msgid "Choices for the job. Which ones apply depends on the type."
+msgstr ""
+
+#: src/Rest/JobsController.php:171
+msgid "Work for at most this long. Shorter slices update progress more often; the server’s own limit still applies."
+msgstr ""
+
+#: src/Rest/JobsController.php:218
+msgid "Most recent log lines to return."
+msgstr ""
+
+#: src/Rest/JobsController.php:288
+msgid "Sorry, you are not allowed to work on this Zipline job."
+msgstr ""
+
+#: src/Rest/JobsController.php:374
+msgid "Only a finished push can be undone."
+msgstr ""
+
+#: src/Rest/JobsController.php:378
+msgid "The connection this push used has been removed. Add the other site again, or undo the import there from its Backups screen."
+msgstr ""
+
+#: src/Rest/JobsController.php:393
+msgid "Only a finished import, pull or push can be undone."
+msgstr ""
+
+#: src/Rest/JobsController.php:437
+#: src/Rest/UploadsController.php:153
+msgid "Zipline cannot create its storage folder. Make sure wp-content is writable."
+msgstr ""
+
+#: src/Rest/JobsController.php:555
+msgid "This job is still in progress. Cancel it before deleting it."
+msgstr ""
+
+#: src/Rest/JobsController.php:609
+msgid "Job ID."
+msgstr ""
+
+#: src/Rest/JobsController.php:618
+msgid "Step in progress; null once all steps are done."
+msgstr ""
+
+#: src/Rest/JobsController.php:627
+msgid "Share of the whole job done."
+msgstr ""
+
+#: src/Rest/JobsController.php:636
+msgid "Set while the current step waits to be tried again after failing: the attempt that failed, the most allowed, and seconds until the next."
+msgstr ""
+
+#: src/Rest/JobsController.php:646
+msgid "Who started the job: this site, or another site over a connection key."
+msgstr ""
+
+#: src/Rest/JobsController.php:650
+msgid "What the job has produced: the archive of an export; the source, warnings and swap state of an import."
+msgstr ""
+
+#: src/Rest/JobsController.php:652
+msgid "Job token. Only in the response that creates the job."
+msgstr ""
+
+#: src/Rest/JobsController.php:677
+msgid "Backup prefix, such as zlb_ab12cd_. Only the newest backup can be rolled back to."
+msgstr ""
+
+#: src/Rest/JobsController.php:679
+msgid "Must be true: the rollback replaces this site’s database and files with the backup."
+msgstr ""
+
+#: src/Rest/JobsController.php:693
+msgid "File name of an archive in Zipline’s storage folder."
+msgstr ""
+
+#: src/Rest/JobsController.php:695
+msgid "Must be true: the import replaces this site’s database and overwrites its files."
+msgstr ""
+
+#: src/Rest/JobsController.php:729
+msgid "The other site, from GET /connections."
+msgstr ""
+
+#: src/Rest/JobsController.php:731
+msgid "Must be true: a push replaces the other site’s database and files; a pull replaces this site’s."
+msgstr ""
+
+#: src/Rest/JobsController.php:733
+msgid "Keep the archive on this site afterwards."
+msgstr ""
+
+#: src/Rest/JobsController.php:769
+msgid "A pull replaces this site’s database and overwrites its files. Confirm it to continue."
+msgstr ""
+
+#: src/Rest/JobsController.php:770
+msgid "A push replaces the other site’s database and overwrites its files. Confirm it to continue."
+msgstr ""
+
+#: src/Rest/JobsController.php:777
+msgid "That connection does not exist. Add the other site on the Connections screen first."
+msgstr ""
+
+#: src/Rest/JobsController.php:802
+msgid "An import replaces this site’s database and overwrites its files. Confirm it to continue."
+msgstr ""
+
+#: src/Rest/JobsController.php:825
+msgid "A rollback replaces this site’s database and files with the backup. Confirm it to continue."
+msgstr ""
+
+#: src/Rest/JobsController.php:852
+msgid "This job does not exist."
+msgstr ""
+
+#: src/Rest/JobsController.php:904
+msgid "Sorry, you are not allowed to manage Zipline jobs."
+msgstr ""
+
+#: src/Rest/RemoteController.php:377
+msgid "This archive is still being written. Wait for the export to finish."
+msgstr ""
+
+#: src/Rest/RemoteController.php:388
+msgid "That part of the archive does not exist."
+msgstr ""
+
+#. translators: %s: job ID.
+#: src/Rest/RemoteController.php:446
+#, php-format
+msgid "Job %s is using this archive."
+msgstr ""
+
+#: src/Rest/RemoteController.php:452
+msgid "The archive could not be deleted."
+msgstr ""
+
+#: src/Rest/SettingsController.php:64
+msgid "Most seconds one request from the admin screen works on a job."
+msgstr ""
+
+#: src/Rest/SettingsController.php:65
+msgid "Largest upload chunk in MB; 0 sizes chunks from the server’s limits."
+msgstr ""
+
+#: src/Rest/SettingsController.php:66
+msgid "Days to keep finished jobs and their logs; 0 keeps them."
+msgstr ""
+
+#: src/Rest/SettingsController.php:67
+msgid "Import backups to keep, newest first; 0 keeps them all."
+msgstr ""
+
+#: src/Rest/SettingsController.php:75
+msgid "Paths every export leaves out unless changed for that export."
+msgstr ""
+
+#: src/Rest/SettingsController.php:108
+msgid "Sorry, you are not allowed to change Zipline’s settings."
+msgstr ""
+
+#: src/Rest/SiteController.php:44
+msgid "Measure the site size again instead of using the cached result."
+msgstr ""
+
+#: src/Rest/SiteController.php:68
+msgid "Sorry, you are not allowed to view Zipline site information."
+msgstr ""
+
+#: src/Rest/SiteController.php:161
+msgid "What may stop or slow a move on this server: errors stop every job, warnings explain what will be slower or not work."
+msgstr ""
+
+#: src/Rest/UploadsController.php:79
+msgid "The archive’s file name."
+msgstr ""
+
+#: src/Rest/UploadsController.php:86
+msgid "The archive’s size in bytes."
+msgstr ""
+
+#: src/Rest/UploadsController.php:111
+msgid "Byte at which this chunk starts."
+msgstr ""
+
+#: src/Rest/UploadsController.php:140
+msgid "Sorry, you are not allowed to upload Zipline archives."
+msgstr ""
+
+#: src/Rest/UploadsController.php:197
+msgid "The chunk arrived empty. It may be larger than this server accepts."
+msgstr ""
+
+#. translators: %s: HTTP header name, such as X-Zipline-Chunk-Sha256.
+#: src/Rest/UploadsController.php:212
+#, php-format
+msgid "Send each chunk with its SHA-256 in the %s header."
+msgstr ""
+
+#. translators: %s: archive file name.
+#: src/Support/Archives.php:102
+#, php-format
+msgid "Cannot delete %s."
+msgstr ""
+
+#. translators: %s: backup name (a table prefix).
+#: src/Support/Backups.php:128
+#, php-format
+msgid "Only the newest backup can be rolled back to; %s is older. Roll back the later import first."
+msgstr ""
+
+#. translators: %s: backup name (a table prefix).
+#: src/Support/Backups.php:136
+#, php-format
+msgid "The database tables of backup %s are gone, so it cannot be restored."
+msgstr ""
+
+#: src/Support/Bytes.php:56
+#: build/zipline-app.js:16
+msgctxt "unit: bytes"
+msgid "B"
+msgstr ""
+
+#: src/Support/Bytes.php:57
+#: build/zipline-app.js:16
+msgctxt "unit: kilobytes"
+msgid "KB"
+msgstr ""
+
+#: src/Support/Bytes.php:58
+#: build/zipline-app.js:16
+#: build/zipline-app.js:457
+msgctxt "unit: megabytes"
+msgid "MB"
+msgstr ""
+
+#: src/Support/Bytes.php:59
+#: build/zipline-app.js:16
+msgctxt "unit: gigabytes"
+msgid "GB"
+msgstr ""
+
+#: src/Support/Bytes.php:60
+#: build/zipline-app.js:16
+msgctxt "unit: terabytes"
+msgid "TB"
+msgstr ""
+
+#. translators: 1: a file size number, 2: its unit, such as MB.
+#: src/Support/Bytes.php:73
+#: build/zipline-app.js:19
+#: build/zipline-app.js:22
+#, php-format,js-format
+msgid "%1$s %2$s"
+msgstr ""
+
+#. translators: %s: a warning about this server.
+#: src/Support/Compatibility.php:104
+#, php-format
+msgid "This server: %s"
+msgstr ""
+
+#: src/Support/Compatibility.php:140
+msgid "This is a multisite network. Zipline 1.0 moves single sites only, so it cannot export, import, push or pull here."
+msgstr ""
+
+#: src/Support/Compatibility.php:144
+msgid "Zipline cannot create its storage folder. Make wp-content (or wp-content/uploads) writable by the web server."
+msgstr ""
+
+#. translators: %s: free disk space, such as 52.4 MB.
+#: src/Support/Compatibility.php:153
+#, php-format
+msgid "Only %s of disk space is free. Free up space before moving a site."
+msgstr ""
+
+#. translators: 1: free disk space, such as 1.2 GB, 2: size of this site, such as 3.4 GB.
+#: src/Support/Compatibility.php:163
+#, php-format
+msgid "Only %1$s of disk space is free, less than this site’s %2$s. An export, or an import of a site this size, may not fit."
+msgstr ""
+
+#: src/Support/Compatibility.php:171
+msgid "PHP’s zlib extension is missing, so archives are stored uncompressed and come out larger. Ask your host to enable it."
+msgstr ""
+
+#. translators: %s: memory limit, such as 64.0 MB.
+#: src/Support/Compatibility.php:180
+#, php-format
+msgid "PHP may use only %s of memory. Zipline works in small pieces, but large sites are faster and safer with 128 MB or more (memory_limit or WP_MAX_MEMORY_LIMIT)."
+msgstr ""
+
+#. translators: %d: number of seconds.
+#: src/Support/Compatibility.php:192
+#, php-format
+msgid "PHP stops requests after %d second and Zipline cannot extend that. It works in shorter pieces, but a very large table or file may not fit; WP-CLI (wp zipline) has no time limit."
+msgid_plural "PHP stops requests after %d seconds and Zipline cannot extend that. It works in shorter pieces, but a very large table or file may not fit; WP-CLI (wp zipline) has no time limit."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Support/Compatibility.php:204
+msgid "WP_HTTP_BLOCK_EXTERNAL blocks outgoing requests, so push and pull cannot reach other sites (unless they are listed in WP_ACCESSIBLE_HOSTS). Export and import still work."
+msgstr ""
+
+#: src/Support/Compatibility.php:208
+msgid "PHP has neither cURL nor OpenSSL, so it cannot open https connections: push and pull to https sites will not work. Export and import still work."
+msgstr ""
+
+#. translators: 1: database product, MySQL or MariaDB, 2: its version on this site, 3: oldest version Zipline is tested with.
+#: src/Support/Compatibility.php:221
+#, php-format
+msgid "This site runs %1$s %2$s. Zipline is tested with %1$s %3$s and newer; moves will likely work, but check the site carefully afterwards."
+msgstr ""
+
+#. translators: 1: version of the SQLite integration on this site, 2: oldest version Zipline is tested with.
+#: src/Support/Compatibility.php:235
+#, php-format
+msgid "This site uses SQLite integration %1$s. Zipline is tested with %2$s and newer; update WordPress Studio (or the SQLite Database Integration plugin) first."
+msgstr ""
+
+#: src/Support/DownloadLinks.php:53
+msgid "The link secret is too short."
+msgstr ""
+
+#: src/Support/Uploads.php:74
+msgid "Only .zipline archives can be uploaded."
+msgstr ""
+
+#: src/Support/Uploads.php:78
+msgid "That file is empty or too large."
+msgstr ""
+
+#: src/Support/Uploads.php:106
+#: src/Support/Uploads.php:165
+msgid "Zipline cannot write to its storage folder."
+msgstr ""
+
+#: src/Support/Uploads.php:146
+msgid "This chunk was damaged on the way (its checksum does not match). Sending it again."
+msgstr ""
+
+#. translators: %s: name of the uploaded file.
+#: src/Support/Uploads.php:154
+#, php-format
+msgid "%s is not a Zipline archive. Export the other site with Zipline and upload that file."
+msgstr ""
+
+#: src/Support/Uploads.php:171
+msgid "Another request is writing this upload. Try again in a moment."
+msgstr ""
+
+#. translators: 1: byte offset where the chunk starts, 2: number of bytes the server already has.
+#: src/Support/Uploads.php:180
+#, php-format
+msgid "This chunk starts at byte %1$d, but the server has %2$d."
+msgstr ""
+
+#: src/Support/Uploads.php:191
+msgid "This chunk does not fit the file."
+msgstr ""
+
+#: src/Support/Uploads.php:200
+msgid "The chunk could not be saved. The disk may be full."
+msgstr ""
+
+#. translators: %s: the reason, an error message.
+#: src/Support/Uploads.php:220
+#, php-format
+msgid "The upload finished, but the file is not a complete Zipline archive: %s"
+msgstr ""
+
+#: src/Support/Uploads.php:231
+msgid "The upload is complete but could not be saved as an archive."
+msgstr ""
+
+#: src/Support/Uploads.php:283
+msgid "This upload does not exist. It may have finished or expired."
+msgstr ""
+
+#: src/Support/Uploads.php:308
+msgid "Invalid upload ID."
+msgstr ""
+
+#. translators: 1: required PHP version, 2: current PHP version.
+#: zipline.php:61
+#, php-format
+msgid "Zipline needs PHP %1$s or newer. This server runs PHP %2$s."
+msgstr ""
+
+#. translators: 1: required WordPress version, 2: current WordPress version.
+#: zipline.php:70
+#, php-format
+msgid "Zipline needs WordPress %1$s or newer. This site runs WordPress %2$s."
+msgstr ""
+
+#: zipline.php:89
+msgid "Zipline 1.0 moves single sites only, and this is a multisite network. It cannot export, import, push or pull here."
+msgstr ""
+
+#: zipline.php:96
+msgid "Zipline cannot be activated"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Close"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Sidebar"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Displays the mobile sidebar."
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Overview"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Your site at a glance, and where to start a move."
+msgstr ""
+
+#: build/zipline-app.js:1
+msgctxt "noun"
+msgid "Export"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Pack this site into a .zipline file you can import anywhere."
+msgstr ""
+
+#: build/zipline-app.js:1
+msgctxt "noun"
+msgid "Import"
+msgstr ""
+
+#: build/zipline-app.js:1
+#: build/zipline-app.js:304
+msgid "Replace this site with one from a .zipline file."
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Push & Pull"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Send this site to another Zipline site, or bring one here."
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Connections"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Link this site with others using a connection key."
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Backups & History"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Past exports and imports, and backups you can roll back to."
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Logs"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Step-by-step records of every job."
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Settings"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgid "Storage, speed and what to leave out by default."
+msgstr ""
+
+#: build/zipline-app.js:1
+msgctxt "navigation group"
+msgid "Migrate"
+msgstr ""
+
+#: build/zipline-app.js:1
+msgctxt "navigation group"
+msgid "Manage"
+msgstr ""
+
+#. translators: 1: Zipline's version number, 2: the author's name.
+#: build/zipline-app.js:4
+#, js-format
+msgid "v%1$s · by %2$s"
+msgstr ""
+
+#: build/zipline-app.js:4
+msgid "Switch to light mode"
+msgstr ""
+
+#: build/zipline-app.js:4
+msgid "Switch to dark mode"
+msgstr ""
+
+#: build/zipline-app.js:4
+msgid "Zipline can’t move sites here yet"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:7
+#, js-format
+msgid "Zipline can’t move sites on %s"
+msgstr ""
+
+#: build/zipline-app.js:7
+msgid "Worth knowing about this server"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:10
+#, js-format
+msgid "Worth knowing about %s"
+msgstr ""
+
+#. translators: %d: an HTTP status code, such as 500.
+#: build/zipline-app.js:13
+#, js-format
+msgid "The request failed with status %d."
+msgstr ""
+
+#: build/zipline-app.js:13
+msgid "Loading"
+msgstr ""
+
+#: build/zipline-app.js:13
+msgctxt "noun"
+msgid "Link"
+msgstr ""
+
+#: build/zipline-app.js:13
+msgid "Get a download link"
+msgstr ""
+
+#: build/zipline-app.js:13
+msgid "Couldn’t make a link"
+msgstr ""
+
+#: build/zipline-app.js:13
+msgid "Download link"
+msgstr ""
+
+#: build/zipline-app.js:13
+#: build/zipline-app.js:178
+msgid "Copied"
+msgstr ""
+
+#: build/zipline-app.js:13
+msgid "Copy link"
+msgstr ""
+
+#: build/zipline-app.js:13
+msgctxt "verb"
+msgid "Copy"
+msgstr ""
+
+#. translators: 1: a time of day, such as 3:45 PM, 2: the archive's file name. Keep the <code> tags and the command inside them.
+#: build/zipline-app.js:16
+#, js-format
+msgid "Works without logging in until %1$s, from any computer: paste it into a browser, or fetch the archive straight onto the new server with <code>wget -c -O %2$s 'link'</code>. Anyone with the link can download the archive, so share it only with people you trust."
+msgstr ""
+
+#. translators: %d: a number of seconds.
+#: build/zipline-app.js:25
+#: build/zipline-app.js:463
+#, js-format
+msgid "%d s"
+msgstr ""
+
+#. translators: 1: minutes, 2: seconds.
+#: build/zipline-app.js:28
+#, js-format
+msgid "%1$d min %2$d s"
+msgstr ""
+
+#. translators: %d: a number of minutes.
+#: build/zipline-app.js:31
+#, js-format
+msgid "%d min"
+msgstr ""
+
+#. translators: 1: hours, 2: minutes.
+#: build/zipline-app.js:34
+#, js-format
+msgid "%1$d h %2$d min"
+msgstr ""
+
+#. translators: %d: a number of hours.
+#: build/zipline-app.js:37
+#, js-format
+msgid "%d h"
+msgstr ""
+
+#: build/zipline-app.js:37
+msgid "less than a minute left"
+msgstr ""
+
+#. translators: %s: a rough duration, such as "4 min" or "1 h 10 min".
+#: build/zipline-app.js:40
+#, js-format
+msgid "about %s left"
+msgstr ""
+
+#. translators: %s: an archive's file name.
+#: build/zipline-app.js:43
+#, js-format
+msgid "Delete %s"
+msgstr ""
+
+#: build/zipline-app.js:43
+msgid "Delete this archive?"
+msgstr ""
+
+#. translators: 1: an archive's file name, 2: its size, such as 336 MB.
+#: build/zipline-app.js:46
+#, js-format
+msgid "%1$s (%2$s) is removed from this server, and download links to it stop working. Copies you downloaded are not affected."
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Couldn’t delete it"
+msgstr ""
+
+#: build/zipline-app.js:46
+#: build/zipline-app.js:97
+#: build/zipline-app.js:136
+#: build/zipline-app.js:160
+#: build/zipline-app.js:445
+msgid "Keep it"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Delete archive"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Check the site"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Find files"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Export the database"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Pack files"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Finish the archive"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Check the archive"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Unpack the database"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Import the database"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Update addresses"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Check the data"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Write files"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Switch to the new database"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Discard the trial import"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Put files back"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Restore the database"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Connect to the other site"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Send the archive"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Import on the other site"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Export the other site"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Download the archive"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Roll back the other site"
+msgstr ""
+
+#: build/zipline-app.js:46
+msgid "Clean up"
+msgstr ""
+
+#. translators: 1: seconds until the next attempt, 2: the next attempt's number, 3: the most attempts allowed.
+#: build/zipline-app.js:49
+#, js-format
+msgid "That step didn’t finish. Trying again in %1$d s, at a slower pace (attempt %2$d of %3$d)."
+msgstr ""
+
+#. translators: 1: the next attempt's number, 2: the most attempts allowed.
+#: build/zipline-app.js:52
+#, js-format
+msgid "That step didn’t finish. Trying again at a slower pace (attempt %1$d of %2$d)…"
+msgstr ""
+
+#: build/zipline-app.js:52
+msgid "Another tab or request is working on this job. Following along until it finishes."
+msgstr ""
+
+#: build/zipline-app.js:52
+msgid "The request working on this job hasn’t saved any progress for over 3 minutes and may be stuck. Zipline takes over as soon as the server ends it. If this lasts, ask your host to restart PHP."
+msgstr ""
+
+#: build/zipline-app.js:52
+msgid "The last request didn’t get through. Trying again shortly…"
+msgstr ""
+
+#: build/zipline-app.js:52
+msgid "Zipline lost contact with the server. Nothing is lost: the job continues from where it stopped."
+msgstr ""
+
+#: build/zipline-app.js:52
+#: build/zipline-app.js:103
+msgctxt "status"
+msgid "Starting"
+msgstr ""
+
+#: build/zipline-app.js:52
+#: build/zipline-app.js:103
+msgctxt "status"
+msgid "In progress"
+msgstr ""
+
+#: build/zipline-app.js:52
+#: build/zipline-app.js:103
+msgctxt "status"
+msgid "Done"
+msgstr ""
+
+#: build/zipline-app.js:52
+#: build/zipline-app.js:103
+msgctxt "status"
+msgid "Failed"
+msgstr ""
+
+#: build/zipline-app.js:52
+#: build/zipline-app.js:103
+msgctxt "status"
+msgid "Cancelled"
+msgstr ""
+
+#: build/zipline-app.js:52
+msgctxt "verb"
+msgid "Cancel"
+msgstr ""
+
+#: build/zipline-app.js:52
+msgid "Getting ready…"
+msgstr ""
+
+#. translators: %s: a percentage number, such as 42.
+#: build/zipline-app.js:55
+#: build/zipline-app.js:208
+#, js-format
+msgid "%s%%"
+msgstr ""
+
+#. translators: 1, 2: two short facts shown side by side, such as a size and a time. Keep the separator or use your language’s.
+#: build/zipline-app.js:58
+#: build/zipline-app.js:190
+#: build/zipline-app.js:229
+#: build/zipline-app.js:238
+#: build/zipline-app.js:460
+#, js-format
+msgid "%1$s · %2$s"
+msgstr ""
+
+#: build/zipline-app.js:58
+msgid "Overall progress"
+msgstr ""
+
+#: build/zipline-app.js:58
+msgctxt "verb"
+msgid "Continue"
+msgstr ""
+
+#: build/zipline-app.js:58
+msgid "Cancelling…"
+msgstr ""
+
+#: build/zipline-app.js:58
+msgid "Cancel this job?"
+msgstr ""
+
+#: build/zipline-app.js:58
+msgid "Keep going"
+msgstr ""
+
+#: build/zipline-app.js:58
+msgid "Done:"
+msgstr ""
+
+#: build/zipline-app.js:58
+msgid "Failed:"
+msgstr ""
+
+#: build/zipline-app.js:58
+msgid "Not started:"
+msgstr ""
+
+#: build/zipline-app.js:58
+msgid "Activity"
+msgstr ""
+
+#. translators: %s: a number of warnings.
+#: build/zipline-app.js:61
+#, js-format
+msgid "%s warning so far"
+msgid_plural "%s warnings so far"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:61
+msgid "What Zipline has done so far"
+msgstr ""
+
+#: build/zipline-app.js:61
+msgid "Nothing yet."
+msgstr ""
+
+#: build/zipline-app.js:61
+msgid "Zipline can’t follow this rollback"
+msgstr ""
+
+#: build/zipline-app.js:61
+#: build/zipline-app.js:64
+#: build/zipline-app.js:256
+#: build/zipline-app.js:265
+#: build/zipline-app.js:373
+#: build/zipline-app.js:436
+msgid "Log in"
+msgstr ""
+
+#: build/zipline-app.js:61
+msgid "Import undone"
+msgstr ""
+
+#. translators: 1: number of files put back, 2: number of files removed.
+#: build/zipline-app.js:64
+#, js-format
+msgid "This site is back to how it was before the import: %1$s file put back, %2$s removed, and its previous database restored. Log in with this site’s own accounts."
+msgid_plural "This site is back to how it was before the import: %1$s files put back, %2$s removed, and its previous database restored. Log in with this site’s own accounts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:64
+#: build/zipline-app.js:265
+msgid "Back to import"
+msgstr ""
+
+#: build/zipline-app.js:64
+msgid "The previous database is live again"
+msgstr ""
+
+#: build/zipline-app.js:64
+msgid "Its own users are back, so this tab may show you as logged out. Keep it open while Zipline finishes."
+msgstr ""
+
+#: build/zipline-app.js:64
+msgid "The rollback stopped"
+msgstr ""
+
+#: build/zipline-app.js:64
+msgid "The backup is still there, and running the rollback again carries on safely from where it stopped. You can also run <code>wp zipline rollback</code>."
+msgstr ""
+
+#: build/zipline-app.js:64
+#: build/zipline-app.js:109
+#: build/zipline-app.js:184
+#: build/zipline-app.js:196
+#: build/zipline-app.js:217
+#: build/zipline-app.js:277
+#: build/zipline-app.js:289
+#: build/zipline-app.js:304
+#: build/zipline-app.js:448
+msgid "Try again"
+msgstr ""
+
+#: build/zipline-app.js:64
+msgid "Undoing the import"
+msgstr ""
+
+#. translators: %s: the backup's table name prefix, such as zlb_ab12cd_.
+#: build/zipline-app.js:67
+#, js-format
+msgid "Backup tables %s"
+msgstr ""
+
+#: build/zipline-app.js:67
+msgid "Before importing an archive"
+msgstr ""
+
+#. translators: %s: the host name of the imported site, such as example.com.
+#: build/zipline-app.js:70
+#, js-format
+msgid "Before importing %s"
+msgstr ""
+
+#. translators: 1, 2, 3: three short facts shown side by side, such as a time, a count and a job ID. Keep the separators or use your language’s.
+#: build/zipline-app.js:73
+#: build/zipline-app.js:277
+#, js-format
+msgid "%1$s · %2$s · %3$s"
+msgstr ""
+
+#. translators: %s: a number of database tables.
+#: build/zipline-app.js:76
+#: build/zipline-app.js:232
+#, js-format
+msgid "%s table"
+msgid_plural "%s tables"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files the import replaced, 2: their size, such as 2 MB, 3: number of files the import added.
+#: build/zipline-app.js:79
+#, js-format
+msgid "%1$s file replaced (%2$s), %3$s added"
+msgid_plural "%1$s files replaced (%2$s), %3$s added"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:79
+msgid "database only"
+msgstr ""
+
+#. translators: 1: the host name of the imported site, such as example.com, 2: number of files the import replaced, 3: number of files it added.
+#: build/zipline-app.js:82
+#, js-format
+msgid "Zipline restores this site’s database from before importing %1$s, puts back the %2$s file the import replaced and removes the %3$s it added. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards."
+msgid_plural "Zipline restores this site’s database from before importing %1$s, puts back the %2$s files the import replaced and removes the %3$s it added. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the host name of the imported site, such as example.com.
+#: build/zipline-app.js:85
+#, js-format
+msgid "Zipline restores this site’s database from before importing %s; files stay as they are, since this import kept no copies of them. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards."
+msgstr ""
+
+#. translators: 1: number of files the import replaced, 2: number of files it added.
+#: build/zipline-app.js:88
+#, js-format
+msgid "Zipline restores this site’s database from before importing an archive, puts back the %1$s file the import replaced and removes the %2$s it added. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards."
+msgid_plural "Zipline restores this site’s database from before importing an archive, puts back the %1$s files the import replaced and removes the %2$s it added. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:88
+msgid "Zipline restores this site’s database from before importing an archive; files stay as they are, since this import kept no copies of them. Anything changed on the site since is lost, and you log in with this site’s own accounts afterwards."
+msgstr ""
+
+#. translators: 1: number of database tables, 2: size of the kept files, such as 2 MB.
+#: build/zipline-app.js:91
+#, js-format
+msgid "Its %1$s database table and %2$s of kept files are removed, and the import it belongs to can no longer be undone."
+msgid_plural "Its %1$s database tables and %2$s of kept files are removed, and the import it belongs to can no longer be undone."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a number of database tables.
+#: build/zipline-app.js:94
+#, js-format
+msgid "Its %s database table is removed, and the import it belongs to can no longer be undone."
+msgid_plural "Its %s database tables are removed, and the import it belongs to can no longer be undone."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:94
+msgid "An export is in progress; roll back once it has finished."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "An import is in progress; roll back once it has finished."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "A check is in progress; roll back once it has finished."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "A rollback is in progress; roll back once it has finished."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "A push is in progress; roll back once it has finished."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "A pull is in progress; roll back once it has finished."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "An undo of a push is in progress; roll back once it has finished."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "Back to backups"
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "Backups"
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "Each import keeps the database and the files it replaced, so you can undo it. Only the newest can be rolled back to."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "No backups"
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "Every import keeps one here, ready to undo it."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "Newest"
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "No record: these tables can be deleted, not restored."
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "Roll back"
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "Roll back this import?"
+msgstr ""
+
+#: build/zipline-app.js:94
+msgid "Keep things as they are"
+msgstr ""
+
+#. translators: %s: the backup's table name prefix, such as zlb_ab12cd_.
+#: build/zipline-app.js:97
+#, js-format
+msgid "Delete backup %s"
+msgstr ""
+
+#: build/zipline-app.js:97
+msgid "Delete this backup?"
+msgstr ""
+
+#: build/zipline-app.js:97
+msgid "Delete backup"
+msgstr ""
+
+#: build/zipline-app.js:97
+msgid "That didn’t work"
+msgstr ""
+
+#: build/zipline-app.js:97
+#: build/zipline-app.js:457
+msgid "Archives"
+msgstr ""
+
+#: build/zipline-app.js:97
+msgid "Exports made here and archives uploaded for import. They stay until you delete them."
+msgstr ""
+
+#: build/zipline-app.js:97
+msgid "No archives"
+msgstr ""
+
+#: build/zipline-app.js:97
+msgid "Exports and uploads show up here."
+msgstr ""
+
+#. translators: 1: the archive's size, such as 336 MB, 2: when it was exported, such as "3 minutes ago".
+#: build/zipline-app.js:100
+#: build/zipline-app.js:202
+#, js-format
+msgid "%1$s · exported %2$s"
+msgstr ""
+
+#. translators: 1: the archive's size, such as 336 MB, 2: when it was uploaded, such as "3 minutes ago".
+#: build/zipline-app.js:103
+#: build/zipline-app.js:205
+#, js-format
+msgid "%1$s · uploaded %2$s"
+msgstr ""
+
+#: build/zipline-app.js:103
+#: build/zipline-app.js:289
+msgctxt "verb"
+msgid "Download"
+msgstr ""
+
+#: build/zipline-app.js:103
+#: build/zipline-app.js:277
+msgctxt "job type"
+msgid "Export"
+msgstr ""
+
+#: build/zipline-app.js:103
+#: build/zipline-app.js:277
+msgctxt "job type"
+msgid "Import"
+msgstr ""
+
+#: build/zipline-app.js:103
+#: build/zipline-app.js:277
+msgctxt "job type"
+msgid "Check"
+msgstr ""
+
+#: build/zipline-app.js:103
+#: build/zipline-app.js:277
+msgctxt "job type"
+msgid "Rollback"
+msgstr ""
+
+#: build/zipline-app.js:103
+#: build/zipline-app.js:277
+msgctxt "job type"
+msgid "Push"
+msgstr ""
+
+#: build/zipline-app.js:103
+#: build/zipline-app.js:277
+msgctxt "job type"
+msgid "Pull"
+msgstr ""
+
+#: build/zipline-app.js:103
+#: build/zipline-app.js:277
+msgctxt "job type"
+msgid "Undo push"
+msgstr ""
+
+#: build/zipline-app.js:103
+msgid "History"
+msgstr ""
+
+#: build/zipline-app.js:103
+msgid "Every export, import, push, pull and rollback, newest first, including those another site started here over a connection. Finished jobs are cleared after the time set in Settings."
+msgstr ""
+
+#: build/zipline-app.js:103
+msgid "Nothing yet"
+msgstr ""
+
+#: build/zipline-app.js:103
+msgid "Exports, imports, pushes, pulls and rollbacks show up here."
+msgstr ""
+
+#: build/zipline-app.js:103
+#: build/zipline-app.js:277
+msgid "Job"
+msgstr ""
+
+#: build/zipline-app.js:103
+msgid "Status"
+msgstr ""
+
+#: build/zipline-app.js:103
+msgctxt "table column: when a job started"
+msgid "Started"
+msgstr ""
+
+#: build/zipline-app.js:103
+msgctxt "table column: how long a job took"
+msgid "Took"
+msgstr ""
+
+#: build/zipline-app.js:103
+msgid "Last message"
+msgstr ""
+
+#: build/zipline-app.js:103
+msgid "Actions"
+msgstr ""
+
+#: build/zipline-app.js:103
+msgid "From another site"
+msgstr ""
+
+#. translators: %s: a job's ID, such as export-20261220-1a2b3c.
+#: build/zipline-app.js:106
+#, js-format
+msgid "Log of %s"
+msgstr ""
+
+#. translators: %s: a job's ID, such as export-20261220-1a2b3c.
+#: build/zipline-app.js:109
+#, js-format
+msgid "Delete %s from the history"
+msgstr ""
+
+#: build/zipline-app.js:109
+msgid "Couldn’t load this"
+msgstr ""
+
+#. translators: %s: the screen's name, such as Export.
+#: build/zipline-app.js:112
+#, js-format
+msgid "%s is on its way"
+msgstr ""
+
+#. translators: %s: a task number in the plan, such as M2.7.
+#: build/zipline-app.js:115
+#, js-format
+msgid "This screen is built in task %s of the Zipline plan."
+msgstr ""
+
+#: build/zipline-app.js:115
+msgid "Sites you can push to and pull from"
+msgstr ""
+
+#: build/zipline-app.js:115
+msgid "Each one was added with that site’s connection key."
+msgstr ""
+
+#: build/zipline-app.js:115
+msgid "Couldn’t load the connections"
+msgstr ""
+
+#: build/zipline-app.js:115
+msgid "No sites yet"
+msgstr ""
+
+#: build/zipline-app.js:115
+msgid "Create a key on the other site’s Connections screen, then add it below."
+msgstr ""
+
+#. translators: %s: a relative time, such as "3 minutes ago".
+#: build/zipline-app.js:118
+#, js-format
+msgid "Last checked %s"
+msgstr ""
+
+#: build/zipline-app.js:118
+msgid "Not checked yet"
+msgstr ""
+
+#. translators: %s: a WordPress version number.
+#: build/zipline-app.js:121
+#: build/zipline-app.js:250
+#: build/zipline-app.js:367
+#: build/zipline-app.js:370
+#, js-format
+msgid "WordPress %s"
+msgstr ""
+
+#. translators: %s: a PHP version number.
+#: build/zipline-app.js:124
+#: build/zipline-app.js:253
+#, js-format
+msgid "PHP %s"
+msgstr ""
+
+#. translators: %s: a relative time, such as "in 3 days".
+#: build/zipline-app.js:127
+#, js-format
+msgid "key expires %s"
+msgstr ""
+
+#. translators: %s: a Zipline version number.
+#: build/zipline-app.js:130
+#, js-format
+msgid "Zipline %s"
+msgstr ""
+
+#: build/zipline-app.js:130
+#: build/zipline-app.js:337
+msgid "Not encrypted"
+msgstr ""
+
+#: build/zipline-app.js:130
+msgid "Push here"
+msgstr ""
+
+#: build/zipline-app.js:130
+msgid "Pull from here"
+msgstr ""
+
+#: build/zipline-app.js:130
+msgctxt "verb"
+msgid "Check"
+msgstr ""
+
+#: build/zipline-app.js:130
+#: build/zipline-app.js:136
+msgid "Remove"
+msgstr ""
+
+#. translators: %s: the connected site's name.
+#: build/zipline-app.js:133
+#, js-format
+msgid "Remove %s?"
+msgstr ""
+
+#. translators: %s: the connected site's host name, such as example.com.
+#: build/zipline-app.js:136
+#, js-format
+msgid "This site forgets the key, so it can no longer push to or pull from %s. The other site isn’t changed: to stop every site from connecting, revoke the key there."
+msgstr ""
+
+#: build/zipline-app.js:136
+msgid "Connected"
+msgstr ""
+
+#. translators: 1: the other site's name, 2: its database, such as MySQL 8.0.
+#: build/zipline-app.js:139
+#, js-format
+msgid "%1$s answered with a valid signature and runs %2$s."
+msgstr ""
+
+#. translators: %s: the other site's name.
+#: build/zipline-app.js:142
+#, js-format
+msgid "%s answered with a valid signature."
+msgstr ""
+
+#. translators: %s: an amount of disk space, such as 12 GB.
+#: build/zipline-app.js:145
+#, js-format
+msgid "%s of disk space is free there."
+msgstr ""
+
+#. translators: %s: a number of minutes.
+#: build/zipline-app.js:148
+#, js-format
+msgid "Its clock is %s minute ahead of this one. Zipline allows for it, but check the time settings on both."
+msgid_plural "Its clock is %s minutes ahead of this one. Zipline allows for it, but check the time settings on both."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a number of minutes.
+#: build/zipline-app.js:151
+#, js-format
+msgid "Its clock is %s minute behind this one. Zipline allows for it, but check the time settings on both."
+msgid_plural "Its clock is %s minutes behind this one. Zipline allows for it, but check the time settings on both."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:151
+msgid "It is busy with an export right now; wait for it to finish before pushing or pulling."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "It is busy with an import right now; wait for it to finish before pushing or pulling."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "It is busy with a check right now; wait for it to finish before pushing or pulling."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "It is busy with a rollback right now; wait for it to finish before pushing or pulling."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "It is busy with a push right now; wait for it to finish before pushing or pulling."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "It is busy with a pull right now; wait for it to finish before pushing or pulling."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "It is busy undoing a push right now; wait for it to finish before pushing or pulling."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "It is busy with another job right now; wait for it to finish before pushing or pulling."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "Couldn’t connect"
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "You can still move the site with a file: on the site you’re moving, <export>export it</export> and download the archive; then on the other site, <import>import</import> that file."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "Add a site"
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "Paste the key from the other site’s Connections screen. Zipline checks it with that site before saving it."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "Connection key"
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "Keep it private: whoever has it can replace that site."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "A Zipline key starts with zipline1_. Copy the whole key again."
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "Name (optional)"
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "Live site"
+msgstr ""
+
+#: build/zipline-app.js:151
+#: build/zipline-app.js:367
+msgid "Checking…"
+msgstr ""
+
+#: build/zipline-app.js:151
+msgid "Check and add"
+msgstr ""
+
+#. translators: %s: the connected site's name.
+#: build/zipline-app.js:154
+#, js-format
+msgid "Added %s"
+msgstr ""
+
+#. translators: 1: the other site's host name, such as example.com, 2: its database, such as MySQL 8.0.
+#: build/zipline-app.js:157
+#, js-format
+msgid "%1$s runs %2$s. You can push to it or pull from it now."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:160
+#, js-format
+msgid "%s. You can push to it or pull from it now."
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "The connection isn’t encrypted (http). Requests are signed so nobody can change them, but the site’s data could be read on the way. Use https on live sites."
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Never expires"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Expires in 1 hour"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Expires in 1 day"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Expires in 7 days"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Expires in 30 days"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "This site’s key"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Lets another site push to this one or pull from it."
+msgstr ""
+
+#: build/zipline-app.js:160
+msgctxt "key status"
+msgid "Active"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgctxt "key status"
+msgid "Expired"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgctxt "key status"
+msgid "No key"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "For safety it was shown only once; to connect another site, create a new key (the old one then stops working)."
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "No other site can connect to this one. Create a key on the site you want to push to or pull from, usually the live one."
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "New key"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Key"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Create a new key"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Replace this site’s key?"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Sites using the current key can no longer connect until you add the new key there."
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Keep the current key"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Revoke"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Revoke this site’s key?"
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "No other site can push to or pull from this one until you create a new key. A push or pull in progress stops."
+msgstr ""
+
+#: build/zipline-app.js:160
+msgid "Create a key"
+msgstr ""
+
+#. translators: 1: the key's ID, 2: a relative time, such as "3 days ago", 3: a relative time, such as "yesterday".
+#: build/zipline-app.js:163
+#, js-format
+msgid "Key %1$s, created %2$s, expired %3$s."
+msgstr ""
+
+#. translators: 1: the key's ID, 2: a relative time, such as "3 days ago", 3: a relative time, such as "in 30 days".
+#: build/zipline-app.js:166
+#, js-format
+msgid "Key %1$s, created %2$s, expires %3$s."
+msgstr ""
+
+#. translators: 1: the key's ID, 2: a relative time, such as "3 days ago".
+#: build/zipline-app.js:169
+#, js-format
+msgid "Key %1$s, created %2$s, never expires."
+msgstr ""
+
+#. translators: 1: the key's ID, 2: a relative time, such as "yesterday".
+#: build/zipline-app.js:172
+#, js-format
+msgid "Key %1$s, created earlier, expired %2$s."
+msgstr ""
+
+#. translators: 1: the key's ID, 2: a relative time, such as "in 30 days".
+#: build/zipline-app.js:175
+#, js-format
+msgid "Key %1$s, created earlier, expires %2$s."
+msgstr ""
+
+#. translators: %s: the key's ID.
+#: build/zipline-app.js:178
+#, js-format
+msgid "Key %s, created earlier, never expires."
+msgstr ""
+
+#: build/zipline-app.js:178
+msgid "Copy this key now"
+msgstr ""
+
+#: build/zipline-app.js:178
+msgid "Copy key"
+msgstr ""
+
+#: build/zipline-app.js:178
+msgid "Copy"
+msgstr ""
+
+#: build/zipline-app.js:178
+msgid "Paste it on the other site’s Connections screen. It’s shown only this once. Whoever has it can replace this site, so don’t share it anywhere else."
+msgstr ""
+
+#. translators: %s: a relative time, such as "in 30 days".
+#: build/zipline-app.js:181
+#, js-format
+msgid "It stops working %s."
+msgstr ""
+
+#: build/zipline-app.js:181
+msgid "How connecting works"
+msgstr ""
+
+#: build/zipline-app.js:181
+msgid "On the live site, create a key here."
+msgstr ""
+
+#: build/zipline-app.js:181
+msgid "The live site can be reached from anywhere, so it receives pushes and serves pulls."
+msgstr ""
+
+#: build/zipline-app.js:181
+msgid "On your local site, add that key."
+msgstr ""
+
+#: build/zipline-app.js:181
+msgid "A local site (such as WordPress Studio) always starts the move, so it needs no key of its own."
+msgstr ""
+
+#: build/zipline-app.js:181
+msgid "Push or pull from the local site."
+msgstr ""
+
+#: build/zipline-app.js:181
+msgid "Every request is signed with the key, and each answer is checked, so nothing can be changed or replayed on the way."
+msgstr ""
+
+#: build/zipline-app.js:181
+msgid "Media library"
+msgstr ""
+
+#. translators: %s: size of the media library, such as 336 MB.
+#: build/zipline-app.js:184
+#, js-format
+msgid "Images and files in wp-content/uploads (%s)."
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Images and files in wp-content/uploads."
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Inactive plugins"
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Plugins that are installed but switched off."
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Inactive themes"
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Every theme except the active one and its parent."
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Spam and trashed comments"
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Comments marked as spam or moved to the bin."
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Post revisions"
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Earlier saved versions of posts and pages."
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Cached data"
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Transients that plugins rebuild on their own. The import clears them anyway."
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Couldn’t load the export screen"
+msgstr ""
+
+#: build/zipline-app.js:184
+#: build/zipline-app.js:310
+msgid "What to include"
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "The database always travels whole, as standard SQL. Leave out what the new site doesn’t need to make the archive smaller."
+msgstr ""
+
+#: build/zipline-app.js:184
+#: build/zipline-app.js:313
+msgid "Also leave out"
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "One per line. A folder ends with a slash and starts at the site root; a file name such as *.mp4 matches anywhere. It starts with the defaults from <a>Settings</a>."
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "Export this site"
+msgstr ""
+
+#: build/zipline-app.js:184
+msgid "To pack"
+msgstr ""
+
+#. translators: %s: a size, such as 336 MB.
+#: build/zipline-app.js:187
+#, js-format
+msgid "at least %s"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Before compression. Images and video barely shrink; code and the database shrink a lot."
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "The archive imports into any Zipline site, whether it runs MySQL, MariaDB or SQLite."
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "An import is in progress"
+msgstr ""
+
+#: build/zipline-app.js:187
+#: build/zipline-app.js:199
+msgid "Another job is in progress"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Wait for it to finish, or cancel it, before exporting."
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "The export didn’t start"
+msgstr ""
+
+#: build/zipline-app.js:187
+#: build/zipline-app.js:247
+#: build/zipline-app.js:331
+msgid "Starting…"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Start export"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Each host has its own database details and keys. Zipline notes the extra settings it finds, so you can copy any you need."
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Studio’s SQLite database and loader"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "The data travels as standard SQL instead, so the site can land on MySQL or MariaDB."
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Database drop-ins"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Host-specific files such as object-cache.php stay with this host."
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Caches, logs and other backups"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Page caches, debug logs, version control and other backup plugins’ archives."
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Zipline itself"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "The site you import into keeps its own copy of Zipline and its storage."
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Never included"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "These belong to this server, not to the site, so they always stay behind."
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Recent exports"
+msgstr ""
+
+#: build/zipline-app.js:187
+msgid "Archives made on this site."
+msgstr ""
+
+#. translators: %s: an archive's file name.
+#: build/zipline-app.js:193
+#, js-format
+msgid "Download %s"
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "Zipline can’t follow this export"
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "Back to export options"
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "Your archive is ready"
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "Install Zipline on the new site, open Import and upload this file. It replaces that site with this one."
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "Download archive"
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "New export"
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "The export stopped"
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "Zipline removed the unfinished archive. The activity list has the details."
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "Export cancelled"
+msgstr ""
+
+#: build/zipline-app.js:193
+msgid "The unfinished archive was removed."
+msgstr ""
+
+#. translators: %s: the site's name, or its host name such as example.com.
+#: build/zipline-app.js:196
+#, js-format
+msgid "Exporting %s"
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Cancel export"
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Cancel the export?"
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "The unfinished archive is deleted. This site is not affected."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "The chunk timed out."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "The upload ended without an archive. Try again."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Wait for the running export to finish before importing."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Wait for the running import to finish before importing."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Wait for the running check to finish before importing."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Wait for the running rollback to finish before importing."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Wait for the running push to finish before importing."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Wait for the running pull to finish before importing."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Wait for the running undo of a push to finish before importing."
+msgstr ""
+
+#: build/zipline-app.js:196
+msgid "Couldn’t load the import screen"
+msgstr ""
+
+#. translators: %s: the chosen file's name.
+#: build/zipline-app.js:199
+#, js-format
+msgid "%s isn’t a .zipline archive. Export the other site with Zipline first."
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "An export is in progress"
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "You can upload an archive now, and import it once that job finishes."
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "Upload an archive"
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "A .zipline file exported from another site. Large files are sent in small pieces, and an interrupted upload picks up where it stopped when you choose the same file again."
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "Choose a .zipline file to upload"
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "Drop a .zipline file here, or click to choose one"
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "Any size. Nothing changes until you review and confirm."
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "Archives on this site"
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "Exports made here and archives uploaded before."
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "No archives yet"
+msgstr ""
+
+#: build/zipline-app.js:199
+msgid "Upload one, or export this site first."
+msgstr ""
+
+#: build/zipline-app.js:205
+msgctxt "verb"
+msgid "Review"
+msgstr ""
+
+#: build/zipline-app.js:205
+msgid "Uploading"
+msgstr ""
+
+#: build/zipline-app.js:205
+msgctxt "status"
+msgid "Stopped"
+msgstr ""
+
+#: build/zipline-app.js:205
+msgctxt "status"
+msgid "Sending"
+msgstr ""
+
+#. translators: 1: the size sent so far, such as 12 MB, 2: the file's size.
+#: build/zipline-app.js:211
+#, js-format
+msgid "%1$s of %2$s"
+msgstr ""
+
+#. translators: 1: the size sent so far, such as 12 MB, 2: the file's size, 3: the size sent each second, such as 4.2 MB.
+#: build/zipline-app.js:214
+#, js-format
+msgid "%1$s of %2$s · %3$s/s"
+msgstr ""
+
+#. translators: 1: the size sent so far, such as 12 MB, 2: the file's size, 3: the size sent each second, such as 4.2 MB, 4: rough time left, such as "about 4 min left".
+#: build/zipline-app.js:217
+#, js-format
+msgid "%1$s of %2$s · %3$s/s · %4$s"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "Upload progress"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "This file can’t be imported"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "The upload stopped"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "What arrived so far is kept; trying again carries on."
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "Choose another file"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "Cancel upload"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgctxt "import step"
+msgid "Upload"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "Send the archive to this site."
+msgstr ""
+
+#: build/zipline-app.js:217
+msgctxt "import step"
+msgid "Review"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "See what it holds and what changes here."
+msgstr ""
+
+#: build/zipline-app.js:217
+msgctxt "import step"
+msgid "Import"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "Replace this site, then log in again."
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "How importing works"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "This archive can’t be imported"
+msgstr ""
+
+#: build/zipline-app.js:217
+#: build/zipline-app.js:247
+msgid "Choose another archive"
+msgstr ""
+
+#: build/zipline-app.js:217
+msgid "From this archive to this site"
+msgstr ""
+
+#: build/zipline-app.js:217
+#: build/zipline-app.js:238
+msgctxt "noun"
+msgid "Archive"
+msgstr ""
+
+#: build/zipline-app.js:217
+#: build/zipline-app.js:292
+#: build/zipline-app.js:364
+msgid "This site"
+msgstr ""
+
+#. translators: %s: a database engine, such as MySQL or SQLite.
+#: build/zipline-app.js:220
+#, js-format
+msgid "Both sites use %s."
+msgstr ""
+
+#. translators: 1: this site's database engine, such as MySQL 8.0, 2: the archive's database engine, such as SQLite 3.45.
+#: build/zipline-app.js:223
+#, js-format
+msgid "The archive holds standard SQL, so it loads into %1$s even though it came from %2$s."
+msgstr ""
+
+#: build/zipline-app.js:223
+msgid "Worth knowing before you import"
+msgstr ""
+
+#: build/zipline-app.js:223
+msgid "Addresses and folders"
+msgstr ""
+
+#: build/zipline-app.js:223
+msgid "Zipline rewrites these everywhere in the data, including inside serialized settings and page-builder content, along with their http/https, www, escaped and encoded forms."
+msgstr ""
+
+#: build/zipline-app.js:223
+msgid "The archive came from this same address and folder, so nothing needs rewriting."
+msgstr ""
+
+#: build/zipline-app.js:223
+#: build/zipline-app.js:316
+msgid "Also rewrite post GUIDs"
+msgstr ""
+
+#: build/zipline-app.js:223
+msgid "GUIDs identify posts to feed readers and should stay the same. Turn this on only for a copy that will never publish a feed."
+msgstr ""
+
+#: build/zipline-app.js:223
+msgid "What’s inside"
+msgstr ""
+
+#. translators: %s: when the archive was made, such as "3 days ago".
+#: build/zipline-app.js:226
+#, js-format
+msgid "Exported %s"
+msgstr ""
+
+#: build/zipline-app.js:226
+#: build/zipline-app.js:289
+#: build/zipline-app.js:295
+msgid "Database"
+msgstr ""
+
+#. translators: %s: a number of database rows.
+#: build/zipline-app.js:235
+#, js-format
+msgid "%s row"
+msgid_plural "%s rows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:235
+msgid "Files"
+msgstr ""
+
+#: build/zipline-app.js:238
+#: build/zipline-app.js:292
+msgid "Theme"
+msgstr ""
+
+#: build/zipline-app.js:238
+#: build/zipline-app.js:292
+msgid "Active plugins"
+msgstr ""
+
+#: build/zipline-app.js:238
+#: build/zipline-app.js:247
+msgid "Replace this site"
+msgstr ""
+
+#. translators: %s: host name of the site that is replaced, such as example.com.
+#: build/zipline-app.js:241
+#, js-format
+msgid "Importing turns %s into the site in this archive."
+msgstr ""
+
+#. translators: %s: the archive's site host name, such as example.com.
+#: build/zipline-app.js:244
+#, js-format
+msgid "The database is replaced, users included. You’ll log in with an account from %s."
+msgstr ""
+
+#: build/zipline-app.js:244
+msgid "Files in wp-content are overwritten with the archive’s. Files the archive doesn’t have stay as they are."
+msgstr ""
+
+#: build/zipline-app.js:244
+msgid "The current database is kept as a backup you can roll back to. Files are not backed up yet, so copy wp-content first if you need it."
+msgstr ""
+
+#. translators: %s: host name of the site that is replaced, such as example.com.
+#: build/zipline-app.js:247
+#: build/zipline-app.js:331
+#, js-format
+msgid "I understand that this replaces %s."
+msgstr ""
+
+#. translators: %s: a database table prefix, such as wp_.
+#: build/zipline-app.js:256
+#, js-format
+msgid "Table prefix %s"
+msgstr ""
+
+#: build/zipline-app.js:256
+msgid "Zipline can’t follow this import"
+msgstr ""
+
+#: build/zipline-app.js:256
+msgid "If the import already switched databases, log in with an account from the imported site and open Zipline again."
+msgstr ""
+
+#: build/zipline-app.js:256
+msgid "Import complete"
+msgstr ""
+
+#. translators: %1$s: the source site's host name, such as example.com.
+#: build/zipline-app.js:259
+#, js-format
+msgid "This site now runs the site from %1$s. Its users came along, so log in with an account from %1$s."
+msgstr ""
+
+#: build/zipline-app.js:259
+msgid "This site now runs the site from the source site. Its users came along, so log in with an account from the source site."
+msgstr ""
+
+#: build/zipline-app.js:259
+#: build/zipline-app.js:445
+msgid "Worth checking"
+msgstr ""
+
+#: build/zipline-app.js:259
+#: build/zipline-app.js:424
+msgid "Log in again"
+msgstr ""
+
+#: build/zipline-app.js:259
+#: build/zipline-app.js:430
+msgid "The new database is live"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:262
+#: build/zipline-app.js:433
+#, js-format
+msgid "You’re logged out of this site now, which is expected: its users came from %s. Keep this tab open while Zipline finishes."
+msgstr ""
+
+#: build/zipline-app.js:262
+msgid "You’re logged out of this site now, which is expected: its users came from the source site. Keep this tab open while Zipline finishes."
+msgstr ""
+
+#: build/zipline-app.js:262
+msgid "The import stopped"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:265
+#: build/zipline-app.js:436
+#, js-format
+msgid "The new database is live, but tidying up didn’t finish. Log in with an account from %s and check the site."
+msgstr ""
+
+#: build/zipline-app.js:265
+msgid "The new database is live, but tidying up didn’t finish. Log in with an account from the source site and check the site."
+msgstr ""
+
+#: build/zipline-app.js:265
+msgid "This site’s database was not changed, but some files from the archive were already written."
+msgstr ""
+
+#: build/zipline-app.js:265
+#: build/zipline-app.js:436
+msgid "This site was not changed."
+msgstr ""
+
+#: build/zipline-app.js:265
+msgid "Import cancelled"
+msgstr ""
+
+#. translators: %s: the source site's host name, such as example.com.
+#: build/zipline-app.js:268
+#, js-format
+msgid "Importing %s"
+msgstr ""
+
+#: build/zipline-app.js:268
+msgid "Importing the source site"
+msgstr ""
+
+#: build/zipline-app.js:268
+msgid "Cancel import"
+msgstr ""
+
+#: build/zipline-app.js:268
+msgid "Cancel the import?"
+msgstr ""
+
+#: build/zipline-app.js:268
+msgid "This site keeps its current database. Files already written from the archive stay."
+msgstr ""
+
+#: build/zipline-app.js:268
+msgid "This site stays exactly as it is."
+msgstr ""
+
+#. translators: %s: a number of files.
+#: build/zipline-app.js:271
+#, js-format
+msgid "Not what you expected? This site’s previous database and the %s file the import replaced are kept, so you can undo it."
+msgid_plural "Not what you expected? This site’s previous database and the %s files the import replaced are kept, so you can undo it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:271
+msgid "Undo this import"
+msgstr ""
+
+#: build/zipline-app.js:271
+msgid "Undo this import?"
+msgstr ""
+
+#. translators: 1: a number of files the import replaced, 2: a number of files the import added.
+#: build/zipline-app.js:274
+#, js-format
+msgid "Zipline restores this site’s previous database, puts back the %1$s file the import replaced and removes the %2$s it added. Anything changed on the site since the import is lost."
+msgid_plural "Zipline restores this site’s previous database, puts back the %1$s files the import replaced and removes the %2$s it added. Anything changed on the site since the import is lost."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:274
+msgid "Keep the import"
+msgstr ""
+
+#: build/zipline-app.js:274
+msgid "Undo import"
+msgstr ""
+
+#: build/zipline-app.js:274
+msgid "Couldn’t start undoing the import"
+msgstr ""
+
+#: build/zipline-app.js:274
+msgid "Export log"
+msgstr ""
+
+#: build/zipline-app.js:274
+msgid "Import log"
+msgstr ""
+
+#: build/zipline-app.js:274
+msgid "Check log"
+msgstr ""
+
+#: build/zipline-app.js:274
+msgid "Rollback log"
+msgstr ""
+
+#: build/zipline-app.js:274
+msgid "Push log"
+msgstr ""
+
+#: build/zipline-app.js:274
+msgid "Pull log"
+msgstr ""
+
+#: build/zipline-app.js:274
+msgid "Undo push log"
+msgstr ""
+
+#: build/zipline-app.js:277
+msgid "Couldn’t load the jobs"
+msgstr ""
+
+#: build/zipline-app.js:277
+msgid "No logs yet"
+msgstr ""
+
+#: build/zipline-app.js:277
+msgid "Every export, import, push, pull and rollback keeps a log here."
+msgstr ""
+
+#: build/zipline-app.js:277
+msgctxt "status"
+msgid "Live"
+msgstr ""
+
+#. translators: 1: the job's ID, 2: when the job started, such as "3 minutes ago", 3: a count of warnings, such as "2 warnings", 4: a count of errors, such as "1 error".
+#: build/zipline-app.js:280
+#, js-format
+msgid "%1$s · started %2$s · %3$s, %4$s"
+msgstr ""
+
+#. translators: %s: a number of warnings.
+#: build/zipline-app.js:283
+#, js-format
+msgid "%s warning"
+msgid_plural "%s warnings"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a number of errors.
+#: build/zipline-app.js:286
+#, js-format
+msgid "%s error"
+msgid_plural "%s errors"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: the job's ID, 2: when the job started, such as "3 minutes ago".
+#: build/zipline-app.js:289
+#, js-format
+msgid "%1$s · started %2$s"
+msgstr ""
+
+#: build/zipline-app.js:289
+msgctxt "filter log lines"
+msgid "Show"
+msgstr ""
+
+#: build/zipline-app.js:289
+msgid "Everything"
+msgstr ""
+
+#: build/zipline-app.js:289
+msgid "Warnings and errors"
+msgstr ""
+
+#: build/zipline-app.js:289
+msgid "Errors"
+msgstr ""
+
+#: build/zipline-app.js:289
+msgid "Couldn’t load the log"
+msgstr ""
+
+#: build/zipline-app.js:289
+msgid "This log is empty."
+msgstr ""
+
+#: build/zipline-app.js:289
+msgid "Nothing to show here."
+msgstr ""
+
+#: build/zipline-app.js:289
+msgid "Couldn’t load this site’s details"
+msgstr ""
+
+#: build/zipline-app.js:289
+msgid "Tables"
+msgstr ""
+
+#. translators: 1: number of database tables, 2: the table name prefix, such as wp_.
+#: build/zipline-app.js:292
+#, js-format
+msgid "%1$s · prefix %2$s"
+msgstr ""
+
+#: build/zipline-app.js:292
+msgid "Ready to move: nothing on this server stands in the way."
+msgstr ""
+
+#: build/zipline-app.js:292
+msgid "Zipline exports this SQLite site as standard SQL, so it can move to MySQL, MariaDB or another SQLite site."
+msgstr ""
+
+#. translators: %s: the database server's name, such as MySQL or MariaDB.
+#: build/zipline-app.js:295
+#, js-format
+msgid "Zipline exports this %s site as standard SQL, so it can move to MySQL, MariaDB or SQLite."
+msgstr ""
+
+#: build/zipline-app.js:295
+msgid "Media"
+msgstr ""
+
+#: build/zipline-app.js:295
+msgid "Plugins"
+msgstr ""
+
+#: build/zipline-app.js:295
+msgid "Themes"
+msgstr ""
+
+#: build/zipline-app.js:295
+msgctxt "noun"
+msgid "Size"
+msgstr ""
+
+#: build/zipline-app.js:295
+msgid "Site size"
+msgstr ""
+
+#: build/zipline-app.js:295
+msgid "What a full export of this site carries."
+msgstr ""
+
+#: build/zipline-app.js:295
+msgid "Measuring…"
+msgstr ""
+
+#: build/zipline-app.js:295
+msgid "Measure again"
+msgstr ""
+
+#. translators: %s: the site's size, such as 336 MB. Keep the <hint> and <total> tags.
+#: build/zipline-app.js:298
+#, js-format
+msgid "<hint>at least</hint> <total>%s</total>"
+msgstr ""
+
+#. translators: 1: number of files, 2: when the site was measured, such as "3 minutes ago".
+#: build/zipline-app.js:301
+#, js-format
+msgid "%1$s file · measured %2$s"
+msgid_plural "%1$s files · measured %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: when the site was measured, such as "3 minutes ago".
+#: build/zipline-app.js:304
+#, js-format
+msgid "%1$s file · measured %2$s · stopped early on a very large site, so totals are a minimum"
+msgid_plural "%1$s files · measured %2$s · stopped early on a very large site, so totals are a minimum"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:304
+msgctxt "verb"
+msgid "Export"
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Download this site as a .zipline file."
+msgstr ""
+
+#: build/zipline-app.js:304
+msgctxt "verb"
+msgid "Import"
+msgstr ""
+
+#: build/zipline-app.js:304
+msgctxt "verb"
+msgid "Push"
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Send this site straight to your live host."
+msgstr ""
+
+#: build/zipline-app.js:304
+msgctxt "verb"
+msgid "Pull"
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Bring a live site down into this one."
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Couldn’t load push and pull"
+msgstr ""
+
+#: build/zipline-app.js:304
+#: build/zipline-app.js:418
+#: build/zipline-app.js:436
+#: build/zipline-app.js:442
+#: build/zipline-app.js:445
+msgid "Back to push & pull"
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Connect a site first"
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Create a connection key on the other site, usually your live one, and add it on the Connections screen. Then you can push this site there, or pull it here."
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Go to Connections"
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Where to"
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Send this site to another one, replacing it there."
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Bring another site here, replacing this one."
+msgstr ""
+
+#: build/zipline-app.js:304
+msgid "Direction"
+msgstr ""
+
+#: build/zipline-app.js:304
+#: build/zipline-app.js:367
+msgid "Other site"
+msgstr ""
+
+#. translators: %s: the other site's name.
+#: build/zipline-app.js:307
+#, js-format
+msgid "%s is busy"
+msgstr ""
+
+#. translators: 1: the receiving site's database, such as MySQL 8.0, 2: the sending site's database, such as SQLite 3.45.
+#: build/zipline-app.js:310
+#, js-format
+msgid "The site travels as standard SQL, so it loads into %1$s even though it runs on %2$s."
+msgstr ""
+
+#: build/zipline-app.js:310
+msgid "Requests between the sites are signed with the connection key, and every answer is checked."
+msgstr ""
+
+#: build/zipline-app.js:310
+msgid "From this site. The database always travels whole."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:313
+#, js-format
+msgid "From %s. The database always travels whole."
+msgstr ""
+
+#: build/zipline-app.js:313
+msgid "One per line: a folder ends with a slash, a file name such as *.mp4 matches anywhere."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:316
+#, js-format
+msgid "%s also leaves out its own default exclusions."
+msgstr ""
+
+#: build/zipline-app.js:316
+msgid "GUIDs identify posts to feed readers and should stay the same. Turn this on only for a copy that never publishes a feed."
+msgstr ""
+
+#: build/zipline-app.js:316
+msgid "Keep the archive here"
+msgstr ""
+
+#: build/zipline-app.js:316
+msgid "Keep a copy of what was sent in this site’s archives."
+msgstr ""
+
+#: build/zipline-app.js:316
+msgid "Keep the downloaded archive in this site’s archives."
+msgstr ""
+
+#: build/zipline-app.js:316
+msgid "The copy on the other site is always deleted."
+msgstr ""
+
+#. translators: %s: host name of the site that is replaced, such as example.com.
+#: build/zipline-app.js:319
+#, js-format
+msgid "Replace %s"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:322
+#, js-format
+msgid "Pushing turns %s into a copy of this site."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:325
+#, js-format
+msgid "Pulling turns this site into a copy of %s."
+msgstr ""
+
+#. translators: 1: host name of the site that is replaced, 2: host name of the site it becomes a copy of.
+#: build/zipline-app.js:328
+#, js-format
+msgid "%1$s’s database is replaced, users included. Log in there afterwards with an account from %2$s."
+msgstr ""
+
+#: build/zipline-app.js:328
+msgid "Its files in wp-content are overwritten. Files the other site doesn’t have stay as they are."
+msgstr ""
+
+#: build/zipline-app.js:328
+msgid "Its previous database and the files replaced are kept, so you can undo it from this screen when it’s done."
+msgstr ""
+
+#: build/zipline-app.js:331
+msgid "The push didn’t start"
+msgstr ""
+
+#: build/zipline-app.js:331
+msgid "The pull didn’t start"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:334
+#, js-format
+msgid "Push to %s"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:337
+#, js-format
+msgid "Pull from %s"
+msgstr ""
+
+#: build/zipline-app.js:337
+msgid "Check the connection again"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:340
+#, js-format
+msgid "%s is connected over http. Requests are signed, so they can’t be changed or replayed, but the site’s contents could be read on the way. Use https for live sites."
+msgstr ""
+
+#. translators: %s: the job's ID.
+#: build/zipline-app.js:343
+#, js-format
+msgid "It is running an export (%s). Wait for it to finish, or cancel it there, then check again."
+msgstr ""
+
+#. translators: %s: the job's ID.
+#: build/zipline-app.js:346
+#, js-format
+msgid "It is running an import (%s). Wait for it to finish, or cancel it there, then check again."
+msgstr ""
+
+#. translators: %s: the job's ID.
+#: build/zipline-app.js:349
+#, js-format
+msgid "It is running a check (%s). Wait for it to finish, or cancel it there, then check again."
+msgstr ""
+
+#. translators: %s: the job's ID.
+#: build/zipline-app.js:352
+#, js-format
+msgid "It is running a rollback (%s). Wait for it to finish, or cancel it there, then check again."
+msgstr ""
+
+#. translators: %s: the job's ID.
+#: build/zipline-app.js:355
+#, js-format
+msgid "It is running a push (%s). Wait for it to finish, or cancel it there, then check again."
+msgstr ""
+
+#. translators: %s: the job's ID.
+#: build/zipline-app.js:358
+#, js-format
+msgid "It is running a pull (%s). Wait for it to finish, or cancel it there, then check again."
+msgstr ""
+
+#. translators: %s: the job's ID.
+#: build/zipline-app.js:361
+#, js-format
+msgid "It is undoing a push (%s). Wait for it to finish, or cancel it there, then check again."
+msgstr ""
+
+#. translators: %s: the job's ID.
+#: build/zipline-app.js:364
+#, js-format
+msgid "It is running another job (%s). Wait for it to finish, or cancel it there, then check again."
+msgstr ""
+
+#: build/zipline-app.js:364
+msgid "Wait for the export running on this site to finish first."
+msgstr ""
+
+#: build/zipline-app.js:364
+msgid "Wait for the import running on this site to finish first."
+msgstr ""
+
+#: build/zipline-app.js:364
+msgid "Wait for the check running on this site to finish first."
+msgstr ""
+
+#: build/zipline-app.js:364
+msgid "Wait for the rollback running on this site to finish first."
+msgstr ""
+
+#: build/zipline-app.js:364
+msgid "Wait for the push running on this site to finish first."
+msgstr ""
+
+#: build/zipline-app.js:364
+msgid "Wait for the pull running on this site to finish first."
+msgstr ""
+
+#: build/zipline-app.js:364
+msgid "Wait for the undo running on this site to finish first."
+msgstr ""
+
+#: build/zipline-app.js:364
+msgid "Wait for the job running on this site to finish first."
+msgstr ""
+
+#: build/zipline-app.js:367
+msgid "Can’t connect"
+msgstr ""
+
+#. translators: %s: an amount of free disk space, such as 12 GB.
+#: build/zipline-app.js:373
+#, js-format
+msgid "%s free"
+msgstr ""
+
+#: build/zipline-app.js:373
+msgid "Zipline can’t follow this job"
+msgstr ""
+
+#: build/zipline-app.js:373
+msgid "If a pull already switched this site’s database, log in with an account from the other site and open Zipline again."
+msgstr ""
+
+#: build/zipline-app.js:373
+msgid "Cancel push"
+msgstr ""
+
+#: build/zipline-app.js:373
+msgid "Cancel pull"
+msgstr ""
+
+#: build/zipline-app.js:373
+msgid "Cancel undo"
+msgstr ""
+
+#: build/zipline-app.js:373
+msgid "Cancel the push?"
+msgstr ""
+
+#: build/zipline-app.js:373
+msgid "Cancel the pull?"
+msgstr ""
+
+#: build/zipline-app.js:373
+msgid "Cancel the undo?"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:376
+#, js-format
+msgid "Pushing to %s"
+msgstr ""
+
+#: build/zipline-app.js:376
+msgid "Pushing to the other site"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:379
+#, js-format
+msgid "Pulling from %s"
+msgstr ""
+
+#: build/zipline-app.js:379
+msgid "Pulling from the other site"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:382
+#, js-format
+msgid "Undoing the push on %s"
+msgstr ""
+
+#: build/zipline-app.js:382
+msgid "Undoing the push on the other site"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:385
+#, js-format
+msgid "If %s is still importing, it stops there too and stays as it was. A half-sent archive is removed there."
+msgstr ""
+
+#: build/zipline-app.js:385
+msgid "If the other site is still importing, it stops there too and stays as it was. A half-sent archive is removed there."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:388
+#, js-format
+msgid "This site stays as it is, and %s is not changed."
+msgstr ""
+
+#: build/zipline-app.js:388
+msgid "This site stays as it is, and the other site is not changed."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:391
+#, js-format
+msgid "%s stops rolling back; running the undo again carries on."
+msgstr ""
+
+#: build/zipline-app.js:391
+msgid "The other site stops rolling back; running the undo again carries on."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:394
+#, js-format
+msgid "Pushed to %s"
+msgstr ""
+
+#: build/zipline-app.js:394
+msgid "Pushed to the other site"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:397
+#, js-format
+msgid "%s now runs a copy of this site. This site’s users came along, so log in there with your account from here."
+msgstr ""
+
+#: build/zipline-app.js:397
+msgid "The other site now runs a copy of this site. This site’s users came along, so log in there with your account from here."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:400
+#, js-format
+msgid "Log in on %s"
+msgstr ""
+
+#: build/zipline-app.js:400
+msgid "Visit the site"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:403
+#, js-format
+msgid "%s’s previous database and the files the push replaced there are kept, so you can undo it from here."
+msgstr ""
+
+#: build/zipline-app.js:403
+msgid "The other site’s previous database and the files the push replaced there are kept, so you can undo it from here."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:406
+#, js-format
+msgid "Zipline asks %s to restore its previous database and files. Anything changed there since the push is lost."
+msgstr ""
+
+#: build/zipline-app.js:406
+msgid "Zipline asks the other site to restore its previous database and files. Anything changed there since the push is lost."
+msgstr ""
+
+#: build/zipline-app.js:406
+msgid "The push stopped"
+msgstr ""
+
+#: build/zipline-app.js:406
+msgid "Push cancelled"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:409
+#, js-format
+msgid "%s already runs this site’s database; only tidying up didn’t finish."
+msgstr ""
+
+#: build/zipline-app.js:409
+msgid "The other site already runs this site’s database; only tidying up didn’t finish."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:412
+#, js-format
+msgid "%s was not changed."
+msgstr ""
+
+#: build/zipline-app.js:412
+msgid "The other site was not changed."
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:415
+#, js-format
+msgid "You can still move the site with the archive Zipline made: download it, then import it on %s."
+msgstr ""
+
+#: build/zipline-app.js:415
+msgid "You can still move the site with the archive Zipline made: download it, then import it on the other site."
+msgstr ""
+
+#. translators: %s: the archive's size, such as 336 MB.
+#: build/zipline-app.js:418
+#, js-format
+msgid "Download archive instead (%s)"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:421
+#, js-format
+msgid "Pulled %s"
+msgstr ""
+
+#: build/zipline-app.js:421
+msgid "Pulled the other site"
+msgstr ""
+
+#. translators: 1: the other site's host name, such as example.com.
+#: build/zipline-app.js:424
+#, js-format
+msgid "This site now runs a copy of %1$s. Its users came along, so log in again with your account from %1$s."
+msgstr ""
+
+#: build/zipline-app.js:424
+msgid "This site now runs a copy of the other site. Its users came along, so log in again with your account from there."
+msgstr ""
+
+#. translators: %s: a number of files.
+#: build/zipline-app.js:427
+#, js-format
+msgid "This site’s previous database and the %s file the pull replaced are kept, so you can undo it."
+msgid_plural "This site’s previous database and the %s files the pull replaced are kept, so you can undo it."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files the pull replaced, 2: number of files it added.
+#: build/zipline-app.js:430
+#, js-format
+msgid "Zipline restores this site’s previous database, puts back the %1$s file the pull replaced and removes the %2$s it added. Anything changed here since is lost."
+msgid_plural "Zipline restores this site’s previous database, puts back the %1$s files the pull replaced and removes the %2$s it added. Anything changed here since is lost."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:433
+msgid "You’re logged out of this site now, which is expected: its users came from the other site. Keep this tab open while Zipline finishes."
+msgstr ""
+
+#: build/zipline-app.js:433
+msgid "The pull stopped"
+msgstr ""
+
+#: build/zipline-app.js:433
+msgid "Pull cancelled"
+msgstr ""
+
+#: build/zipline-app.js:436
+msgid "The new database is live, but tidying up didn’t finish. Log in with an account from the other site and check the site."
+msgstr ""
+
+#: build/zipline-app.js:436
+msgid "This site’s database was not changed, but some files from the other site were already written."
+msgstr ""
+
+#: build/zipline-app.js:436
+msgid "Push undone"
+msgstr ""
+
+#. translators: 1: the other site's host name, such as example.com, 2: number of files put back, 3: number of files removed.
+#: build/zipline-app.js:439
+#, js-format
+msgid "%1$s is back to how it was before the push: %2$s file put back, %3$s removed, and its previous database restored. Log in there with its own accounts."
+msgid_plural "%1$s is back to how it was before the push: %2$s files put back, %3$s removed, and its previous database restored. Log in there with its own accounts."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files put back, 2: number of files removed.
+#: build/zipline-app.js:442
+#, js-format
+msgid "The other site is back to how it was before the push: %1$s file put back, %2$s removed, and its previous database restored. Log in there with its own accounts."
+msgid_plural "The other site is back to how it was before the push: %1$s files put back, %2$s removed, and its previous database restored. Log in there with its own accounts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:442
+msgid "The undo stopped"
+msgstr ""
+
+#: build/zipline-app.js:442
+msgid "Undo cancelled"
+msgstr ""
+
+#. translators: %s: the other site's host name, such as example.com.
+#: build/zipline-app.js:445
+#, js-format
+msgid "You can also undo the import on %s itself, from its Backups screen."
+msgstr ""
+
+#: build/zipline-app.js:445
+msgid "You can also undo the import on the other site itself, from its Backups screen."
+msgstr ""
+
+#: build/zipline-app.js:445
+msgid "Undo this push"
+msgstr ""
+
+#: build/zipline-app.js:445
+msgid "Undo this pull"
+msgstr ""
+
+#: build/zipline-app.js:445
+msgid "Undo this push?"
+msgstr ""
+
+#: build/zipline-app.js:445
+msgid "Undo this pull?"
+msgstr ""
+
+#: build/zipline-app.js:445
+msgid "Undo push"
+msgstr ""
+
+#: build/zipline-app.js:445
+msgid "Undo pull"
+msgstr ""
+
+#: build/zipline-app.js:445
+msgid "Couldn’t start the undo"
+msgstr ""
+
+#. translators: 1: the smallest number allowed, 2: the largest number allowed.
+#: build/zipline-app.js:448
+#, js-format
+msgid "Enter a whole number from %1$s to %2$s."
+msgstr ""
+
+#: build/zipline-app.js:448
+msgid "Couldn’t load the settings"
+msgstr ""
+
+#: build/zipline-app.js:448
+msgid "Speed"
+msgstr ""
+
+#: build/zipline-app.js:448
+msgid "Zipline works in short requests so no host stops it halfway. Lower these if requests fail with 502 or 504 errors."
+msgstr ""
+
+#: build/zipline-app.js:448
+msgid "Work per request"
+msgstr ""
+
+#. translators: 1: seconds each request gets, 2: PHP's max_execution_time setting, in seconds.
+#: build/zipline-app.js:451
+#, js-format
+msgid "Each request from this screen works on a job for at most this long. With this server’s limits it gets %1$s second (PHP stops requests after %2$s). WP-CLI is not limited."
+msgid_plural "Each request from this screen works on a job for at most this long. With this server’s limits it gets %1$s seconds (PHP stops requests after %2$s). WP-CLI is not limited."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: seconds each request gets.
+#: build/zipline-app.js:454
+#, js-format
+msgid "Each request from this screen works on a job for at most this long. With this server’s limits it gets %s second. WP-CLI is not limited."
+msgid_plural "Each request from this screen works on a job for at most this long. With this server’s limits it gets %s seconds. WP-CLI is not limited."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/zipline-app.js:454
+msgctxt "unit after a number field"
+msgid "seconds"
+msgstr ""
+
+#: build/zipline-app.js:454
+msgid "Largest upload piece"
+msgstr ""
+
+#. translators: 1: PHP's post_max_size setting, such as 64M, 2: the upload piece size now in use, such as 8 MB.
+#: build/zipline-app.js:457
+#, js-format
+msgid "Uploads are sent in pieces of up to this size; 0 sizes them from the server’s limits (post_max_size %1$s). Now: %2$s. The browser makes them smaller on its own on slow connections."
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Exports"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "What every export leaves out unless you change it for that export."
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Always leave out"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "One per line. A folder ends with a slash and starts at the site root; a file name such as *.mp4 matches anywhere. The export screen starts with these, and <code>wp zipline export</code> uses them unless given <code>--exclude-paths</code>."
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Housekeeping"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "How long Zipline keeps history and backups on this server."
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Keep finished jobs"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Finished jobs and their logs are deleted after this many days. 0 keeps them."
+msgstr ""
+
+#: build/zipline-app.js:457
+msgctxt "unit after a number field"
+msgid "days"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Keep import backups"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "After each import, only this many of the newest backups are kept; older ones are deleted. 0 keeps them all. Each backup holds a full copy of the database and the files its import replaced."
+msgstr ""
+
+#: build/zipline-app.js:457
+msgctxt "unit after a number field"
+msgid "backups"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Save settings"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Use the defaults"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Saved"
+msgstr ""
+
+#: build/zipline-app.js:457
+msgid "Couldn’t save the settings"
+msgstr ""
+
+#: build/zipline-app.js:460
+msgid "Kept files of backups"
+msgstr ""
+
+#: build/zipline-app.js:460
+msgid "Jobs and logs"
+msgstr ""
+
+#: build/zipline-app.js:460
+msgid "Free space"
+msgstr ""
+
+#: build/zipline-app.js:460
+msgctxt "free space"
+msgid "unknown"
+msgstr ""
+
+#: build/zipline-app.js:463
+msgctxt "no time limit"
+msgid "none"
+msgstr ""
+
+#: build/zipline-app.js:463
+msgid "Storage and server"
+msgstr ""
+
+#. translators: %s: a folder path on the server.
+#: build/zipline-app.js:466
+#, js-format
+msgid "Zipline keeps everything in %s, which the web server refuses to serve."
+msgstr ""
+
+#: build/zipline-app.js:466
+msgid "Download links"
+msgstr ""
+
+#: build/zipline-app.js:466
+msgid "Links to archives work without logging in until they expire. Revoke them all if one reached the wrong person."
+msgstr ""
+
+#: build/zipline-app.js:466
+msgid "Revoke all links"
+msgstr ""
+
+#: build/zipline-app.js:466
+msgid "Revoke every download link?"
+msgstr ""
+
+#: build/zipline-app.js:466
+msgid "Every link handed out so far stops working at once, including downloads not yet started. Archives stay; make new links as needed."
+msgstr ""
+
+#: build/zipline-app.js:466
+msgid "Keep them"
+msgstr ""
+
+#: build/zipline-app.js:466
+msgid "Every earlier link has stopped working."
+msgstr ""
+
+#: build/zipline-app.js:466
+msgid "Couldn’t revoke the links"
+msgstr ""
+
+#. translators: 1: the screen's name, such as Export, 2: wp-admin's own page title.
+#: build/zipline-app.js:469
+#, js-format
+msgid "%1$s ‹ %2$s"
+msgstr ""

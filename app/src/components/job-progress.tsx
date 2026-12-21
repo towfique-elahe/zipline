@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { __, _n, _x, sprintf } from "@wordpress/i18n"
 import {
   AlertTriangleIcon,
   CheckIcon,
@@ -34,7 +35,7 @@ import {
 import { Progress } from "@/components/ui/progress"
 import { Spinner } from "@/components/ui/spinner"
 import type { Connection } from "@/hooks/use-job-runner"
-import { formatDuration, formatTimeLeft } from "@/lib/format"
+import { formatDuration, formatNumber, formatTimeLeft } from "@/lib/format"
 import {
   retryNotice,
   secondsLeft,
@@ -44,6 +45,7 @@ import {
   type StepState,
 } from "@/lib/job-steps"
 import type { Job, JobLogEntry, JobStatus } from "@/lib/jobs"
+import { locale } from "@/lib/locale"
 import { cn } from "@/lib/utils"
 
 /** Current time in seconds, updated every second while `live`. */
@@ -63,24 +65,59 @@ function useNow(live: boolean): number {
   return now
 }
 
-const STATUS: Record<
-  JobStatus,
-  { label: string; variant: "default" | "secondary" | "destructive" }
-> = {
-  queued: { label: "Starting", variant: "secondary" },
-  running: { label: "In progress", variant: "secondary" },
-  done: { label: "Done", variant: "default" },
-  failed: { label: "Failed", variant: "destructive" },
-  cancelled: { label: "Cancelled", variant: "secondary" },
+function statusBadge(status: JobStatus): {
+  label: string
+  variant: "default" | "secondary" | "destructive"
+} {
+  switch (status) {
+    case "queued":
+      return {
+        label: _x("Starting", "status", "zipline"),
+        variant: "secondary",
+      }
+    case "running":
+      return {
+        label: _x("In progress", "status", "zipline"),
+        variant: "secondary",
+      }
+    case "done":
+      return { label: _x("Done", "status", "zipline"), variant: "default" }
+    case "failed":
+      return {
+        label: _x("Failed", "status", "zipline"),
+        variant: "destructive",
+      }
+    case "cancelled":
+      return {
+        label: _x("Cancelled", "status", "zipline"),
+        variant: "secondary",
+      }
+  }
 }
 
-const CONNECTION: Record<Exclude<Connection, "ok">, string> = {
-  waiting:
-    "Another tab or request is working on this job. Following along until it finishes.",
-  stalled:
-    "The request working on this job hasn’t saved any progress for over 3 minutes and may be stuck. Zipline takes over as soon as the server ends it. If this lasts, ask your host to restart PHP.",
-  retrying: "The last request didn’t get through. Trying again shortly…",
-  lost: "Zipline lost contact with the server. Nothing is lost: the job continues from where it stopped.",
+function connectionNotice(connection: Exclude<Connection, "ok">): string {
+  switch (connection) {
+    case "waiting":
+      return __(
+        "Another tab or request is working on this job. Following along until it finishes.",
+        "zipline"
+      )
+    case "stalled":
+      return __(
+        "The request working on this job hasn’t saved any progress for over 3 minutes and may be stuck. Zipline takes over as soon as the server ends it. If this lasts, ask your host to restart PHP.",
+        "zipline"
+      )
+    case "retrying":
+      return __(
+        "The last request didn’t get through. Trying again shortly…",
+        "zipline"
+      )
+    case "lost":
+      return __(
+        "Zipline lost contact with the server. Nothing is lost: the job continues from where it stopped.",
+        "zipline"
+      )
+  }
 }
 
 /**
@@ -94,7 +131,8 @@ export function JobProgress({
   retryAt = null,
   onCancel,
   onRetry,
-  cancelLabel = "Cancel",
+  cancelLabel,
+  cancelTitle,
   cancelDescription,
 }: {
   job: Job
@@ -105,6 +143,8 @@ export function JobProgress({
   onCancel?: () => Promise<void>
   onRetry?: () => void
   cancelLabel?: string
+  /** The cancel dialog's question, such as "Cancel the export?". */
+  cancelTitle?: string
   cancelDescription?: string
 }) {
   const finished =
@@ -117,7 +157,8 @@ export function JobProgress({
   const progress = job.status === "done" ? 1 : weightedProgress(job)
   const elapsed = (job.finished ?? now) - job.created
   const left = finished ? null : secondsLeft(progress, elapsed)
-  const status = STATUS[job.status]
+  const status = statusBadge(job.status)
+  const cancelText = cancelLabel ?? _x("Cancel", "verb", "zipline")
 
   const cancel = async () => {
     if (!onCancel) {
@@ -136,7 +177,7 @@ export function JobProgress({
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription className="truncate" aria-live="polite">
-          {job.message || "Getting ready…"}
+          {job.message || __("Getting ready…", "zipline")}
         </CardDescription>
         <CardAction>
           <Badge variant={status.variant}>
@@ -150,16 +191,26 @@ export function JobProgress({
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-4">
             <span className="font-heading text-4xl font-medium tabular-nums">
-              {Math.floor(progress * 100)}%
+              {sprintf(
+                /* translators: %s: a percentage number, such as 42. */
+                __("%s%%", "zipline"),
+                formatNumber(Math.floor(progress * 100))
+              )}
             </span>
             <span className="text-sm text-muted-foreground tabular-nums">
-              {formatDuration(elapsed)}
-              {left !== null && ` · ${formatTimeLeft(left)}`}
+              {left === null
+                ? formatDuration(elapsed)
+                : sprintf(
+                    /* translators: 1, 2: two short facts shown side by side, such as a size and a time. Keep the separator or use your language’s. */
+                    __("%1$s · %2$s", "zipline"),
+                    formatDuration(elapsed),
+                    formatTimeLeft(left)
+                  )}
             </span>
           </div>
           <Progress
             value={Math.round(progress * 1000) / 10}
-            aria-label="Overall progress"
+            aria-label={__("Overall progress", "zipline")}
           />
         </div>
 
@@ -199,7 +250,7 @@ export function JobProgress({
             ) : (
               <WifiOffIcon className="mt-0.5 size-4 shrink-0" />
             )}
-            {CONNECTION[connection]}
+            {connectionNotice(connection)}
           </p>
         )}
       </CardContent>
@@ -207,7 +258,9 @@ export function JobProgress({
       {!finished && (onCancel || connection === "lost") && (
         <CardFooter className="justify-end gap-2">
           {connection === "lost" && onRetry && (
-            <Button onClick={onRetry}>Continue</Button>
+            <Button onClick={onRetry}>
+              {_x("Continue", "verb", "zipline")}
+            </Button>
           )}
           {onCancel && (
             <AlertDialog>
@@ -215,13 +268,15 @@ export function JobProgress({
                 render={
                   <Button variant="outline" disabled={cancelling}>
                     {cancelling && <Spinner data-icon="inline-start" />}
-                    {cancelling ? "Cancelling…" : cancelLabel}
+                    {cancelling ? __("Cancelling…", "zipline") : cancelText}
                   </Button>
                 }
               />
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>{cancelLabel}?</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    {cancelTitle ?? __("Cancel this job?", "zipline")}
+                  </AlertDialogTitle>
                   {cancelDescription && (
                     <AlertDialogDescription>
                       {cancelDescription}
@@ -229,9 +284,11 @@ export function JobProgress({
                   )}
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Keep going</AlertDialogCancel>
+                  <AlertDialogCancel>
+                    {__("Keep going", "zipline")}
+                  </AlertDialogCancel>
                   <AlertDialogAction variant="destructive" onClick={cancel}>
-                    {cancelLabel}
+                    {cancelText}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -251,7 +308,7 @@ function StepIcon({ state }: { state: StepState }) {
       return (
         <span className={cn(base, "bg-primary text-primary-foreground")}>
           <CheckIcon className="size-3.5" />
-          <span className="sr-only">Done:</span>
+          <span className="sr-only">{__("Done:", "zipline")}</span>
         </span>
       )
     case "active":
@@ -264,14 +321,14 @@ function StepIcon({ state }: { state: StepState }) {
       return (
         <span className={cn(base, "bg-destructive/10 text-destructive")}>
           <XIcon className="size-3.5" />
-          <span className="sr-only">Failed:</span>
+          <span className="sr-only">{__("Failed:", "zipline")}</span>
         </span>
       )
     default:
       return (
         <span className={cn(base, "text-muted-foreground")}>
           <CircleIcon className="size-3.5" />
-          <span className="sr-only">Not started:</span>
+          <span className="sr-only">{__("Not started:", "zipline")}</span>
         </span>
       )
   }
@@ -290,16 +347,27 @@ export function JobActivity({ log }: { log: JobLogEntry[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Activity</CardTitle>
+        <CardTitle>{__("Activity", "zipline")}</CardTitle>
         <CardDescription>
           {warnings > 0
-            ? `${warnings} ${warnings === 1 ? "warning" : "warnings"} so far`
-            : "What Zipline has done so far"}
+            ? sprintf(
+                /* translators: %s: a number of warnings. */
+                _n(
+                  "%s warning so far",
+                  "%s warnings so far",
+                  warnings,
+                  "zipline"
+                ),
+                formatNumber(warnings)
+              )
+            : __("What Zipline has done so far", "zipline")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         {log.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing yet.</p>
+          <p className="text-sm text-muted-foreground">
+            {__("Nothing yet.", "zipline")}
+          </p>
         ) : (
           <ol
             ref={list}
@@ -330,7 +398,7 @@ export function JobActivity({ log }: { log: JobLogEntry[] }) {
                     className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums"
                     dateTime={new Date(entry.time * 1000).toISOString()}
                   >
-                    {new Date(entry.time * 1000).toLocaleTimeString()}
+                    {new Date(entry.time * 1000).toLocaleTimeString(locale())}
                   </time>
                 )}
               </li>
