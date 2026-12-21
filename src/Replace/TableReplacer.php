@@ -341,6 +341,9 @@ final class TableReplacer {
 
 		$cursor['key']       = array_map( static fn( array $part ): string => (string) $part['Column_name'], $keys );
 		$cursor['key_kinds'] = array_map( static fn( string $column ): string => RowEscaper::kind_for_type( $types[ $column ] ?? '' ), $cursor['key'] );
+		// Key columns stay as they are: a rewritten key could sort after the
+		// keyset cursor (and be replaced twice) or clash with another row's.
+		$cursor['columns']   = array_values( array_diff( $cursor['columns'], $cursor['key'] ) );
 		$cursor['described'] = true;
 		$cursor['last_key']  = null;
 		$cursor['batch']     = self::FIRST_BATCH_ROWS;

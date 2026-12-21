@@ -243,6 +243,46 @@ final class ArchiveTest extends TestCase {
 	}
 
 	/**
+	 * A size above PHP_INT_MAX (read back as negative) is refused rather than
+	 * sending the reader back over entries it has read: no endless loop.
+	 */
+	public function test_refuses_impossible_sizes(): void {
+		$archive = $this->build( 100000 );
+		$bytes   = (string) file_get_contents( $archive );
+		$stored  = Reader::first_offset() + strlen( Format::ENTRY_MARKER ) + 1 + 2 + 8 + 8;
+
+		file_put_contents( $archive, substr_replace( $bytes, str_repeat( "\xff", 8 ), $stored, 8 ) );
+
+		$this->expectException( ArchiveException::class );
+		$this->expectExceptionMessageMatches( '/impossible sizes/' );
+		iterator_to_array( ( new Reader( $archive ) )->entries(), false );
+	}
+
+	/**
+	 * Execute bits travel with a file; other files keep this server's defaults.
+	 */
+	public function test_execute_bits_travel(): void {
+		$tool = $this->dir . '/tool.sh';
+		$text = $this->dir . '/notes.txt';
+		file_put_contents( $tool, "#!/bin/sh\necho hi\n" );
+		file_put_contents( $text, 'notes' );
+		chmod( $tool, 0755 );
+		chmod( $text, 0644 );
+
+		$archive = $this->dir . '/modes.zipline';
+		$writer  = Writer::create( $archive, 1048576 );
+		$writer->add_file( $tool, 'wp-content/plugins/p/bin/tool.sh' );
+		$writer->add_file( $text, 'wp-content/plugins/p/notes.txt' );
+		$writer->finish( $this->manifest() );
+		$writer->close();
+
+		$this->extract_all( new Reader( $archive ), $this->dir . '/modes' );
+
+		$this->assertSame( 0111, fileperms( $this->dir . '/modes/wp-content/plugins/p/bin/tool.sh' ) & 0111 );
+		$this->assertSame( 0, fileperms( $this->dir . '/modes/wp-content/plugins/p/notes.txt' ) & 0111 );
+	}
+
+	/**
 	 * An archive cut off before its footer is reported as incomplete.
 	 */
 	public function test_incomplete_archive(): void {

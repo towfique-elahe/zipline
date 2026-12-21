@@ -205,7 +205,7 @@ final class ExtractFiles extends AbstractStep {
 
 		// The journal, not the saved progress, says what changed: a request
 		// that died in this step's first slice saved no progress at all.
-		if ( null !== $job->state( SwapTables::NAME ) || ! $snapshot->exists() ) {
+		if ( SwapTables::begun( $job ) || ! $snapshot->exists() ) {
 			return;
 		}
 

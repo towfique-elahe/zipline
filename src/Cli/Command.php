@@ -418,7 +418,7 @@ final class Command {
 			return;
 		}
 
-		if ( null !== $job->state( SwapTables::NAME ) ) {
+		if ( SwapTables::begun( $job ) ) {
 			\WP_CLI::error( __( 'This import has already switched databases, so there is nothing to cancel. Let it finish with `wp zipline resume`, or undo it with `wp zipline rollback`.', 'zipline' ) );
 		}
 

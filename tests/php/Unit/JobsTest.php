@@ -14,12 +14,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\JobBusyException;
+use Zipline\Jobs\JobCommittedException;
 use Zipline\Jobs\JobException;
 use Zipline\Jobs\JobStore;
 use Zipline\Jobs\Lock;
 use Zipline\Jobs\Runner;
 use Zipline\Jobs\StepInterface;
 use Zipline\Support\Limits;
+use Zipline\Tests\Support\CommittingStep;
 use Zipline\Tests\Support\CountingStep;
 use Zipline\Tests\Support\EndingStep;
 use Zipline\Tests\Support\FatalStep;
@@ -385,6 +387,37 @@ final class JobsTest extends TestCase {
 		$this->assertSame( Job::CANCELLED, $job->status() );
 		$this->assertSame( 1, $step->cleanups );
 		$this->assertSame( Job::CANCELLED, $runner->tick( $job->id(), 0.0 )->status(), 'Finished jobs stay finished.' );
+	}
+
+	/**
+	 * Once a job has begun a step it cannot back out of (the swap), a cancel
+	 * is refused, and one that arrived just before is dropped: the job runs
+	 * to its end instead of putting the old files back under the new database.
+	 */
+	public function test_no_cancel_past_the_point_of_no_return(): void {
+		$files   = new CountingStep( 'files', 2 );
+		$swap    = new CommittingStep( 'swap' );
+		$finish  = new CountingStep( 'finish', 1 );
+		$runner  = $this->runner( array( $files, $swap, $finish ) );
+		[ $job ] = $this->store->create( 'import', array( 'files', 'swap', 'finish' ) );
+
+		$runner->tick( $job->id(), 0.0 );
+		$swap->begun = true;
+
+		try {
+			$runner->cancel( $job->id() );
+			$this->fail( 'Expected the cancel to be refused.' );
+		} catch ( JobCommittedException $e ) {
+			$this->assertStringContainsString( 'can no longer be cancelled', $e->getMessage() );
+		}
+
+		// A cancel requested a moment before (by a request that saw no swap yet).
+		touch( $this->store->path( $job->id(), 'cancel' ) );
+		$job = $runner->run( $job->id() );
+
+		$this->assertSame( Job::DONE, $job->status() );
+		$this->assertSame( 0, $files->cleanups, 'Nothing was put back.' );
+		$this->assertStringContainsString( 'Too late to cancel', implode( "\n", $runner->log( $job->id() )->tail() ) );
 	}
 
 	/**

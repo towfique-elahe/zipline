@@ -138,6 +138,29 @@ final class ScannerTest extends TestCase {
 	}
 
 	/**
+	 * A name an archive cannot hold (a backslash, or bytes that are not
+	 * UTF-8) is skipped with a warning that says why, and the rest goes on.
+	 */
+	public function test_names_an_archive_cannot_hold(): void {
+		$odd = array( $this->root . '/wp-content/uploads/a\\b.jpg' );
+		file_put_contents( $odd[0], 'x' );
+
+		// Some file systems (APFS) refuse names that are not UTF-8.
+		if ( false !== @file_put_contents( $this->root . "/wp-content/uploads/caf\xe9.jpg", 'x' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Probing the file system.
+			$odd[] = $this->root . "/wp-content/uploads/caf\xe9.jpg";
+		}
+
+		$cursor = $this->scan( 60.0 );
+
+		$this->assertContains( 'f wp-content/uploads/2026/12/photo.jpg', $this->listed( $cursor['list'] ) );
+		$this->assertContains( 'Skipped wp-content/uploads/a\\b.jpg: its name has a backslash or characters that are not UTF-8, which an archive cannot hold. Rename it to take it along.', $cursor['warnings'] );
+		$this->assertCount( count( $odd ) + 1, $cursor['warnings'], 'One warning each, plus the linked theme.' );
+		$this->assertNotFalse( json_encode( $cursor['warnings'] ), 'The warnings can be saved.' );
+
+		array_map( 'unlink', $odd );
+	}
+
+	/**
 	 * Pattern semantics.
 	 */
 	public function test_exclusion_patterns(): void {

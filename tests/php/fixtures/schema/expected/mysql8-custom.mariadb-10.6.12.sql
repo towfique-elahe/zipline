@@ -11,9 +11,9 @@ CREATE TABLE `wp_custom` (
   UNIQUE KEY `slug` (`slug`),
   KEY `title_slug` (`title`,`slug`(250)),
   FULLTEXT KEY `body` (`body`),
-  KEY `parent_id` (`parent_id`),
-  CONSTRAINT `wp_custom_parent` FOREIGN KEY (`parent_id`) REFERENCES `wp_custom` (`id`) ON DELETE SET NULL
+  KEY `parent_id` (`parent_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT='Custom; table (it''s)' ROW_FORMAT=DYNAMIC;
 -- warning: wp_custom: collation utf8mb4_0900_ai_ci is not available on MariaDB 10.6.12; using utf8mb4_unicode_520_ci.
+-- warning: wp_custom: dropped a foreign key. The rows are all there; the database just no longer checks the link between the tables.
 -- warning: wp_custom: converted from ENGINE=MyISAM to InnoDB.
 -- warning: wp_custom: removed table partitioning; the data is kept in one partition.

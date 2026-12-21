@@ -113,7 +113,7 @@ final class ImportDatabase extends AbstractStep {
 	 * @param Logger $log Log.
 	 */
 	public function cleanup( Job $job, Logger $log ): void {
-		if ( null !== $job->state( SwapTables::NAME ) ) {
+		if ( SwapTables::begun( $job ) ) {
 			return;
 		}
 

@@ -11,9 +11,11 @@ declare( strict_types=1 );
 namespace Zipline\Jobs\Steps;
 
 use Zipline\Database\Importer;
+use Zipline\Database\StateStore;
 use Zipline\Database\TableSwapper;
 use Zipline\Database\Target\Targets;
 use Zipline\Jobs\EndsRequest;
+use Zipline\Jobs\PointOfNoReturn;
 use Zipline\Jobs\FatalStepException;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\StepResult;
@@ -31,7 +33,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @phpstan-import-type Cursor from Importer as ImportCursor
  */
-final class SwapTables extends AbstractStep implements EndsRequest {
+final class SwapTables extends AbstractStep implements EndsRequest, PointOfNoReturn {
 
 	public const NAME = 'swap';
 
@@ -40,6 +42,44 @@ final class SwapTables extends AbstractStep implements EndsRequest {
 	 */
 	public function name(): string {
 		return self::NAME;
+	}
+
+	/**
+	 * Whether the swap has begun. The job's own record says so once it is
+	 * saved; before that, TableSwapper's record in the import's state table
+	 * does: it is written before the first table is renamed.
+	 *
+	 * @param Job $job Job.
+	 */
+	public function reached( Job $job ): bool {
+		return self::begun( $job );
+	}
+
+	/**
+	 * Whether the swap has begun for a job (see reached()).
+	 *
+	 * @param Job $job Job.
+	 */
+	public static function begun( Job $job ): bool {
+		if ( null !== $job->state( self::NAME ) ) {
+			return true;
+		}
+
+		if ( null === $job->state( ImportDatabase::NAME ) ) {
+			return false;
+		}
+
+		$table = Importer::state_table( ImportDatabase::temp_prefix( $job ) );
+
+		try {
+			$target = Targets::current();
+
+			return in_array( $table, $target->tables_with_prefix( $table ), true )
+				&& null !== StateStore::read( $target, $table, StateStore::SWAP );
+		} catch ( \Throwable $e ) {
+			// Unsure, so take the safe side: treat the database as possibly live.
+			return true;
+		}
 	}
 
 	/**

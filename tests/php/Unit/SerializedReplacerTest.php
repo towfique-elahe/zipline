@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace Zipline\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Zipline\Replace\ReplacePairs;
 use Zipline\Replace\SerializedReplacer;
@@ -202,5 +203,60 @@ final class SerializedReplacerTest extends TestCase {
 		$this->assertIsArray( $result );
 		$this->assertSame( '<a href="' . self::NEW . '/about/">Read</a> <img src="' . self::NEW . '/wp-content/uploads/me.jpg">', $result[2]['text'] );
 		$this->assertSame( 1, $result['_multiwidget'] );
+	}
+
+	/**
+	 * A match counts only where the old value ends, not where it runs on
+	 * into a longer host, port, folder or file name.
+	 *
+	 * @param string $before Text.
+	 * @param string $after  Expected text.
+	 */
+	#[DataProvider( 'boundaries' )]
+	public function test_boundaries( string $before, string $after ): void {
+		$replacer = new SerializedReplacer(
+			ReplacePairs::build(
+				array( array( 'https://shop.com', 'https://new.test' ) ),
+				array( array( '/var/www/site', '/home/new/site' ) )
+			)
+		);
+
+		$this->assertSame( $after, $replacer->replace( $before ) );
+		$this->assertSame( $after, $replacer->replace_text( $before ) );
+	}
+
+	/**
+	 * Boundary cases.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public static function boundaries(): array {
+		return array(
+			'path after'        => array( 'https://shop.com/page', 'https://new.test/page' ),
+			'query after'       => array( 'https://shop.com?p=1', 'https://new.test?p=1' ),
+			'end of text'       => array( 'see https://shop.com', 'see https://new.test' ),
+			'end of a sentence' => array( 'Visit https://shop.com. Thanks', 'Visit https://new.test. Thanks' ),
+			'quote after'       => array( '<a href="https://shop.com">', '<a href="https://new.test">' ),
+			'JSON escaped'      => array( '{"u":"https:\\/\\/shop.com\\/a"}', '{"u":"https:\\/\\/new.test\\/a"}' ),
+			'longer domain'     => array( 'https://shop.com.au/page', 'https://shop.com.au/page' ),
+			'longer name'       => array( 'https://shop.community', 'https://shop.community' ),
+			'hyphenated name'   => array( 'https://shop.com-old.net', 'https://shop.com-old.net' ),
+			'port'              => array( 'https://shop.com:8080/x', 'https://new.test:8080/x' ),
+			'sibling folder'    => array( '/var/www/site2/wp-content', '/var/www/site2/wp-content' ),
+			'folder'            => array( '/var/www/site/wp-content', '/home/new/site/wp-content' ),
+		);
+	}
+
+	/**
+	 * Serialized data with white space around it (WordPress trims before
+	 * unserializing) is walked, so its lengths stay right.
+	 */
+	public function test_serialized_with_white_space(): void {
+		$value  = "\n " . serialize( array( 'url' => self::OLD . '/abc' ) ) . "\n";
+		$result = $this->replacer->replace( $value );
+
+		$this->assertStringStartsWith( "\n ", $result );
+		$this->assertStringEndsWith( "\n", $result );
+		$this->assertSame( array( 'url' => self::NEW . '/abc' ), unserialize( trim( $result ), array( 'allowed_classes' => false ) ) );
 	}
 }

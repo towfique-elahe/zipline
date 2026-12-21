@@ -126,7 +126,7 @@ final class Runner {
 				return $job;
 			}
 
-			if ( $this->cancel_requested( $id ) ) {
+			if ( $this->cancel_requested( $id ) && ! $this->too_late_to_cancel( $job, $log ) ) {
 				return $this->stop( $job, $log, true, '' );
 			}
 
@@ -160,7 +160,7 @@ final class Runner {
 				$this->store->save( $job );
 				self::free_memory();
 
-				if ( ! $job->is_finished() && $this->cancel_requested( $id ) ) {
+				if ( ! $job->is_finished() && $this->cancel_requested( $id ) && ! $this->too_late_to_cancel( $job, $log ) ) {
 					return $this->stop( $job, $log, true, '' );
 				}
 			} while ( ! $job->is_finished() && ! $this->end_request && Job::RUNNING === $job->status() && 0 === $job->attempts() && microtime( true ) < $deadline && ! Limits::memory_exhausted() );
@@ -222,13 +222,17 @@ final class Runner {
 	 * Cancels a job. If a tick is running right now, it stops at its next save.
 	 *
 	 * @param string $id Job ID.
-	 * @throws JobException When the job cannot be loaded or saved.
+	 * @throws JobCommittedException When the job has begun a step it cannot back out of; loading or saving the job may also throw JobException.
 	 */
 	public function cancel( string $id ): Job {
 		$job = $this->store->load( $id );
 
 		if ( $job->is_finished() ) {
 			return $job;
+		}
+
+		if ( $this->committed( $job ) ) {
+			throw new JobCommittedException( __( 'The imported database is already live, so this job can no longer be cancelled. It finishes in a moment; undo it afterwards with a rollback.', 'zipline' ) );
 		}
 
 		touch( $this->store->path( $id, self::CANCEL_FILE ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- Private storage folder.
@@ -511,6 +515,42 @@ final class Runner {
 		$this->store->save( $job );
 
 		return $job;
+	}
+
+	/**
+	 * Whether the job has begun a step it cannot back out of.
+	 *
+	 * @param Job $job Job.
+	 */
+	private function committed( Job $job ): bool {
+		foreach ( $job->steps() as $name ) {
+			$step = $this->steps[ $name ] ?? null;
+
+			if ( $step instanceof PointOfNoReturn && $step->reached( $job ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * When a cancel arrived too late (see PointOfNoReturn), drops it and says
+	 * so; the job then carries on to its end.
+	 *
+	 * @param Job    $job Job.
+	 * @param Logger $log Log.
+	 * @return bool Whether it was too late.
+	 */
+	private function too_late_to_cancel( Job $job, Logger $log ): bool {
+		if ( ! $this->committed( $job ) ) {
+			return false;
+		}
+
+		wp_delete_file( $this->store->path( $job->id(), self::CANCEL_FILE ) );
+		$log->warning( __( 'Too late to cancel: the imported database is already live. Finishing the job.', 'zipline' ) );
+
+		return true;
 	}
 
 	/**

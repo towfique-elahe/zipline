@@ -13,6 +13,7 @@ namespace Zipline\Rest;
 use Zipline\Database\Target\Targets;
 use Zipline\Jobs\Job;
 use Zipline\Jobs\JobBusyException;
+use Zipline\Jobs\JobCommittedException;
 use Zipline\Jobs\JobException;
 use Zipline\Jobs\JobStore;
 use Zipline\Jobs\Pipelines;
@@ -527,6 +528,8 @@ final class JobsController extends \WP_REST_Controller {
 
 		try {
 			$job = Pipelines::runner( $this->store() )->cancel( $job->id() );
+		} catch ( JobCommittedException $e ) {
+			return self::error( 'zipline_job_committed', $e->getMessage(), 409 );
 		} catch ( JobException $e ) {
 			return self::error( 'zipline_job_error', $e->getMessage(), 500 );
 		}

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace Zipline\Compat;
 
+use Zipline\Replace\SerializedReplacer;
 use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -118,7 +119,8 @@ final class Elementor implements PostProcessor {
 	 * @return int Files changed.
 	 */
 	public static function rewrite_files( string $dir, string $pattern, array $pairs ): int {
-		$count = 0;
+		$count    = 0;
+		$replacer = new SerializedReplacer( $pairs );
 
 		foreach ( is_dir( $dir ) && ! is_link( $dir ) ? (array) glob( $dir . '/' . $pattern ) : array() as $file ) {
 			$file = (string) $file;
@@ -128,7 +130,7 @@ final class Elementor implements PostProcessor {
 			}
 
 			$text    = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local generated file.
-			$changed = strtr( $text, $pairs );
+			$changed = $replacer->replace_text( $text );
 
 			if ( $changed !== $text && false !== file_put_contents( $file, $changed ) ) {
 				++$count;

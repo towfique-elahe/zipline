@@ -104,6 +104,10 @@ Only the content folder travels (`wp-content`, plus plugins or uploads folders a
 - `ReplacePairs` also adds pairs for the old ABSPATH and uploads path, so that `/Users/…/Studio/furnible/` becomes `/home/…/public_html/`.
 - `Replace\SerializedReplacer` is a token walker over PHP serialized strings. It rewrites the contents of `s:N:"…"` and recomputes N. It never calls `unserialize()`, which keeps it safe and stops classes from unknown plugins being broken. It also handles nested and double-serialized values.
 - It runs on the temporary tables (section 4), column by column, in resumable batches. GUIDs are left alone by default, with an option to replace them.
+- Rules added in 5.5:
+  - A match counts only where the old value ends: `https://shop.com` is left alone inside `https://shop.com.au`, and `/var/www/site` inside `/var/www/site2`.
+  - Primary key columns are never rewritten.
+  - Serialized values with white space around them are still walked, as WordPress trims them before unserializing.
 
 ## 4. Safe import: temp prefix and an atomic swap
 
@@ -152,6 +156,7 @@ Only the content folder travels (`wp-content`, plus plugins or uploads folders a
 - **`Runner`** runs steps in time-boxed slices. Each slice stops at about 20s or about 70% of `memory_limit`, whichever comes first, and records a cursor (table plus last primary key, a file-list offset, or a byte offset).
 - **The browser drives the job.** The React UI calls `POST /jobs/{id}/tick` in a loop, so there is no dependency on WP-Cron or loopback requests. WP-CLI runs the same steps in a single loop without time limits.
 - **A lock file** prevents two jobs from running at once. Jobs can be cancelled and resumed after a page reload.
+- **No cancelling once the swap has begun** (5.5, `PointOfNoReturn`). The imported database is live at that point, and cancelling would put the old files back under it. The swap's own record in the database counts too, even if the request died before the job was saved. The job then runs to its end, and a rollback undoes it.
 - **Recovery:** each slice is marked in the job file before it runs, so the next tick knows when a request died. A shutdown hook, plus WordPress's fatal-error message filter, records PHP's fatal error to name the cause (out of memory, time limit).
   - A thrown error or a dead request is retried up to 5 times, after 2, 4, 8 and 16 s.
   - Each failure halves the job's pace: shorter slices and smaller row batches, down to 1/16.

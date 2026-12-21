@@ -249,6 +249,21 @@ final class Scanner {
 			$path    = $folder['path'] . '/' . $name;
 			$archive = $folder['as'] . '/' . $name;
 
+			// An archive holds UTF-8 paths with forward slashes only. Saying so
+			// here beats failing the export on it later (a backslash), or losing
+			// the file to a changed name (bytes that are not UTF-8).
+			if ( str_contains( $name, '\\' ) || 1 !== preg_match( '//u', $name ) ) {
+				$cursor = self::warn(
+					$cursor,
+					sprintf(
+						/* translators: %s: file or folder path, relative to the site folder. */
+						__( 'Skipped %s: its name has a backslash or characters that are not UTF-8, which an archive cannot hold. Rename it to take it along.', 'zipline' ),
+						1 === preg_match( '//u', $archive ) ? $archive : (string) preg_replace( '/[\x80-\xFF]/', '?', $archive )
+					)
+				);
+				continue;
+			}
+
 			if ( is_dir( $path ) ) {
 				if ( $exclusions->excludes( $archive, true ) ) {
 					continue;

@@ -56,6 +56,7 @@ final class UnpackDatabase extends AbstractStep {
 		$reader    = new Reader( (string) $job->option( 'archive' ) );
 		$dump      = $this->work_file( $job, self::DUMP_FILE );
 		$done      = false;
+		$paused    = false;
 
 		foreach ( $reader->entries( (int) $state['offset'] ) as $entry ) {
 			if ( Format::DATABASE_PATH !== $entry->path ) {
@@ -72,8 +73,15 @@ final class UnpackDatabase extends AbstractStep {
 			}
 
 			if ( ! Limits::within( $deadline ) ) {
+				$paused = true;
 				break;
 			}
+		}
+
+		// The entries ran out before the database's last part: waiting longer
+		// would only find the same end again.
+		if ( ! $done && ! $paused ) {
+			throw new FatalStepException( __( 'The archive is damaged: its database ends before its last part.', 'zipline' ) );
 		}
 
 		$job->set_state( self::NAME, $state );

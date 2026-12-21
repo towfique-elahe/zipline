@@ -169,8 +169,26 @@ final class DownloadArchive extends RemoteStep {
 	 * @throws RemoteException When the other site sends a chunk of the wrong size (or cannot be reached, or refuses).
 	 */
 	private function fetch( Job $job, Client $client, string $name, string $path, array $state, float $deadline ): array {
-		$part   = $path . '.part';
-		$dir    = dirname( $path );
+		$part = $path . '.part';
+		$dir  = dirname( $path );
+
+		clearstatcache( true, $part );
+		clearstatcache( true, $path );
+
+		// A request that died after renaming the finished download, before the
+		// job was saved: the archive is there, whole.
+		if ( ! file_exists( $part ) && is_file( $path ) && filesize( $path ) === $state['size'] ) {
+			$state['offset'] = $state['size'];
+			$state['done']   = true;
+			$job->set_state( self::NAME, $state );
+
+			return $state;
+		}
+
+		// Never trust the saved offset beyond what the file holds: padding
+		// a missing or shorter file would leave zeros in the archive.
+		$state['offset'] = min( $state['offset'], file_exists( $part ) ? (int) filesize( $part ) : 0 );
+
 		$handle = ( is_dir( $dir ) || wp_mkdir_p( $dir ) ) ? fopen( $part, 'c' ) : false;
 
 		if ( false === $handle ) {

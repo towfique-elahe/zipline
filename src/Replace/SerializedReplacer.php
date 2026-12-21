@@ -30,8 +30,14 @@ defined( 'ABSPATH' ) || exit;
  *   (Serializable) objects are left untouched.
  * - A value that looks serialized but does not parse is left unchanged and
  *   counted in $skipped, rather than risk corrupting it further.
- * - Plain text, including JSON, gets a single-pass strtr(): longest match
- *   first, and replaced text is never searched again.
+ * - Plain text, including JSON, gets a single pass: longest match first,
+ *   and replaced text is never searched again.
+ * - A match counts only where the old value ends: not when it runs on into
+ *   a longer host or name. https://shop.com is not replaced inside
+ *   https://shop.com.au or https://shop.community, and /var/www/site is not
+ *   replaced inside /var/www/site2.
+ * - Values with white space around them, which WordPress trims before
+ *   unserializing, are walked as serialized data too.
  */
 final class SerializedReplacer {
 
@@ -45,11 +51,49 @@ final class SerializedReplacer {
 	public int $skipped = 0;
 
 	/**
+	 * What may not follow a match: a letter, digit or underscore, or a dot or
+	 * hyphen that leads on to one. Either would make it a longer host, port,
+	 * folder or file name that only starts with the old value.
+	 */
+	private const CONTINUES = '(?![A-Za-z0-9_]|[.\-][A-Za-z0-9])';
+
+	/**
+	 * Every search string, longest first, in one pattern.
+	 *
+	 * @var string
+	 */
+	private string $pattern = '';
+
+	/**
 	 * Creates the replacer.
 	 *
 	 * @param array<string, string> $pairs Search => replace, as ReplacePairs::build() returns.
 	 */
-	public function __construct( private readonly array $pairs ) {}
+	public function __construct( private readonly array $pairs ) {
+		$searches = array_map( 'strval', array_keys( $pairs ) );
+
+		usort( $searches, static fn( string $a, string $b ): int => strlen( $b ) <=> strlen( $a ) );
+
+		if ( array() !== $searches ) {
+			$this->pattern = '/(?:' . implode( '|', array_map( static fn( string $search ): string => preg_quote( $search, '/' ), $searches ) ) . ')' . self::CONTINUES . '/';
+		}
+	}
+
+	/**
+	 * Replaces in plain text (no serialized data), with the same rules.
+	 *
+	 * @param string $text Text.
+	 */
+	public function replace_text( string $text ): string {
+		if ( '' === $this->pattern || ! $this->contains_search( $text ) ) {
+			return $text;
+		}
+
+		$result = preg_replace_callback( $this->pattern, fn( array $found ): string => $this->pairs[ $found[0] ], $text );
+
+		// Only on a PCRE failure (such as a backtrack limit): fall back to a plain single pass.
+		return null === $result ? strtr( $text, $this->pairs ) : $result;
+	}
 
 	/**
 	 * Replaces in a value, keeping serialized data valid.
@@ -61,25 +105,31 @@ final class SerializedReplacer {
 			return $value;
 		}
 
-		if ( ! self::looks_serialized( $value ) ) {
-			return strtr( $value, $this->pairs );
+		// WordPress trims a value before unserializing it (is_serialized()), so
+		// white space around serialized data is kept as it is and not counted.
+		$data = trim( $value );
+
+		if ( ! self::looks_serialized( $data ) ) {
+			return $this->replace_text( $value );
 		}
 
 		try {
 			$position = 0;
-			$result   = $this->walk( $value, $position, 0, true );
+			$result   = $this->walk( $data, $position, 0, true );
 		} catch ( \UnexpectedValueException $e ) {
 			$result = null;
 		}
 
 		// Unparseable, or trailing data after a complete value: leave it exactly as it is.
-		if ( null === $result || strlen( $value ) !== $position ) {
+		if ( null === $result || strlen( $data ) !== $position ) {
 			++$this->skipped;
 
 			return $value;
 		}
 
-		return $result;
+		$start = (int) strspn( $value, " \t\n\r\0\x0B" );
+
+		return substr( $value, 0, $start ) . $result . substr( $value, $start + strlen( $data ) );
 	}
 
 	/**

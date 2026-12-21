@@ -207,6 +207,30 @@ final class TableReplacerTest extends TestCase {
 	}
 
 	/**
+	 * Primary key columns are not rewritten, even when they hold the old URL:
+	 * a changed key could sort after the cursor and be replaced again, or
+	 * clash with another row's key.
+	 */
+	public function test_keys_are_left_alone(): void {
+		$pdo = $this->target->pdo;
+		$pdo->exec( 'CREATE TABLE zlt_test01_links (url varchar(191) PRIMARY KEY, note text)' );
+		$pdo->exec( "INSERT INTO zlt_test01_links VALUES ('http://old.test/a', 'see http://old.test/a'), ('http://old.test/b', 'b')" );
+
+		$cursor = TableReplacer::start( $this->target, self::STATE, 'zlt_test01_', array( 'zlt_test01_links' ), self::PAIRS );
+		while ( ! $cursor['done'] ) {
+			$cursor = TableReplacer::step( $cursor, $this->target, microtime( true ) + 60 );
+		}
+
+		$this->assertSame(
+			array(
+				array( 'http://old.test/a', 'see http://old.test/site/a' ),
+				array( 'http://old.test/b', 'b' ),
+			),
+			$pdo->query( 'SELECT url, note FROM zlt_test01_links ORDER BY url' )->fetchAll( \PDO::FETCH_NUM )
+		);
+	}
+
+	/**
 	 * Runs to completion.
 	 *
 	 * @param float $budget Seconds per step.

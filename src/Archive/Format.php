@@ -122,6 +122,16 @@ final class Format {
 			throw new ArchiveException( __( 'The archive is damaged: an entry header is unreadable.', 'zipline' ) );
 		}
 
+		// 64-bit fields above PHP_INT_MAX come out negative. A negative size
+		// would point the reader back at an entry it has read already.
+		$offset = (int) $fields['offset'];
+		$length = (int) $fields['length'];
+		$size   = (int) $fields['size'];
+
+		if ( $offset < 0 || $length < 0 || (int) $fields['stored'] < 0 || $size < 0 || $offset > $size - $length ) {
+			throw new ArchiveException( __( 'The archive is damaged: an entry header gives impossible sizes.', 'zipline' ) );
+		}
+
 		return new Entry(
 			$path,
 			(int) $fields['flags'],

@@ -284,6 +284,13 @@ final class Reader {
 			fclose( $output );
 		}
 
+		// Only the execute bits travel (a plugin's bundled helper program must
+		// still run); other permissions follow this server's defaults.
+		if ( $entry->is_last_part() && 0 !== ( $entry->mode & 0111 ) ) {
+			$perms = (int) fileperms( $target ) & 0777;
+			chmod( $target, $perms | ( ( $perms & 0444 ) >> 2 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Streaming extraction; no WordPress dependency.
+		}
+
 		if ( $entry->is_last_part() && $entry->mtime > 0 ) {
 			touch( $target, $entry->mtime ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- Keeps the original modification time.
 		}

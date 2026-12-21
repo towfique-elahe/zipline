@@ -274,15 +274,19 @@ final class SchemaNormalizer {
 				);
 				return null;
 			}
+		}
 
-			if ( 1 === preg_match( '/\bFOREIGN\s+KEY\b/i', $definition ) ) {
-				$warnings[] = sprintf(
-					/* translators: %s: database table name. */
-					__( '%s: dropped a foreign key, which the SQLite driver does not enforce.', 'zipline' ),
-					$table
-				);
-				return null;
-			}
+		// Foreign keys are dropped on every engine. On MySQL their names are
+		// unique per database, so the staged copy would clash with the live
+		// table's, and they follow a table when it is renamed, so the swap
+		// would leave live tables pointing at the backups.
+		if ( 1 === preg_match( '/\bFOREIGN\s+KEY\b/i', $definition ) ) {
+			$warnings[] = sprintf(
+				/* translators: %s: database table name. */
+				__( '%s: dropped a foreign key. The rows are all there; the database just no longer checks the link between the tables.', 'zipline' ),
+				$table
+			);
+			return null;
 		}
 
 		if ( ! in_array( $kind, array( 'PRIMARY', 'UNIQUE', 'KEY', 'INDEX' ), true ) || ! self::has_compact_key_limit( $target ) ) {
