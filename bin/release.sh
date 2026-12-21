@@ -89,10 +89,22 @@ if command -v wp > /dev/null 2>&1; then
 	# Parsing the 1 MB app bundle needs more than PHP's usual 128 MB. WP-CLI
 	# is usually a phar PHP can run directly with a higher limit.
 	wp_cli="$(command -v wp)"
+	new_pot="$(mktemp)"
 	if head -n 1 "$wp_cli" | grep -q php; then
-		php -d memory_limit=1G "$wp_cli" i18n make-pot . languages/zipline.pot --exclude=app,bin,tests,vendor,node_modules,dist
+		php -d memory_limit=1G "$wp_cli" i18n make-pot . "$new_pot" --exclude=app,bin,tests,vendor,node_modules,dist
 	else
-		wp i18n make-pot . languages/zipline.pot --exclude=app,bin,tests,vendor,node_modules,dist
+		wp i18n make-pot . "$new_pot" --exclude=app,bin,tests,vendor,node_modules,dist
+	fi
+
+	# Keep the committed file when only its creation date would change, so a
+	# release leaves the working tree clean.
+	if diff -q <(grep -v '^"POT-Creation-Date:' languages/zipline.pot) <(grep -v '^"POT-Creation-Date:' "$new_pot") > /dev/null; then
+		echo "languages/zipline.pot is up to date."
+		rm -f "$new_pot"
+	else
+		cat "$new_pot" > languages/zipline.pot
+		rm -f "$new_pot"
+		echo "languages/zipline.pot has changed strings: commit it with the release."
 	fi
 else
 	echo "WP-CLI is not installed; keeping languages/zipline.pot as it is."
