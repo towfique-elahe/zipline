@@ -12,6 +12,10 @@ namespace Zipline\Database;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * Makes a CREATE TABLE from any source (MySQL, MariaDB, or the MySQL-on-SQLite
  * driver's SHOW CREATE TABLE) safe for a given target engine and version.

@@ -21,3 +21,6 @@ Thumbs.db
 /phpcs.xml
 /phpstan.neon
 /phpunit.xml
+
+# Release zips (bin/release.sh)
+/dist/

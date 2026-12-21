@@ -15,6 +15,15 @@ use Zipline\Support\Limits;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
+// Archives, SQL dumps and logs of several gigabytes are streamed in chunks at byte
+// offsets, which WP_Filesystem cannot do. Only Zipline's storage folder and the
+// site's own folders are touched.
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fclose, WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+
 /**
  * Resumable, crash-safe import into a temporary table prefix.
  *

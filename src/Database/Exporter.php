@@ -14,6 +14,15 @@ use Zipline\Support\Limits;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
+// Archives, SQL dumps and logs of several gigabytes are streamed in chunks at byte
+// offsets, which WP_Filesystem cannot do. Only Zipline's storage folder and the
+// site's own folders are touched.
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fclose, WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+
 /**
  * Resumable database export.
  *
@@ -127,7 +136,7 @@ final class Exporter {
 			$header .= '' !== $name ? '-- ' . $name . ': ' . str_replace( array( "\r", "\n" ), ' ', $value ) . "\n" : '';
 		}
 
-		if ( false === file_put_contents( $path, $header ) ) {
+		if ( false === file_put_contents( $path, $header ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Starts a dump that is then appended to in chunks.
 			throw new ExportException(
 				sprintf(
 					/* translators: %s: file path. */
@@ -331,7 +340,7 @@ final class Exporter {
 			$sql .= ' LIMIT ' . $limit . ' OFFSET ' . $cursor['offset'];
 		}
 
-		$rows = $wpdb->get_results( $sql, ARRAY_N ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Built from escaped identifiers and RowEscaper literals.
+		$rows = $wpdb->get_results( $sql, ARRAY_N ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Built from escaped identifiers and RowEscaper literals.
 
 		if ( '' !== $wpdb->last_error || ! is_array( $rows ) ) {
 			throw new ExportException(
@@ -499,7 +508,7 @@ final class Exporter {
 	private static function create_statement( string $table ): string {
 		global $wpdb;
 
-		$row = $wpdb->get_row( 'SHOW CREATE TABLE ' . RowEscaper::identifier( $table ), ARRAY_N ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Escaped identifier.
+		$row = $wpdb->get_row( 'SHOW CREATE TABLE ' . RowEscaper::identifier( $table ), ARRAY_N ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Escaped identifier.
 
 		if ( '' !== $wpdb->last_error || ! is_array( $row ) || ! isset( $row[1] ) ) {
 			throw new ExportException(
@@ -526,8 +535,8 @@ final class Exporter {
 	private static function describe( string $table ): array {
 		global $wpdb;
 
-		$fields = $wpdb->get_results( 'SHOW COLUMNS FROM ' . RowEscaper::identifier( $table ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Escaped identifier.
-		$keys   = $wpdb->get_results( 'SHOW KEYS FROM ' . RowEscaper::identifier( $table ) . " WHERE Key_name = 'PRIMARY'", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Escaped identifier.
+		$fields = $wpdb->get_results( 'SHOW COLUMNS FROM ' . RowEscaper::identifier( $table ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Escaped identifier.
+		$keys   = $wpdb->get_results( 'SHOW KEYS FROM ' . RowEscaper::identifier( $table ) . " WHERE Key_name = 'PRIMARY'", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Escaped identifier.
 
 		if ( '' !== $wpdb->last_error || ! is_array( $fields ) || ! is_array( $keys ) ) {
 			throw new ExportException(

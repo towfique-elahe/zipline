@@ -70,7 +70,7 @@ final class Limits {
 			return 0 === $limit;
 		}
 
-		return @set_time_limit( max( $limit, (int) self::MAX_SLICE_SECONDS + self::GRACE_SECONDS ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; then the old limit stays.
+		return @set_time_limit( max( $limit, (int) self::MAX_SLICE_SECONDS + self::GRACE_SECONDS ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- Some hosts forbid it; then the old limit stays.
 	}
 
 	/**

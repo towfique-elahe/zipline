@@ -22,6 +22,10 @@ use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * Runs PrefixRewriter once, then TableReplacer over the temporary tables,
  * replacing the source's URLs and paths (from the manifest) with this site's.

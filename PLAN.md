@@ -34,7 +34,6 @@ The same information appears everywhere it is declared, so that WordPress, wordp
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       zipline
  * Domain Path:       /languages
- * Update URI:        false
  *
  * @package Zipline
  */
@@ -317,6 +316,7 @@ Done in 4.6 for push and pull:
 - The calls stay readable in `build/zipline-app.js`, with their `translators:` comments (a small Vite plugin turns them into JSDoc comments, which Rolldown keeps), so `wp i18n make-pot` and translate.wordpress.org find every string.
 - REST calls send `_locale=user`, so errors come back in the admin's language. Numbers and dates use the language on `<html lang>`.
 - `composer i18n` writes `languages/zipline.pot` (build the app first).
+- There is no `load_plugin_textdomain()` call (removed in 5.6, as Plugin Check asks). WordPress loads the translations itself from `wp-content/languages/plugins`, where translate.wordpress.org's language packs go.
 
 **Screens** (each one maps to a card pattern in the screenshots):
 1. **Overview:** a site card with an engine badge ("SQLite · Studio" or "MySQL 8.0"), a size-breakdown bar chart (Contribution History style), a recent-jobs list (Recent Transactions style), and quick actions: Export, Import, Push and Pull.

@@ -303,7 +303,7 @@ final class ArchivesController extends \WP_REST_Controller {
 		// Multi-GB archives take longer than any time limit, and output
 		// buffers would hold the whole file in memory.
 		if ( function_exists( 'set_time_limit' ) ) {
-			@set_time_limit( 0 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts.
+			@set_time_limit( 0 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- Disabled on some hosts.
 		}
 		while ( ob_get_level() > 0 ) {
 			ob_end_clean();

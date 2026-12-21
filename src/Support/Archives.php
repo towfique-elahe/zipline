@@ -16,6 +16,10 @@ use Zipline\Jobs\Steps\Preflight;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * Archives are always named, never addressed by path: the REST API takes a
  * file name and looks for it only in the storage folder's archives/ (exports

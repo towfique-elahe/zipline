@@ -14,6 +14,10 @@ use Zipline\Support\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * One folder per job: jobs/<id>/job.json, plus the job's own working files
  * (file list, SQL dump, log). Writes are atomic (temporary file, then rename),
@@ -114,7 +118,7 @@ final class JobStore {
 		$tmp  = $file . '.tmp';
 		$json = json_encode( $job->to_array(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Explicit flags.
 
-		if ( false === $json || false === file_put_contents( $tmp, $json ) || ! rename( $tmp, $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic replace.
+		if ( false === $json || false === file_put_contents( $tmp, $json ) || ! rename( $tmp, $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Atomic replace of a job file in Zipline's storage folder.
 			throw new JobException( __( 'Cannot save the job. The disk may be full.', 'zipline' ) );
 		}
 	}

@@ -25,6 +25,11 @@ use Zipline\Support\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
+// Archives, SQL dumps and logs of several gigabytes are streamed in chunks at byte
+// offsets, which WP_Filesystem cannot do. Only Zipline's storage folder and the
+// site's own folders are touched.
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fclose, WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.WP.AlternativeFunctions.file_system_operations_fread
+
 /**
  * Every route takes only requests signed with this site's connection key
  * (Remote\Auth), and every answer is signed. The other site always starts

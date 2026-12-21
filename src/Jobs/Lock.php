@@ -12,6 +12,11 @@ namespace Zipline\Jobs;
 
 defined( 'ABSPATH' ) || exit;
 
+// Archives, SQL dumps and logs of several gigabytes are streamed in chunks at byte
+// offsets, which WP_Filesystem cannot do. Only Zipline's storage folder and the
+// site's own folders are touched.
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fclose, WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+
 /**
  * An exclusive, non-blocking file lock (flock).
  *

@@ -179,8 +179,8 @@ final class Command {
 	 * replace are kept as a backup: undo with `wp zipline rollback`.
 	 *
 	 * This site's wp-config.php and server setup stay as they are. Files the
-	 * archive doesn't have stay too; files it does have are overwritten and
-	 * are not backed up yet.
+	 * archive doesn't have stay too; files it does have are overwritten, and
+	 * the ones they replace are kept with the backup.
 	 *
 	 * After the import, log in with a user account from the imported site.
 	 *
@@ -255,7 +255,7 @@ final class Command {
 			\WP_CLI::confirm(
 				sprintf(
 					/* translators: 1: this site's address, 2: the address of the site in the archive. */
-					__( 'Replace %1$s with the site from %2$s? The database is replaced (the current one is kept as a backup) and wp-content files are overwritten (not backed up).', 'zipline' ),
+					__( 'Replace %1$s with the site from %2$s? The database is replaced and wp-content files are overwritten; the current database and the replaced files are kept as a backup.', 'zipline' ),
 					home_url(),
 					(string) $preview['source']['home']
 				),

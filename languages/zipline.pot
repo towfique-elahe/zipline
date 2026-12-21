@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T05:44:19+00:00\n"
+"POT-Creation-Date: 2026-12-21T06:14:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: zipline\n"
@@ -56,135 +56,135 @@ msgstr ""
 msgid "Open Zipline"
 msgstr ""
 
-#: src/Archive/Format.php:116
+#: src/Archive/Format.php:120
 msgid "The archive is damaged: an entry header is missing."
 msgstr ""
 
-#: src/Archive/Format.php:122
+#: src/Archive/Format.php:126
 msgid "The archive is damaged: an entry header is unreadable."
 msgstr ""
 
-#: src/Archive/Format.php:132
+#: src/Archive/Format.php:136
 msgid "The archive is damaged: an entry header gives impossible sizes."
 msgstr ""
 
 #. translators: %s: the path found in the archive.
-#: src/Archive/Format.php:208
+#: src/Archive/Format.php:212
 #, php-format
 msgid "Unsafe path in archive: \"%s\"."
 msgstr ""
 
-#: src/Archive/Manifest.php:51
+#: src/Archive/Manifest.php:55
 msgid "The archive’s manifest is unreadable."
 msgstr ""
 
-#: src/Archive/Manifest.php:55
+#: src/Archive/Manifest.php:59
 msgid "This archive was made by a newer version of Zipline. Update Zipline on this site to import it."
 msgstr ""
 
-#: src/Archive/Manifest.php:75
+#: src/Archive/Manifest.php:79
 msgid "Cannot encode the manifest."
 msgstr ""
 
 #. translators: %s: archive file path.
-#: src/Archive/Reader.php:69
+#: src/Archive/Reader.php:78
 #, php-format
 msgid "Cannot open the archive %s."
 msgstr ""
 
-#: src/Archive/Reader.php:79
+#: src/Archive/Reader.php:88
 msgid "This is not a Zipline archive, or it was changed in transfer (for example by an FTP client in text mode)."
 msgstr ""
 
-#: src/Archive/Reader.php:124
+#: src/Archive/Reader.php:133
 msgid "The archive is incomplete: it has no manifest. The export or upload may have been cut off."
 msgstr ""
 
-#: src/Archive/Reader.php:130
+#: src/Archive/Reader.php:139
 msgid "The archive is damaged: its manifest is missing."
 msgstr ""
 
-#: src/Archive/Reader.php:135
+#: src/Archive/Reader.php:144
 msgid "The archive is damaged: its manifest is far too large."
 msgstr ""
 
 #. translators: %s: path of a file inside the archive.
-#: src/Archive/Reader.php:187
+#: src/Archive/Reader.php:196
 #, php-format
 msgid "The archive is damaged or incomplete: %s is cut off."
 msgstr ""
 
 #. translators: %s: folder path.
-#: src/Archive/Reader.php:231
-#: src/Archive/Reader.php:244
+#: src/Archive/Reader.php:240
+#: src/Archive/Reader.php:253
 #, php-format
 msgid "Cannot create the folder %s."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Archive/Reader.php:256
+#: src/Archive/Reader.php:265
 #, php-format
 msgid "Cannot write %s."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Archive/Reader.php:272
+#: src/Archive/Reader.php:281
 #, php-format
 msgid "Writing %s failed. The disk may be full."
 msgstr ""
 
-#: src/Archive/Reader.php:317
+#: src/Archive/Reader.php:326
 msgid "Cannot start decompression."
 msgstr ""
 
 #. translators: %s: path of a file inside the archive.
-#: src/Archive/Reader.php:329
+#: src/Archive/Reader.php:338
 #, php-format
 msgid "The archive is cut off inside %s."
 msgstr ""
 
 #. translators: %s: path of a file inside the archive.
-#: src/Archive/Reader.php:344
+#: src/Archive/Reader.php:353
 #, php-format
 msgid "The archive is damaged: %s cannot be decompressed."
 msgstr ""
 
 #. translators: %s: path of a file inside the archive.
-#: src/Archive/Reader.php:359
-#: src/Archive/Reader.php:373
+#: src/Archive/Reader.php:368
+#: src/Archive/Reader.php:382
 #, php-format
 msgid "The archive is damaged: %s does not match its checksum."
 msgstr ""
 
 #. translators: %s: archive file path.
-#: src/Archive/Writer.php:76
+#: src/Archive/Writer.php:85
 #, php-format
 msgid "Cannot create the archive %s."
 msgstr ""
 
 #. translators: %s: archive file path.
-#: src/Archive/Writer.php:104
+#: src/Archive/Writer.php:113
 #, php-format
 msgid "Cannot reopen the archive %s."
 msgstr ""
 
-#: src/Archive/Writer.php:114
+#: src/Archive/Writer.php:123
 msgid "Cannot resume: the archive does not match the saved progress."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Archive/Writer.php:151
+#: src/Archive/Writer.php:160
 #: src/Cli/Command.php:234
 #: src/Cli/Command.php:550
 #, php-format
 msgid "Cannot read %s."
 msgstr ""
 
-#: src/Archive/Writer.php:321
+#: src/Archive/Writer.php:330
 msgid "Cannot start compression."
 msgstr ""
 
-#: src/Archive/Writer.php:351
+#: src/Archive/Writer.php:360
 msgid "Writing the archive failed. The disk may be full."
 msgstr ""
 
@@ -209,7 +209,7 @@ msgstr ""
 #. translators: 1: this site's address, 2: the address of the site in the archive.
 #: src/Cli/Command.php:258
 #, php-format
-msgid "Replace %1$s with the site from %2$s? The database is replaced (the current one is kept as a backup) and wp-content files are overwritten (not backed up)."
+msgid "Replace %1$s with the site from %2$s? The database is replaced and wp-content files are overwritten; the current database and the replaced files are kept as a backup."
 msgstr ""
 
 #: src/Cli/Command.php:326
@@ -247,7 +247,7 @@ msgstr ""
 
 #: src/Cli/Command.php:466
 #: src/Cli/Command.php:1819
-#: src/Jobs/Steps/Preflight.php:77
+#: src/Jobs/Steps/Preflight.php:81
 msgid "Zipline cannot create its storage folder. Check that wp-content is writable."
 msgstr ""
 
@@ -690,10 +690,10 @@ msgstr ""
 
 #. translators: 1: the other site's address, 2: a message from or about that site, a full sentence.
 #: src/Cli/Command.php:1796
-#: src/Jobs/Steps/ConnectRemote.php:115
-#: src/Jobs/Steps/RemoteExport.php:102
-#: src/Jobs/Steps/RemoteImport.php:105
-#: src/Jobs/Steps/RemoteRollback.php:95
+#: src/Jobs/Steps/ConnectRemote.php:119
+#: src/Jobs/Steps/RemoteExport.php:106
+#: src/Jobs/Steps/RemoteImport.php:109
+#: src/Jobs/Steps/RemoteRollback.php:99
 #, php-format
 msgid "On %1$s: %2$s"
 msgstr ""
@@ -997,372 +997,372 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: file path.
-#: src/Database/Exporter.php:134
+#: src/Database/Exporter.php:143
 #, php-format
 msgid "Cannot write the export file %s."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Database/Exporter.php:201
+#: src/Database/Exporter.php:210
 #, php-format
 msgid "Cannot open the export file %s."
 msgstr ""
 
-#: src/Database/Exporter.php:210
+#: src/Database/Exporter.php:219
 msgid "Cannot rewind the export file to the last completed batch."
 msgstr ""
 
 #. translators: 1: database table name, 2: database error message.
-#: src/Database/Exporter.php:340
+#: src/Database/Exporter.php:349
 #, php-format
 msgid "Reading rows of %1$s failed: %2$s"
 msgstr ""
 
 #. translators: %s: database error message.
-#: src/Database/Exporter.php:451
+#: src/Database/Exporter.php:460
 #, php-format
 msgid "Listing the database tables failed: %s"
 msgstr ""
 
 #. translators: 1: database table name, 2: its type as the database reports it, such as "view".
-#: src/Database/Exporter.php:478
+#: src/Database/Exporter.php:487
 #, php-format
 msgid "%1$s is a %2$s, not a table; Zipline 1.0 does not export views."
 msgstr ""
 
 #. translators: 1: database table name, 2: database error message.
-#: src/Database/Exporter.php:508
+#: src/Database/Exporter.php:517
 #, php-format
 msgid "Reading the structure of %1$s failed: %2$s"
 msgstr ""
 
 #. translators: 1: database table name, 2: database error message.
-#: src/Database/Exporter.php:536
+#: src/Database/Exporter.php:545
 #, php-format
 msgid "Describing %1$s failed: %2$s"
 msgstr ""
 
-#: src/Database/Exporter.php:603
+#: src/Database/Exporter.php:612
 msgid "Writing the export file failed. The disk may be full."
 msgstr ""
 
-#: src/Database/Exporter.php:620
+#: src/Database/Exporter.php:629
 msgid "Cannot read the export file position."
 msgstr ""
 
 #. translators: %s: file path of the SQL dump.
-#: src/Database/Importer.php:84
+#: src/Database/Importer.php:93
 #, php-format
 msgid "Cannot read the SQL dump %s."
 msgstr ""
 
 #. translators: %s: database table prefix.
-#: src/Database/Importer.php:97
-#: src/Database/Importer.php:242
+#: src/Database/Importer.php:106
+#: src/Database/Importer.php:251
 #, php-format
 msgid "Invalid temporary prefix %s."
 msgstr ""
 
 #. translators: %s: the reason, an error message.
-#: src/Database/Importer.php:330
+#: src/Database/Importer.php:339
 #, php-format
 msgid "The dump contains a table definition Zipline cannot read: %s"
 msgstr ""
 
-#: src/Database/Importer.php:366
+#: src/Database/Importer.php:375
 msgid "The dump contains an INSERT Zipline cannot read."
 msgstr ""
 
 #. translators: %s: database table name.
-#: src/Database/Importer.php:375
+#: src/Database/Importer.php:384
 #, php-format
 msgid "The dump inserts into %s before defining it."
 msgstr ""
 
 #. translators: %s: database table name.
-#: src/Database/Importer.php:385
+#: src/Database/Importer.php:394
 #, php-format
 msgid "The dump has an INSERT into %s that does more than add rows of values. Zipline only runs plain INSERT … VALUES statements, so it stopped."
 msgstr ""
 
 #. translators: 1: database table name, 2: size of the statement in megabytes, 3: largest size the server accepts, in megabytes.
-#: src/Database/Importer.php:398
+#: src/Database/Importer.php:407
 #, php-format
 msgid "A row group for %1$s is %2$.1f MB, more than this database server accepts in one statement (max_allowed_packet, %3$.1f MB). Ask your host to raise max_allowed_packet above %2$.0f MB."
 msgstr ""
 
 #. translators: %s: the start of the SQL statement.
-#: src/Database/Importer.php:427
+#: src/Database/Importer.php:436
 #, php-format
 msgid "Skipped a statement Zipline does not run: %s"
 msgstr ""
 
 #. translators: 1: database table name, 2: the archive's table prefix, such as wp_, 3: a table name prefix, such as wp_ or zlb_.
-#: src/Database/Importer.php:467
+#: src/Database/Importer.php:476
 #, php-format
 msgid "The archive has a table %1$s outside its table prefix %2$s, and its name starts with %3$s, which belongs to this site’s own tables or to Zipline’s. Zipline stopped: the archive does not match its own manifest."
 msgstr ""
 
 #. translators: 1: database table prefix, such as wp_, 2: database table name.
-#: src/Database/Importer.php:485
+#: src/Database/Importer.php:494
 #, php-format
 msgid "With the table prefix %1$s, the table %2$s would get a name longer than databases allow (64 characters). Use a shorter table prefix on the destination."
 msgstr ""
 
-#: src/Database/Importer.php:517
+#: src/Database/Importer.php:526
 msgid "The import’s temporary tables are gone. Start the import again."
 msgstr ""
 
-#: src/Database/Importer.php:521
+#: src/Database/Importer.php:530
 msgid "The import’s saved progress is unreadable. Start the import again."
 msgstr ""
 
 #. translators: %s: database table prefix.
-#: src/Database/PrefixRewriter.php:60
+#: src/Database/PrefixRewriter.php:64
 #, php-format
 msgid "Invalid table prefix \"%s\"."
 msgstr ""
 
-#: src/Database/RowEscaper.php:74
+#: src/Database/RowEscaper.php:78
 msgid "SQL has no literal for INF or NAN."
 msgstr ""
 
 #. translators: %s: a PHP type name, such as array.
-#: src/Database/RowEscaper.php:84
+#: src/Database/RowEscaper.php:88
 #, php-format
 msgid "Cannot write a %s as SQL."
 msgstr ""
 
-#: src/Database/RowEscaper.php:130
+#: src/Database/RowEscaper.php:134
 msgid "An INSERT needs at least one row."
 msgstr ""
 
-#: src/Database/SchemaNormalizer.php:145
+#: src/Database/SchemaNormalizer.php:149
 msgid "Not a CREATE TABLE statement."
 msgstr ""
 
 #. translators: %s: database table name.
-#: src/Database/SchemaNormalizer.php:204
+#: src/Database/SchemaNormalizer.php:208
 #, php-format
 msgid "Unbalanced parentheses in CREATE TABLE %s."
 msgstr ""
 
 #. translators: 1: database table name, 2: column name, 3: database product, such as MySQL, 4: its version, 5: column type, such as TEXT.
-#: src/Database/SchemaNormalizer.php:236
+#: src/Database/SchemaNormalizer.php:240
 #, php-format
 msgid "%1$s.%2$s: removed a default value, which %3$s %4$s does not allow on %5$s columns."
 msgstr ""
 
 #. translators: 1: database table name, 2: index type, FULLTEXT or SPATIAL.
-#: src/Database/SchemaNormalizer.php:271
+#: src/Database/SchemaNormalizer.php:275
 #, php-format
 msgid "%1$s: dropped a %2$s index, which SQLite does not support. Searches still work, just without that index."
 msgstr ""
 
 #. translators: %s: database table name.
-#: src/Database/SchemaNormalizer.php:286
+#: src/Database/SchemaNormalizer.php:290
 #, php-format
 msgid "%s: dropped a foreign key. The rows are all there; the database just no longer checks the link between the tables."
 msgstr ""
 
 #. translators: 1: database table name, 2: column name, 3: number of characters, 4: database product, such as MySQL, 5: its version.
-#: src/Database/SchemaNormalizer.php:336
+#: src/Database/SchemaNormalizer.php:340
 #, php-format
 msgid "%1$s: the unique index on %2$s now compares only the first %3$d characters, the most %4$s %5$s allows."
 msgstr ""
 
 #. translators: 1: database table name, 2: database product, such as MySQL, 3: its version.
-#: src/Database/SchemaNormalizer.php:352
+#: src/Database/SchemaNormalizer.php:356
 #, php-format
 msgid "%1$s: shortened index prefixes to fit the 767-byte key limit of %2$s %3$s."
 msgstr ""
 
 #. translators: 1: database table name, 2: storage engine name, such as MyISAM.
-#: src/Database/SchemaNormalizer.php:382
+#: src/Database/SchemaNormalizer.php:386
 #, php-format
 msgid "%1$s: converted from ENGINE=%2$s to InnoDB."
 msgstr ""
 
 #. translators: %s: database table name.
-#: src/Database/SchemaNormalizer.php:391
+#: src/Database/SchemaNormalizer.php:395
 #, php-format
 msgid "%s: removed table partitioning; the data is kept in one partition."
 msgstr ""
 
 #. translators: 1: database table name, 2: collation name, 3: database product, such as MySQL, 4: its version, 5: collation used instead.
-#: src/Database/SchemaNormalizer.php:406
-#: src/Database/SchemaNormalizer.php:452
+#: src/Database/SchemaNormalizer.php:410
+#: src/Database/SchemaNormalizer.php:456
 #, php-format
 msgid "%1$s: collation %2$s is not available on %3$s %4$s; using %5$s."
 msgstr ""
 
-#: src/Database/SqlStatementReader.php:101
+#: src/Database/SqlStatementReader.php:110
 msgid "Chunk size must be positive and the offset not negative."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Database/SqlStatementReader.php:110
+#: src/Database/SqlStatementReader.php:119
 #, php-format
 msgid "Cannot open SQL file %s."
 msgstr ""
 
-#: src/Database/SqlStatementReader.php:119
+#: src/Database/SqlStatementReader.php:128
 msgid "Cannot seek to the resume offset."
 msgstr ""
 
-#: src/Database/SqlStatementReader.php:164
+#: src/Database/SqlStatementReader.php:173
 msgid "A statement is larger than the allowed maximum."
 msgstr ""
 
-#: src/Database/SqlStatementReader.php:306
+#: src/Database/SqlStatementReader.php:315
 msgid "The file ends inside a quoted string."
 msgstr ""
 
-#: src/Database/SqlStatementReader.php:310
+#: src/Database/SqlStatementReader.php:319
 msgid "The file ends inside a /* comment */."
 msgstr ""
 
-#: src/Database/StateStore.php:60
+#: src/Database/StateStore.php:64
 msgid "Cannot encode the progress record."
 msgstr ""
 
-#: src/Database/StateStore.php:88
+#: src/Database/StateStore.php:92
 msgid "A saved progress record is unreadable. Start again."
 msgstr ""
 
 #. translators: %s: database table prefix of a backup.
-#: src/Database/TableSwapper.php:88
-#: src/Database/TableSwapper.php:173
+#: src/Database/TableSwapper.php:92
+#: src/Database/TableSwapper.php:177
 #, php-format
 msgid "Invalid backup prefix %s."
 msgstr ""
 
 #. translators: %s: database table name.
-#: src/Database/TableSwapper.php:209
+#: src/Database/TableSwapper.php:213
 #, php-format
 msgid "The imported table %s is missing, so nothing was swapped. Run the import again."
 msgstr ""
 
 #. translators: %s: database table name.
-#: src/Database/TableSwapper.php:443
+#: src/Database/TableSwapper.php:447
 #, php-format
 msgid "Cannot read the structure of %s."
 msgstr ""
 
 #. translators: 1: the start of the SQL statement, 2: database error message.
-#: src/Database/Target/WpdbTarget.php:103
+#: src/Database/Target/WpdbTarget.php:107
 #, php-format
 msgid "The database rejected a statement (%1$s): %2$s"
 msgstr ""
 
 #. translators: 1: the start of the SQL query, 2: database error message.
-#: src/Database/Target/WpdbTarget.php:132
-#: src/Database/Target/WpdbTarget.php:163
+#: src/Database/Target/WpdbTarget.php:136
+#: src/Database/Target/WpdbTarget.php:167
 #, php-format
 msgid "A query failed (%1$s): %2$s"
 msgstr ""
 
 #. translators: %s: database error message.
-#: src/Database/Target/WpdbTarget.php:224
+#: src/Database/Target/WpdbTarget.php:228
 #, php-format
 msgid "Listing tables failed: %s"
 msgstr ""
 
-#: src/Database/Target/WpdbTarget.php:246
+#: src/Database/Target/WpdbTarget.php:250
 msgid "unknown error"
 msgstr ""
 
 #. translators: %s: folder path.
-#: src/Filesystem/FileSnapshot.php:106
+#: src/Filesystem/FileSnapshot.php:115
 #, php-format
 msgid "Cannot create the backup folder %s."
 msgstr ""
 
-#: src/Filesystem/FileSnapshot.php:121
+#: src/Filesystem/FileSnapshot.php:130
 msgid "Cannot write the backup journal."
 msgstr ""
 
 #. translators: %s: path of a file, relative to the site folder.
-#: src/Filesystem/FileSnapshot.php:183
+#: src/Filesystem/FileSnapshot.php:192
 #, php-format
 msgid "Cannot create the backup folder for %s."
 msgstr ""
 
 #. translators: %s: path of a file, relative to the site folder.
-#: src/Filesystem/FileSnapshot.php:202
+#: src/Filesystem/FileSnapshot.php:211
 #, php-format
 msgid "Cannot keep a copy of %s before replacing it."
 msgstr ""
 
 #. translators: %s: path of a file, relative to the site folder.
-#: src/Filesystem/FileSnapshot.php:384
+#: src/Filesystem/FileSnapshot.php:393
 #, php-format
 msgid "Cannot put %s back: a folder is in the way."
 msgstr ""
 
 #. translators: %s: path of a file, relative to the site folder.
-#: src/Filesystem/FileSnapshot.php:394
+#: src/Filesystem/FileSnapshot.php:403
 #, php-format
 msgid "Cannot create the folder for %s."
 msgstr ""
 
 #. translators: %s: path of a file, relative to the site folder.
-#: src/Filesystem/FileSnapshot.php:404
+#: src/Filesystem/FileSnapshot.php:413
 #, php-format
 msgid "Cannot put %s back."
 msgstr ""
 
-#: src/Filesystem/FileSnapshot.php:457
+#: src/Filesystem/FileSnapshot.php:466
 msgid "Cannot write the backup journal. The disk may be full."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Filesystem/Scanner.php:132
+#: src/Filesystem/Scanner.php:141
 #, php-format
 msgid "Cannot create the file list %s."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Filesystem/Scanner.php:182
+#: src/Filesystem/Scanner.php:191
 #, php-format
 msgid "Cannot open the file list %s."
 msgstr ""
 
 #. translators: %s: folder path, relative to the site folder.
-#: src/Filesystem/Scanner.php:235
+#: src/Filesystem/Scanner.php:244
 #, php-format
 msgid "Skipped %s: the folder cannot be read."
 msgstr ""
 
 #. translators: %s: file or folder path, relative to the site folder.
-#: src/Filesystem/Scanner.php:260
+#: src/Filesystem/Scanner.php:269
 #, php-format
 msgid "Skipped %s: its name has a backslash or characters that are not UTF-8, which an archive cannot hold. Rename it to take it along."
 msgstr ""
 
 #. translators: %s: folder path, relative to the site folder.
-#: src/Filesystem/Scanner.php:277
+#: src/Filesystem/Scanner.php:286
 #, php-format
 msgid "Skipped %s: it is a symbolic link to a folder."
 msgstr ""
 
 #. translators: %s: file path, relative to the site folder.
-#: src/Filesystem/Scanner.php:301
+#: src/Filesystem/Scanner.php:310
 #, php-format
 msgid "Skipped %s: the file cannot be read."
 msgstr ""
 
-#: src/Filesystem/Scanner.php:352
+#: src/Filesystem/Scanner.php:361
 msgid "Writing the file list failed. The disk may be full."
 msgstr ""
 
 #: src/Jobs/ImportPreview.php:50
-#: src/Jobs/Steps/ValidateArchive.php:70
+#: src/Jobs/Steps/ValidateArchive.php:74
 msgid "This archive does not describe a site. It may come from an older Zipline build."
 msgstr ""
 
 #: src/Jobs/ImportPreview.php:59
-#: src/Jobs/Steps/ValidateArchive.php:63
+#: src/Jobs/Steps/ValidateArchive.php:67
 msgid "Zipline 1.0 imports into single sites only; this is a multisite network."
 msgstr ""
 
@@ -1371,95 +1371,95 @@ msgid "Cancelled."
 msgstr ""
 
 #. translators: 1: job type, such as export or pull, 2: job ID.
-#: src/Jobs/JobStore.php:57
+#: src/Jobs/JobStore.php:61
 #: src/Rest/JobsController.php:428
 #, php-format
 msgid "Another %1$s is still in progress (%2$s). Finish or cancel it first."
 msgstr ""
 
-#: src/Jobs/JobStore.php:67
+#: src/Jobs/JobStore.php:71
 msgid "Cannot create the job folder."
 msgstr ""
 
 #. translators: %s: job ID.
-#: src/Jobs/JobStore.php:90
+#: src/Jobs/JobStore.php:94
 #, php-format
 msgid "Job %s does not exist."
 msgstr ""
 
-#: src/Jobs/JobStore.php:118
+#: src/Jobs/JobStore.php:122
 msgid "Cannot save the job. The disk may be full."
 msgstr ""
 
-#: src/Jobs/JobStore.php:220
-#: src/Support/Backups.php:41
+#: src/Jobs/JobStore.php:224
+#: src/Support/Backups.php:45
 msgid "Invalid job ID."
-msgstr ""
-
-#: src/Jobs/Pipelines.php:92
-msgctxt "job type, in a sentence"
-msgid "export"
-msgstr ""
-
-#: src/Jobs/Pipelines.php:93
-msgctxt "job type, in a sentence"
-msgid "import"
-msgstr ""
-
-#: src/Jobs/Pipelines.php:94
-msgctxt "job type, in a sentence"
-msgid "check"
-msgstr ""
-
-#: src/Jobs/Pipelines.php:95
-msgctxt "job type, in a sentence"
-msgid "rollback"
 msgstr ""
 
 #: src/Jobs/Pipelines.php:96
 msgctxt "job type, in a sentence"
-msgid "push"
+msgid "export"
 msgstr ""
 
 #: src/Jobs/Pipelines.php:97
 msgctxt "job type, in a sentence"
-msgid "pull"
+msgid "import"
 msgstr ""
 
 #: src/Jobs/Pipelines.php:98
+msgctxt "job type, in a sentence"
+msgid "check"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:99
+msgctxt "job type, in a sentence"
+msgid "rollback"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:100
+msgctxt "job type, in a sentence"
+msgid "push"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:101
+msgctxt "job type, in a sentence"
+msgid "pull"
+msgstr ""
+
+#: src/Jobs/Pipelines.php:102
 msgctxt "job type, in a sentence"
 msgid "undo of a push"
 msgstr ""
 
 #. translators: %s: job type.
-#: src/Jobs/Pipelines.php:122
+#: src/Jobs/Pipelines.php:126
 #, php-format
 msgid "Unknown job type \"%s\"."
 msgstr ""
 
-#: src/Jobs/Runner.php:118
+#: src/Jobs/Runner.php:122
 #: src/Rest/JobsController.php:503
 msgid "Another request is working on this job. Try again in a moment."
 msgstr ""
 
 #. translators: 1: job type, such as export or pull, 2: job ID.
-#: src/Jobs/Runner.php:138
+#: src/Jobs/Runner.php:142
 #, php-format
 msgid "Started %1$s job %2$s."
 msgstr ""
 
-#: src/Jobs/Runner.php:235
+#: src/Jobs/Runner.php:239
 msgid "The imported database is already live, so this job can no longer be cancelled. It finishes in a moment; undo it afterwards with a rollback."
 msgstr ""
 
 #. translators: %d: PHP's memory_limit in megabytes.
-#: src/Jobs/Runner.php:270
+#: src/Jobs/Runner.php:274
 #, php-format
 msgid "PHP ran out of memory (memory_limit is %dM)."
 msgstr ""
 
 #. translators: %d: PHP's max_execution_time in seconds.
-#: src/Jobs/Runner.php:278
+#: src/Jobs/Runner.php:282
 #, php-format
 msgid "PHP’s time limit stopped the request (max_execution_time is %d second)."
 msgid_plural "PHP’s time limit stopped the request (max_execution_time is %d seconds)."
@@ -1467,173 +1467,173 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: PHP's error message, in English.
-#: src/Jobs/Runner.php:288
+#: src/Jobs/Runner.php:292
 #, php-format
 msgid "PHP stopped with an error: %s"
 msgstr ""
 
-#: src/Jobs/Runner.php:293
+#: src/Jobs/Runner.php:297
 msgid "The server stopped the request before the step could save its progress (a time or memory limit, or a restart)."
 msgstr ""
 
 #. translators: %s: step name.
-#: src/Jobs/Runner.php:321
+#: src/Jobs/Runner.php:325
 #, php-format
 msgid "This version of Zipline cannot run the step \"%s\"."
 msgstr ""
 
 #. translators: 1: step name, such as archive, 2: what went wrong.
-#: src/Jobs/Runner.php:338
+#: src/Jobs/Runner.php:342
 #, php-format
 msgid "%1$s failed: %2$s"
 msgstr ""
 
 #. translators: 1: step name, such as archive, 2: what the step did.
-#: src/Jobs/Runner.php:360
+#: src/Jobs/Runner.php:364
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: src/Jobs/Runner.php:369
+#: src/Jobs/Runner.php:373
 msgid "Job finished."
 msgstr ""
 
 #. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong.
-#: src/Jobs/Runner.php:419
+#: src/Jobs/Runner.php:423
 #, php-format
 msgid "%1$s was interrupted (attempt %2$d of %3$d): %4$s"
 msgstr ""
 
 #. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong.
-#: src/Jobs/Runner.php:427
+#: src/Jobs/Runner.php:431
 #, php-format
 msgid "%1$s failed (attempt %2$d of %3$d): %4$s"
 msgstr ""
 
 #. translators: 1: number of attempts, 2: step name, such as archive, 3: why the server stopped, as a sentence.
-#: src/Jobs/Runner.php:438
+#: src/Jobs/Runner.php:442
 #, php-format
 msgid "The server stopped Zipline’s requests %1$d times in a row during the %2$s step, even with smaller batches. %3$s Ask your host to raise PHP’s memory_limit or max_execution_time, or run the migration with WP-CLI (wp zipline), which has no time limit."
 msgstr ""
 
 #. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence, 5: number of seconds.
-#: src/Jobs/Runner.php:453
+#: src/Jobs/Runner.php:457
 #, php-format
 msgid "%1$s was interrupted (attempt %2$d of %3$d): %4$s Trying again in %5$s s with smaller batches."
 msgstr ""
 
 #. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence.
-#: src/Jobs/Runner.php:456
+#: src/Jobs/Runner.php:460
 #, php-format
 msgid "%1$s was interrupted (attempt %2$d of %3$d): %4$s Trying again with smaller batches."
 msgstr ""
 
 #. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence, 5: number of seconds.
-#: src/Jobs/Runner.php:459
+#: src/Jobs/Runner.php:463
 #, php-format
 msgid "%1$s failed (attempt %2$d of %3$d): %4$s Trying again in %5$s s with smaller batches."
 msgstr ""
 
 #. translators: 1: step name, such as archive, 2: attempt number, 3: number of attempts allowed, 4: what went wrong, as a sentence.
-#: src/Jobs/Runner.php:462
+#: src/Jobs/Runner.php:466
 #, php-format
 msgid "%1$s failed (attempt %2$d of %3$d): %4$s Trying again with smaller batches."
 msgstr ""
 
 #. translators: 1: step name, such as archive, 2: what went wrong.
-#: src/Jobs/Runner.php:493
+#: src/Jobs/Runner.php:497
 #, php-format
 msgid "Cleaning up after %1$s failed: %2$s"
 msgstr ""
 
-#: src/Jobs/Runner.php:503
+#: src/Jobs/Runner.php:507
 msgid "Job cancelled."
 msgstr ""
 
 #. translators: %s: what went wrong.
-#: src/Jobs/Runner.php:509
+#: src/Jobs/Runner.php:513
 #, php-format
 msgid "Job failed: %s"
 msgstr ""
 
-#: src/Jobs/Runner.php:551
+#: src/Jobs/Runner.php:555
 msgid "Too late to cancel: the imported database is already live. Finishing the job."
 msgstr ""
 
-#: src/Jobs/Steps/AbstractStep.php:62
+#: src/Jobs/Steps/AbstractStep.php:66
 msgid "The preflight check has not run for this job."
 msgstr ""
 
-#: src/Jobs/Steps/ArchiveFiles.php:86
+#: src/Jobs/Steps/ArchiveFiles.php:95
 msgid "The database dump is missing."
 msgstr ""
 
 #. translators: 1: size packed so far, such as 12.3 MB, 2: total size.
-#: src/Jobs/Steps/ArchiveFiles.php:110
+#: src/Jobs/Steps/ArchiveFiles.php:119
 #, php-format
 msgid "Packing files: %1$s of %2$s"
 msgstr ""
 
 #. translators: 1: number of files, 2: archive size, such as 53.0 MB.
-#: src/Jobs/Steps/ArchiveFiles.php:124
+#: src/Jobs/Steps/ArchiveFiles.php:133
 #, php-format
 msgid "Packed %1$s file and the database (%2$s)."
 msgid_plural "Packed %1$s files and the database (%2$s)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Jobs/Steps/ArchiveFiles.php:163
+#: src/Jobs/Steps/ArchiveFiles.php:172
 msgid "The file list is missing."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Jobs/Steps/ArchiveFiles.php:211
+#: src/Jobs/Steps/ArchiveFiles.php:220
 #, php-format
 msgid "Skipped %s: it was deleted or became unreadable after the scan."
 msgstr ""
 
-#: src/Jobs/Steps/ConnectRemote.php:64
+#: src/Jobs/Steps/ConnectRemote.php:68
 msgid "This connection points at this site itself. Add the key of the other site."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/ConnectRemote.php:71
+#: src/Jobs/Steps/ConnectRemote.php:75
 #, php-format
 msgid "%s is a multisite network; Zipline 1.0 moves single sites only."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/ConnectRemote.php:81
+#: src/Jobs/Steps/ConnectRemote.php:85
 #, php-format
 msgid "Zipline on %s cannot create its storage folder. Make wp-content writable there."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: job type, such as export or import, 3: job ID.
-#: src/Jobs/Steps/ConnectRemote.php:94
+#: src/Jobs/Steps/ConnectRemote.php:98
 #, php-format
 msgid "%1$s is busy with another %2$s (%3$s). Wait for it to finish, or cancel it there."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: job ID.
-#: src/Jobs/Steps/ConnectRemote.php:101
+#: src/Jobs/Steps/ConnectRemote.php:105
 #, php-format
 msgid "%1$s is busy with another job (%2$s). Wait for it to finish, or cancel it there."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/ConnectRemote.php:127
+#: src/Jobs/Steps/ConnectRemote.php:131
 #, php-format
 msgid "The connection to %s is not encrypted (http). Requests are signed, so they cannot be changed or replayed, but the site’s data can be read on the way."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: database engine and version, such as MySQL 8.0, 3: WordPress version, 4: Zipline version.
-#: src/Jobs/Steps/ConnectRemote.php:153
+#: src/Jobs/Steps/ConnectRemote.php:157
 #, php-format
 msgid "Connected to %1$s (%2$s, WordPress %3$s, Zipline %4$s)."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/ConnectRemote.php:164
+#: src/Jobs/Steps/ConnectRemote.php:168
 #, php-format
 msgid "Connected to %s."
 msgstr ""
@@ -1642,36 +1642,36 @@ msgstr ""
 msgid "Check complete. The archive imports cleanly here; nothing on this site changed."
 msgstr ""
 
-#: src/Jobs/Steps/DownloadArchive.php:69
+#: src/Jobs/Steps/DownloadArchive.php:78
 msgid "There is no archive to download. Start the pull again."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: size downloaded so far, such as 12.3 MB, 3: archive size.
-#: src/Jobs/Steps/DownloadArchive.php:93
+#: src/Jobs/Steps/DownloadArchive.php:102
 #, php-format
 msgid "Downloading from %1$s: %2$s of %3$s"
 msgstr ""
 
 #. translators: 1: archive size, such as 53.0 MB, 2: the other site's address.
-#: src/Jobs/Steps/DownloadArchive.php:104
+#: src/Jobs/Steps/DownloadArchive.php:113
 #, php-format
 msgid "Downloaded %1$s from %2$s."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong.
-#: src/Jobs/Steps/DownloadArchive.php:149
+#: src/Jobs/Steps/DownloadArchive.php:158
 #, php-format
 msgid "Could not delete the archive on %1$s: %2$s"
 msgstr ""
 
 #. translators: %s: file name.
-#: src/Jobs/Steps/DownloadArchive.php:198
+#: src/Jobs/Steps/DownloadArchive.php:207
 #, php-format
 msgid "Zipline cannot write %s. Check that its storage folder is writable."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: number of bytes received, 3: number of bytes asked for.
-#: src/Jobs/Steps/DownloadArchive.php:229
+#: src/Jobs/Steps/DownloadArchive.php:238
 #, php-format
 msgid "%1$s sent %2$d bytes where up to %3$d was asked for."
 msgid_plural "%1$s sent %2$d bytes where up to %3$d were asked for."
@@ -1679,39 +1679,39 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: free disk space, such as 1.2 GB.
-#: src/Jobs/Steps/DownloadArchive.php:242
+#: src/Jobs/Steps/DownloadArchive.php:251
 #, php-format
 msgid "Could not save the download. Only %s of disk space is free here."
 msgstr ""
 
 #. translators: %s: what is wrong with the archive, as a sentence.
-#: src/Jobs/Steps/DownloadArchive.php:270
+#: src/Jobs/Steps/DownloadArchive.php:279
 #, php-format
 msgid "The downloaded archive is not complete: %s Start the pull again."
 msgstr ""
 
 #. translators: %s: file name.
-#: src/Jobs/Steps/DownloadArchive.php:280
+#: src/Jobs/Steps/DownloadArchive.php:289
 #, php-format
 msgid "The download is complete but could not be saved as %s."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/DownloadArchive.php:311
+#: src/Jobs/Steps/DownloadArchive.php:320
 #: src/Jobs/Steps/FinishPush.php:57
 #, php-format
 msgid "Could not delete the archive on %1$s: %2$s You can delete it there on the Backups screen."
 msgstr ""
 
 #. translators: 1: size of the archive, such as 53.0 MB, 2: free disk space, such as 12.4 MB.
-#: src/Jobs/Steps/DownloadArchive.php:350
-#: src/Support/Uploads.php:86
+#: src/Jobs/Steps/DownloadArchive.php:359
+#: src/Support/Uploads.php:90
 #, php-format
 msgid "The archive is %1$s, but only %2$s of disk space is free here."
 msgstr ""
 
 #. translators: 1: free disk space, such as 3.4 GB, 2: archive size.
-#: src/Jobs/Steps/DownloadArchive.php:361
+#: src/Jobs/Steps/DownloadArchive.php:370
 #, php-format
 msgid "Only %1$s of disk space is free. Importing a %2$s archive also needs room to unpack it and to back up this site."
 msgstr ""
@@ -1858,230 +1858,230 @@ msgstr[1] ""
 msgid "Removed the temporary tables."
 msgstr ""
 
-#: src/Jobs/Steps/Preflight.php:73
+#: src/Jobs/Steps/Preflight.php:77
 msgid "Zipline 1.0 moves single sites only; this is a multisite network."
 msgstr ""
 
 #. translators: %s: free disk space, such as 120 MB.
-#: src/Jobs/Steps/Preflight.php:91
+#: src/Jobs/Steps/Preflight.php:95
 #, php-format
 msgid "Only %s of disk space is free. Free up space and try again."
 msgstr ""
 
 #. translators: 1: free disk space, such as 1.2 GB, 2: estimated site size.
-#: src/Jobs/Steps/Preflight.php:101
+#: src/Jobs/Steps/Preflight.php:105
 #, php-format
 msgid "Free disk space (%1$s) may not be enough for this site (about %2$s before compression)."
 msgstr ""
 
 #. translators: 1: site address, 2: database engine and version, such as MySQL 8.0, 3: WordPress version, 4: PHP version.
-#: src/Jobs/Steps/Preflight.php:142
+#: src/Jobs/Steps/Preflight.php:146
 #, php-format
 msgid "Source: %1$s (%2$s, WordPress %3$s, PHP %4$s)."
 msgstr ""
 
 #. translators: %s: estimated site size, such as 1.2 GB.
-#: src/Jobs/Steps/Preflight.php:153
+#: src/Jobs/Steps/Preflight.php:157
 #, php-format
 msgid "Ready to export about %s."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: job ID there.
-#: src/Jobs/Steps/RemoteExport.php:68
+#: src/Jobs/Steps/RemoteExport.php:72
 #, php-format
 msgid "Export started on %1$s (job %2$s)."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteExport.php:91
+#: src/Jobs/Steps/RemoteExport.php:95
 #, php-format
 msgid "On %s: exporting"
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteExport.php:115
+#: src/Jobs/Steps/RemoteExport.php:119
 #, php-format
 msgid "The export on %s finished without an archive."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: archive size, such as 53.0 MB.
-#: src/Jobs/Steps/RemoteExport.php:124
+#: src/Jobs/Steps/RemoteExport.php:128
 #, php-format
 msgid "%1$s exported itself (%2$s)."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteExport.php:143
+#: src/Jobs/Steps/RemoteExport.php:147
 #, php-format
 msgid "The export on %1$s failed: %2$s Nothing on this site was changed."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteExport.php:148
+#: src/Jobs/Steps/RemoteExport.php:152
 #, php-format
 msgid "The export on %s failed. Nothing on this site was changed."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteExport.php:153
+#: src/Jobs/Steps/RemoteExport.php:157
 #, php-format
 msgid "The export on %1$s was cancelled there: %2$s Nothing on this site was changed."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteExport.php:157
+#: src/Jobs/Steps/RemoteExport.php:161
 #, php-format
 msgid "The export on %s was cancelled there. Nothing on this site was changed."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: job ID there.
-#: src/Jobs/Steps/RemoteImport.php:62
+#: src/Jobs/Steps/RemoteImport.php:66
 #, php-format
 msgid "Import started on %1$s (job %2$s)."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteImport.php:80
+#: src/Jobs/Steps/RemoteImport.php:84
 #, php-format
 msgid "%s imported this site."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteImport.php:95
+#: src/Jobs/Steps/RemoteImport.php:99
 #, php-format
 msgid "On %s: importing"
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteImport.php:126
+#: src/Jobs/Steps/RemoteImport.php:130
 #, php-format
 msgid "The import on %1$s failed: %2$s Its database had already been replaced; undo the import there from Zipline’s Backups screen."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteImport.php:131
+#: src/Jobs/Steps/RemoteImport.php:135
 #, php-format
 msgid "The import on %s failed. Its database had already been replaced; undo the import there from Zipline’s Backups screen."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteImport.php:136
+#: src/Jobs/Steps/RemoteImport.php:140
 #, php-format
 msgid "The import on %1$s was cancelled there: %2$s Its database had already been replaced; undo the import there from Zipline’s Backups screen."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteImport.php:140
+#: src/Jobs/Steps/RemoteImport.php:144
 #, php-format
 msgid "The import on %s was cancelled there. Its database had already been replaced; undo the import there from Zipline’s Backups screen."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteImport.php:145
+#: src/Jobs/Steps/RemoteImport.php:149
 #, php-format
 msgid "The import on %1$s failed: %2$s That site was not changed."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteImport.php:150
+#: src/Jobs/Steps/RemoteImport.php:154
 #, php-format
 msgid "The import on %s failed. That site was not changed."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteImport.php:155
+#: src/Jobs/Steps/RemoteImport.php:159
 #, php-format
 msgid "The import on %1$s was cancelled there: %2$s That site was not changed."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteImport.php:159
+#: src/Jobs/Steps/RemoteImport.php:163
 #, php-format
 msgid "The import on %s was cancelled there. That site was not changed."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: job ID there.
-#: src/Jobs/Steps/RemoteRollback.php:63
+#: src/Jobs/Steps/RemoteRollback.php:67
 #, php-format
 msgid "Rollback started on %1$s (job %2$s)."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteRollback.php:84
+#: src/Jobs/Steps/RemoteRollback.php:88
 #, php-format
 msgid "On %s: rolling back"
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteRollback.php:105
+#: src/Jobs/Steps/RemoteRollback.php:109
 #, php-format
 msgid "%s is back to how it was before the push."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteRollback.php:113
+#: src/Jobs/Steps/RemoteRollback.php:117
 #, php-format
 msgid "%s is back to how it was before the push. Log in there with its own accounts."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteRollback.php:131
+#: src/Jobs/Steps/RemoteRollback.php:135
 #, php-format
 msgid "The rollback on %1$s failed: %2$s Running it again carries on from where it stopped."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteRollback.php:136
+#: src/Jobs/Steps/RemoteRollback.php:140
 #, php-format
 msgid "The rollback on %s failed. Running it again carries on from where it stopped."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteRollback.php:141
+#: src/Jobs/Steps/RemoteRollback.php:145
 #, php-format
 msgid "The rollback on %1$s was cancelled there: %2$s Running it again carries on from where it stopped."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/RemoteRollback.php:145
+#: src/Jobs/Steps/RemoteRollback.php:149
 #, php-format
 msgid "The rollback on %s was cancelled there. Running it again carries on from where it stopped."
 msgstr ""
 
-#: src/Jobs/Steps/RemoteStep.php:98
+#: src/Jobs/Steps/RemoteStep.php:102
 msgid "In touch with the other site again."
 msgstr ""
 
-#: src/Jobs/Steps/RemoteStep.php:134
+#: src/Jobs/Steps/RemoteStep.php:138
 msgid "The connection to the other site has been removed. Add it again on the Connections screen and start over."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: job type, such as import or export.
-#: src/Jobs/Steps/RemoteStep.php:221
+#: src/Jobs/Steps/RemoteStep.php:225
 #, php-format
 msgid "Asked %1$s to cancel its %2$s."
 msgstr ""
 
 #. translators: 1: job type, such as import or export, 2: the other site's address, 3: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteStep.php:230
+#: src/Jobs/Steps/RemoteStep.php:234
 #, php-format
 msgid "Could not cancel the %1$s on %2$s: %3$s Cancel it there."
 msgstr ""
 
 #. translators: 1: what went wrong, as a sentence, 2: number of seconds.
-#: src/Jobs/Steps/RemoteStep.php:299
+#: src/Jobs/Steps/RemoteStep.php:303
 #, php-format
 msgid "Waiting for the other site: %1$s Trying again in %2$d s."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong, as a sentence, 3: number of seconds.
-#: src/Jobs/Steps/RemoteStep.php:305
+#: src/Jobs/Steps/RemoteStep.php:309
 #, php-format
 msgid "Waiting for %1$s: %2$s Trying again in %3$d s."
 msgstr ""
 
 #. translators: 1: number of minutes, 2: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteStep.php:338
+#: src/Jobs/Steps/RemoteStep.php:342
 #, php-format
 msgid "Lost contact with the other site for more than %1$d minute. %2$s"
 msgid_plural "Lost contact with the other site for more than %1$d minutes. %2$s"
@@ -2089,7 +2089,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: the other site's address, 2: number of minutes, 3: what went wrong, as a sentence.
-#: src/Jobs/Steps/RemoteStep.php:346
+#: src/Jobs/Steps/RemoteStep.php:350
 #, php-format
 msgid "Lost contact with %1$s for more than %2$d minute. %3$s"
 msgid_plural "Lost contact with %1$s for more than %2$d minutes. %3$s"
@@ -2106,12 +2106,12 @@ msgstr ""
 msgid "The database from before the import is live again."
 msgstr ""
 
-#: src/Jobs/Steps/RestoreFiles.php:55
+#: src/Jobs/Steps/RestoreFiles.php:59
 msgid "This import kept no copies of the files it replaced, so files stay as they are."
 msgstr ""
 
 #. translators: 1: number of files put back, 2: number of files removed.
-#: src/Jobs/Steps/RestoreFiles.php:84
+#: src/Jobs/Steps/RestoreFiles.php:88
 #, php-format
 msgid "Put back %1$s replaced file and removed %2$s added ones."
 msgid_plural "Put back %1$s replaced files and removed %2$s added ones."
@@ -2119,7 +2119,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files put back so far, 2: number of files removed so far.
-#: src/Jobs/Steps/RestoreFiles.php:95
+#: src/Jobs/Steps/RestoreFiles.php:99
 #, php-format
 msgid "Putting files back: put back %1$s replaced file and removed %2$s added ones."
 msgid_plural "Putting files back: put back %1$s replaced files and removed %2$s added ones."
@@ -2127,43 +2127,43 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: backup name (a table prefix).
-#: src/Jobs/Steps/RestoreFiles.php:117
-#: src/Support/Backups.php:120
+#: src/Jobs/Steps/RestoreFiles.php:121
+#: src/Support/Backups.php:124
 #, php-format
 msgid "There is no backup %s to roll back to."
 msgstr ""
 
-#: src/Jobs/Steps/RewriteData.php:57
-#: src/Jobs/Steps/SwapTables.php:97
+#: src/Jobs/Steps/RewriteData.php:61
+#: src/Jobs/Steps/SwapTables.php:101
 msgid "The database has not been imported for this job."
 msgstr ""
 
 #. translators: 1: number of options, 2: number of user settings.
-#: src/Jobs/Steps/RewriteData.php:72
+#: src/Jobs/Steps/RewriteData.php:76
 #, php-format
 msgid "Renamed the table prefix in %1$d option(s) and %2$d user setting(s)."
 msgstr ""
 
 #. translators: %d: number of patterns.
-#: src/Jobs/Steps/RewriteData.php:85
+#: src/Jobs/Steps/RewriteData.php:89
 #, php-format
 msgid "Replacing %d URL and path pattern."
 msgid_plural "Replacing %d URL and path patterns."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Jobs/Steps/RewriteData.php:91
+#: src/Jobs/Steps/RewriteData.php:95
 msgid "Updating URLs and paths"
 msgstr ""
 
 #. translators: %d: percentage done.
-#: src/Jobs/Steps/RewriteData.php:109
+#: src/Jobs/Steps/RewriteData.php:113
 #, php-format
 msgid "Updating URLs and paths: %d%%"
 msgstr ""
 
 #. translators: %s: number of stored values.
-#: src/Jobs/Steps/RewriteData.php:123
+#: src/Jobs/Steps/RewriteData.php:127
 #, php-format
 msgid "%s stored value was already damaged serialized data and was left unchanged."
 msgid_plural "%s stored values were already damaged serialized data and were left unchanged."
@@ -2171,7 +2171,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of rows.
-#: src/Jobs/Steps/RewriteData.php:134
+#: src/Jobs/Steps/RewriteData.php:138
 #, php-format
 msgid "Updated %s row for this site’s URL and folders."
 msgid_plural "Updated %s rows for this site’s URL and folders."
@@ -2193,149 +2193,149 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of tables, 2: backup table prefix, such as zlb_1a2b3c_.
-#: src/Jobs/Steps/SwapTables.php:113
+#: src/Jobs/Steps/SwapTables.php:117
 #, php-format
 msgid "Swapped %1$d table in. The previous database is kept as %2$s* for rollback, with the replaced files."
 msgid_plural "Swapped %1$d tables in. The previous database is kept as %2$s* for rollback, with the replaced files."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Jobs/Steps/SwapTables.php:119
+#: src/Jobs/Steps/SwapTables.php:123
 msgid "The imported database is live."
 msgstr ""
 
-#: src/Jobs/Steps/UnpackDatabase.php:63
+#: src/Jobs/Steps/UnpackDatabase.php:67
 msgid "The archive’s database is not where its index says."
 msgstr ""
 
-#: src/Jobs/Steps/UnpackDatabase.php:84
+#: src/Jobs/Steps/UnpackDatabase.php:88
 msgid "The archive is damaged: its database ends before its last part."
 msgstr ""
 
 #. translators: %s: size of the database, such as 12.3 MB.
-#: src/Jobs/Steps/UnpackDatabase.php:93
+#: src/Jobs/Steps/UnpackDatabase.php:97
 #, php-format
 msgid "Unpacked the database (%s)."
 msgstr ""
 
 #. translators: %s: size unpacked so far, such as 12.3 MB.
-#: src/Jobs/Steps/UnpackDatabase.php:101
+#: src/Jobs/Steps/UnpackDatabase.php:105
 #, php-format
 msgid "Unpacking the database: %s"
 msgstr ""
 
 #. translators: %s: archive file name.
-#: src/Jobs/Steps/UploadArchive.php:75
+#: src/Jobs/Steps/UploadArchive.php:84
 #, php-format
 msgid "The archive %s cannot be read."
 msgstr ""
 
 #. translators: 1: archive file name, 2: archive size, such as 2.1 GB, 3: largest chunk size, such as 1.0 MB.
-#: src/Jobs/Steps/UploadArchive.php:99
+#: src/Jobs/Steps/UploadArchive.php:108
 #, php-format
 msgid "Sending %1$s (%2$s) in chunks of up to %3$s."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: size sent so far, such as 12.3 MB, 3: archive size.
-#: src/Jobs/Steps/UploadArchive.php:121
+#: src/Jobs/Steps/UploadArchive.php:130
 #, php-format
 msgid "Sending the archive to %1$s: %2$s of %3$s"
 msgstr ""
 
 #. translators: 1: archive size, such as 53.0 MB, 2: the other site's address.
-#: src/Jobs/Steps/UploadArchive.php:132
+#: src/Jobs/Steps/UploadArchive.php:141
 #, php-format
 msgid "Sent %1$s to %2$s."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: what went wrong.
-#: src/Jobs/Steps/UploadArchive.php:170
+#: src/Jobs/Steps/UploadArchive.php:179
 #, php-format
 msgid "Could not remove the unfinished upload on %1$s: %2$s"
 msgstr ""
 
 #. translators: %s: archive file name.
-#: src/Jobs/Steps/UploadArchive.php:200
+#: src/Jobs/Steps/UploadArchive.php:209
 #, php-format
 msgid "The archive %s changed or could not be read while it was being sent."
 msgstr ""
 
 #. translators: %s: size received so far, such as 12.3 MB.
-#: src/Jobs/Steps/UploadArchive.php:247
+#: src/Jobs/Steps/UploadArchive.php:256
 #, php-format
 msgid "The other site has %s; carrying on from there."
 msgstr ""
 
-#: src/Jobs/Steps/UploadArchive.php:256
+#: src/Jobs/Steps/UploadArchive.php:265
 msgid "A chunk was damaged on the way; sending it again."
 msgstr ""
 
 #. translators: %s: new chunk size, such as 512 KB.
-#: src/Jobs/Steps/UploadArchive.php:265
+#: src/Jobs/Steps/UploadArchive.php:274
 #, php-format
 msgid "The other site (or a proxy in front of it) refused a chunk as too large; sending %s at a time."
 msgstr ""
 
-#: src/Jobs/Steps/UploadArchive.php:288
+#: src/Jobs/Steps/UploadArchive.php:297
 msgid "The other site no longer has this upload (it may have expired); starting it again."
 msgstr ""
 
-#: src/Jobs/Steps/UploadArchive.php:349
+#: src/Jobs/Steps/UploadArchive.php:358
 msgid "The archive to send is missing. Start the push again."
 msgstr ""
 
-#: src/Jobs/Steps/ValidateArchive.php:59
+#: src/Jobs/Steps/ValidateArchive.php:63
 msgid "The archive to import cannot be found."
 msgstr ""
 
-#: src/Jobs/Steps/ValidateArchive.php:87
+#: src/Jobs/Steps/ValidateArchive.php:91
 msgid "The archive has no database."
 msgstr ""
 
 #. translators: 1: size of the site's files, such as 2.1 GB, 2: free disk space.
-#: src/Jobs/Steps/ValidateArchive.php:96
+#: src/Jobs/Steps/ValidateArchive.php:100
 #, php-format
 msgid "The site’s files need %1$s, but only %2$s of disk space is free here."
 msgstr ""
 
 #. translators: 1: source site address, 2: its database engine and version, such as MySQL 8.0, 3: its WordPress version, 4: this site's address, 5: this site's database engine and version.
-#: src/Jobs/Steps/ValidateArchive.php:126
+#: src/Jobs/Steps/ValidateArchive.php:130
 #, php-format
 msgid "Archive from %1$s (%2$s, WordPress %3$s) into %4$s (%5$s)."
 msgstr ""
 
 #. translators: 1: number of files, 2: their size, such as 53.0 MB, 3: number of database tables.
-#: src/Jobs/Steps/ValidateArchive.php:138
+#: src/Jobs/Steps/ValidateArchive.php:142
 #, php-format
 msgid "Archive checked: %1$s file (%2$s) and %3$d tables."
 msgid_plural "Archive checked: %1$s files (%2$s) and %3$d tables."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Jobs/Steps/ValidateArchive.php:157
+#: src/Jobs/Steps/ValidateArchive.php:161
 msgid "The archive has not been validated for this job."
 msgstr ""
 
 #. translators: 1: the archive's WordPress version, 2: this site's WordPress version.
-#: src/Jobs/Steps/ValidateArchive.php:180
+#: src/Jobs/Steps/ValidateArchive.php:184
 #, php-format
 msgid "The archive comes from WordPress %1$s, but this site runs %2$s. Update WordPress here soon after the import."
 msgstr ""
 
 #. translators: 1: the source's PHP version, 2: this server's PHP version.
-#: src/Jobs/Steps/ValidateArchive.php:190
+#: src/Jobs/Steps/ValidateArchive.php:194
 #, php-format
 msgid "The source ran PHP %1$s; this server runs PHP %2$s. Plugins that need newer PHP may stop working."
 msgstr ""
 
 #. translators: %s: comma-separated names of PHP constants, such as WP_MEMORY_LIMIT.
-#: src/Jobs/Steps/ValidateArchive.php:200
+#: src/Jobs/Steps/ValidateArchive.php:204
 #, php-format
 msgid "The source’s wp-config.php sets %s. wp-config.php is never moved; add any you need to this site’s wp-config.php."
 msgstr ""
 
 #. translators: 1: table name, 2: number of rows imported, 3: number of rows in the archive.
-#: src/Jobs/Steps/VerifyData.php:62
+#: src/Jobs/Steps/VerifyData.php:66
 #, php-format
 msgid "%1$s (%2$d of %3$d row)"
 msgid_plural "%1$s (%2$d of %3$d rows)"
@@ -2343,19 +2343,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: table name.
-#: src/Jobs/Steps/VerifyData.php:76
+#: src/Jobs/Steps/VerifyData.php:80
 #, php-format
 msgid "%s (missing)"
 msgstr ""
 
 #. translators: %s: comma-separated list of tables, each with what is wrong, such as "wp_posts (10 of 12 rows)".
-#: src/Jobs/Steps/VerifyData.php:84
+#: src/Jobs/Steps/VerifyData.php:88
 #, php-format
 msgid "The imported database does not match the archive: %s. Nothing on this site was changed."
 msgstr ""
 
 #. translators: 1: number of rows, 2: number of tables.
-#: src/Jobs/Steps/VerifyData.php:95
+#: src/Jobs/Steps/VerifyData.php:99
 #, php-format
 msgid "Checked %1$s row in %2$d tables: all present."
 msgid_plural "Checked %1$s rows in %2$d tables: all present."
@@ -2374,7 +2374,7 @@ msgstr ""
 msgid "Archive ready: %1$s (%2$s)."
 msgstr ""
 
-#: src/Plugin.php:100
+#: src/Plugin.php:92
 msgid "Zipline could not create its storage folder. Make sure wp-content (or wp-content/uploads) is writable by the web server."
 msgstr ""
 
@@ -2383,170 +2383,170 @@ msgid "The request was larger than this server accepts. Send smaller pieces."
 msgstr ""
 
 #. translators: %s: Zipline version number on the other site.
-#: src/Remote/Client.php:98
+#: src/Remote/Client.php:102
 #, php-format
 msgid "The other site runs Zipline %s, which cannot talk to this version. Update Zipline on both sites to the same version."
 msgstr ""
 
-#: src/Remote/Client.php:101
+#: src/Remote/Client.php:105
 msgid "The other site runs Zipline (unknown), which cannot talk to this version. Update Zipline on both sites to the same version."
 msgstr ""
 
 #. translators: 1: the other site's host, 2: the address it redirects to.
-#: src/Remote/Client.php:240
+#: src/Remote/Client.php:244
 #, php-format
 msgid "%1$s redirects to %2$s. If the site has moved (or now uses https), create a new connection key there and paste it here."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:246
+#: src/Remote/Client.php:250
 #, php-format
 msgid "%s redirects to another address. If the site has moved (or now uses https), create a new connection key there and paste it here."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:260
+#: src/Remote/Client.php:264
 #, php-format
 msgid "Zipline is not active on %s, or is too old to accept connections. Install or update it there."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:275
+#: src/Remote/Client.php:279
 #, php-format
 msgid "The answer from %s was not signed with the connection key. Something between the two sites (a proxy or security plugin) may be changing it."
 msgstr ""
 
 #. translators: 1: the other site's host, 2: HTTP status code.
-#: src/Remote/Client.php:286
+#: src/Remote/Client.php:290
 #, php-format
 msgid "%1$s answered with HTTP %2$d instead of Zipline. A firewall, password protection, a security plugin or maintenance mode may be blocking it."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:310
+#: src/Remote/Client.php:314
 #, php-format
 msgid "%s no longer accepts connections: its connection key was revoked. Create a new key on its Connections screen and add it here again."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:314
+#: src/Remote/Client.php:318
 #, php-format
 msgid "%s has a new connection key. Copy it from its Connections screen and add it here again."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:318
+#: src/Remote/Client.php:322
 #, php-format
 msgid "The connection key for %s has expired. Create a new one on its Connections screen and add it here again."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:322
+#: src/Remote/Client.php:326
 #, php-format
 msgid "%s did not accept this site’s signature. Add its current connection key here again."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:326
+#: src/Remote/Client.php:330
 #, php-format
 msgid "The clocks of this computer and %s differ by more than five minutes. Check the date and time on both."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:331
+#: src/Remote/Client.php:335
 #, php-format
 msgid "%s refuses this address for a while after too many failed attempts."
 msgstr ""
 
 #. translators: 1: the other site's host, 2: number of seconds.
-#: src/Remote/Client.php:335
+#: src/Remote/Client.php:339
 #, php-format
 msgid "%1$s refuses this address for a while after too many failed attempts. Try again in %2$d s."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:339
+#: src/Remote/Client.php:343
 #, php-format
 msgid "%s asks this site to slow down."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:343
+#: src/Remote/Client.php:347
 #, php-format
 msgid "%s refused a request as too large."
 msgstr ""
 
 #. translators: 1: the other site's host, 2: what went wrong, from the WordPress HTTP API.
-#: src/Remote/Client.php:397
+#: src/Remote/Client.php:401
 #, php-format
 msgid "Could not reach %1$s: %2$s."
 msgstr ""
 
-#: src/Remote/ConnectionKey.php:66
+#: src/Remote/ConnectionKey.php:70
 msgid "The connection key has an invalid site address."
 msgstr ""
 
-#: src/Remote/ConnectionKey.php:70
+#: src/Remote/ConnectionKey.php:74
 msgid "The connection key has an invalid id."
 msgstr ""
 
-#: src/Remote/ConnectionKey.php:76
+#: src/Remote/ConnectionKey.php:80
 msgid "The connection key has an invalid secret."
 msgstr ""
 
-#: src/Remote/ConnectionKey.php:108
+#: src/Remote/ConnectionKey.php:112
 msgid "This is not a Zipline connection key. Copy the whole key from the other site’s Connections screen."
 msgstr ""
 
-#: src/Remote/ConnectionKey.php:115
+#: src/Remote/ConnectionKey.php:119
 msgid "The connection key is incomplete. Copy the whole key again."
 msgstr ""
 
-#: src/Remote/ReplayCache.php:59
+#: src/Remote/ReplayCache.php:68
 msgid "This site cannot write to its Zipline storage folder."
 msgstr ""
 
-#: src/Remote/Signer.php:192
+#: src/Remote/Signer.php:196
 msgid "Signed requests cannot carry lists in the query."
 msgstr ""
 
-#: src/Remote/Verifier.php:96
+#: src/Remote/Verifier.php:100
 msgid "This site does not accept connections: create a connection key on its Zipline Connections screen first."
 msgstr ""
 
-#: src/Remote/Verifier.php:108
+#: src/Remote/Verifier.php:112
 msgid "The two sites’ clocks differ by more than five minutes. Check the date and time on both computers."
 msgstr ""
 
-#: src/Remote/Verifier.php:116
+#: src/Remote/Verifier.php:120
 msgid "This request was already received once. Sign every request afresh."
 msgstr ""
 
-#: src/Remote/Verifier.php:122
+#: src/Remote/Verifier.php:126
 msgid "Too many requests. Slow down and try again shortly."
 msgstr ""
 
-#: src/Remote/Verifier.php:146
+#: src/Remote/Verifier.php:150
 msgid "Too many failed attempts from this address. Try again later."
 msgstr ""
 
-#: src/Remote/Verifier.php:163
+#: src/Remote/Verifier.php:167
 msgid "This site’s connection key has been replaced or revoked. Paste its current key on the other site."
 msgstr ""
 
-#: src/Remote/Verifier.php:167
+#: src/Remote/Verifier.php:171
 msgid "This site’s connection key has expired. Create a new one on its Connections screen."
 msgstr ""
 
-#: src/Remote/Verifier.php:171
+#: src/Remote/Verifier.php:175
 msgid "The request body was changed or cut short on the way."
 msgstr ""
 
-#: src/Remote/Verifier.php:177
+#: src/Remote/Verifier.php:181
 msgid "The request signature does not match this site’s connection key."
 msgstr ""
 
-#: src/Remote/Verifier.php:210
+#: src/Remote/Verifier.php:214
 msgid "This request is not signed with a Zipline connection key."
 msgstr ""
 
@@ -2584,13 +2584,13 @@ msgid "The archive could not be deleted. Check the storage folder’s permission
 msgstr ""
 
 #: src/Rest/ArchivesController.php:297
-#: src/Rest/RemoteController.php:400
+#: src/Rest/RemoteController.php:405
 msgid "The archive cannot be read."
 msgstr ""
 
 #: src/Rest/ArchivesController.php:397
 #: src/Rest/JobsController.php:811
-#: src/Rest/RemoteController.php:494
+#: src/Rest/RemoteController.php:499
 msgid "That archive is not in Zipline’s storage folder."
 msgstr ""
 
@@ -2764,21 +2764,21 @@ msgstr ""
 msgid "Sorry, you are not allowed to manage Zipline jobs."
 msgstr ""
 
-#: src/Rest/RemoteController.php:377
+#: src/Rest/RemoteController.php:382
 msgid "This archive is still being written. Wait for the export to finish."
 msgstr ""
 
-#: src/Rest/RemoteController.php:388
+#: src/Rest/RemoteController.php:393
 msgid "That part of the archive does not exist."
 msgstr ""
 
 #. translators: %s: job ID.
-#: src/Rest/RemoteController.php:446
+#: src/Rest/RemoteController.php:451
 #, php-format
 msgid "Job %s is using this archive."
 msgstr ""
 
-#: src/Rest/RemoteController.php:452
+#: src/Rest/RemoteController.php:457
 msgid "The archive could not be deleted."
 msgstr ""
 
@@ -2845,19 +2845,19 @@ msgid "Send each chunk with its SHA-256 in the %s header."
 msgstr ""
 
 #. translators: %s: archive file name.
-#: src/Support/Archives.php:102
+#: src/Support/Archives.php:106
 #, php-format
 msgid "Cannot delete %s."
 msgstr ""
 
 #. translators: %s: backup name (a table prefix).
-#: src/Support/Backups.php:128
+#: src/Support/Backups.php:132
 #, php-format
 msgid "Only the newest backup can be rolled back to; %s is older. Roll back the later import first."
 msgstr ""
 
 #. translators: %s: backup name (a table prefix).
-#: src/Support/Backups.php:136
+#: src/Support/Backups.php:140
 #, php-format
 msgid "The database tables of backup %s are gone, so it cannot be restored."
 msgstr ""
@@ -2965,86 +2965,86 @@ msgstr ""
 msgid "This site uses SQLite integration %1$s. Zipline is tested with %2$s and newer; update WordPress Studio (or the SQLite Database Integration plugin) first."
 msgstr ""
 
-#: src/Support/DownloadLinks.php:53
+#: src/Support/DownloadLinks.php:57
 msgid "The link secret is too short."
 msgstr ""
 
-#: src/Support/Uploads.php:74
+#: src/Support/Uploads.php:78
 msgid "Only .zipline archives can be uploaded."
 msgstr ""
 
-#: src/Support/Uploads.php:78
+#: src/Support/Uploads.php:82
 msgid "That file is empty or too large."
 msgstr ""
 
-#: src/Support/Uploads.php:106
-#: src/Support/Uploads.php:165
+#: src/Support/Uploads.php:110
+#: src/Support/Uploads.php:169
 msgid "Zipline cannot write to its storage folder."
 msgstr ""
 
-#: src/Support/Uploads.php:146
+#: src/Support/Uploads.php:150
 msgid "This chunk was damaged on the way (its checksum does not match). Sending it again."
 msgstr ""
 
 #. translators: %s: name of the uploaded file.
-#: src/Support/Uploads.php:154
+#: src/Support/Uploads.php:158
 #, php-format
 msgid "%s is not a Zipline archive. Export the other site with Zipline and upload that file."
 msgstr ""
 
-#: src/Support/Uploads.php:171
+#: src/Support/Uploads.php:175
 msgid "Another request is writing this upload. Try again in a moment."
 msgstr ""
 
 #. translators: 1: byte offset where the chunk starts, 2: number of bytes the server already has.
-#: src/Support/Uploads.php:180
+#: src/Support/Uploads.php:184
 #, php-format
 msgid "This chunk starts at byte %1$d, but the server has %2$d."
 msgstr ""
 
-#: src/Support/Uploads.php:191
+#: src/Support/Uploads.php:195
 msgid "This chunk does not fit the file."
 msgstr ""
 
-#: src/Support/Uploads.php:200
+#: src/Support/Uploads.php:204
 msgid "The chunk could not be saved. The disk may be full."
 msgstr ""
 
 #. translators: %s: the reason, an error message.
-#: src/Support/Uploads.php:220
+#: src/Support/Uploads.php:224
 #, php-format
 msgid "The upload finished, but the file is not a complete Zipline archive: %s"
 msgstr ""
 
-#: src/Support/Uploads.php:231
+#: src/Support/Uploads.php:235
 msgid "The upload is complete but could not be saved as an archive."
 msgstr ""
 
-#: src/Support/Uploads.php:283
+#: src/Support/Uploads.php:287
 msgid "This upload does not exist. It may have finished or expired."
 msgstr ""
 
-#: src/Support/Uploads.php:308
+#: src/Support/Uploads.php:312
 msgid "Invalid upload ID."
 msgstr ""
 
 #. translators: 1: required PHP version, 2: current PHP version.
-#: zipline.php:61
+#: zipline.php:60
 #, php-format
 msgid "Zipline needs PHP %1$s or newer. This server runs PHP %2$s."
 msgstr ""
 
 #. translators: 1: required WordPress version, 2: current WordPress version.
-#: zipline.php:70
+#: zipline.php:69
 #, php-format
 msgid "Zipline needs WordPress %1$s or newer. This site runs WordPress %2$s."
 msgstr ""
 
-#: zipline.php:89
+#: zipline.php:88
 msgid "Zipline 1.0 moves single sites only, and this is a multisite network. It cannot export, import, push or pull here."
 msgstr ""
 
-#: zipline.php:96
+#: zipline.php:95
 msgid "Zipline cannot be activated"
 msgstr ""
 
@@ -4856,7 +4856,7 @@ msgid "Files in wp-content are overwritten with the archive’s. Files the archi
 msgstr ""
 
 #: build/zipline-app.js:244
-msgid "The current database is kept as a backup you can roll back to. Files are not backed up yet, so copy wp-content first if you need it."
+msgid "The current database and every file the import replaces are kept as a backup, so you can roll back from Backups & History."
 msgstr ""
 
 #. translators: %s: host name of the site that is replaced, such as example.com.

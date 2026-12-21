@@ -24,6 +24,10 @@ use Zipline\Support\SwapRecords;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * Runs TableSwapper and stores the rollback record in the storage folder.
  *

@@ -19,6 +19,10 @@ use Zipline\Support\Logger;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * Starts an import job on the other site and drives it (RemoteStep::follow),
  * showing the other site's progress and messages here as they come.

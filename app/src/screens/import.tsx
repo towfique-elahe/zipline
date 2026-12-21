@@ -960,7 +960,7 @@ function ReviewStage({
               </li>
               <li>
                 {__(
-                  "The current database is kept as a backup you can roll back to. Files are not backed up yet, so copy wp-content first if you need it.",
+                  "The current database and every file the import replaces are kept as a backup, so you can roll back from Backups & History.",
                   "zipline"
                 )}
               </li>

@@ -17,6 +17,11 @@ namespace Zipline\Support;
 
 defined( 'ABSPATH' ) || exit;
 
+// Archives, SQL dumps and logs of several gigabytes are streamed in chunks at byte
+// offsets, which WP_Filesystem cannot do. Only Zipline's storage folder and the
+// site's own folders are touched.
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+
 /**
  * Creates, locates and removes Zipline's storage folder.
  */
@@ -240,6 +245,6 @@ WEBCONFIG;
 			return true;
 		}
 
-		return false !== file_put_contents( $file, $contents );
+		return false !== file_put_contents( $file, $contents ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Runs before WP_Filesystem may be set up (activation), in Zipline's own folder.
 	}
 }

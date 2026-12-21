@@ -132,7 +132,7 @@ final class Elementor implements PostProcessor {
 			$text    = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local generated file.
 			$changed = $replacer->replace_text( $text );
 
-			if ( $changed !== $text && false !== file_put_contents( $file, $changed ) ) {
+			if ( $changed !== $text && false !== file_put_contents( $file, $changed ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Elementor's own generated CSS, rewritten in place.
 				++$count;
 			}
 		}

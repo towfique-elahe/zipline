@@ -14,6 +14,15 @@ use Zipline\Support\Limits;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
+// Archives, SQL dumps and logs of several gigabytes are streamed in chunks at byte
+// offsets, which WP_Filesystem cannot do. Only Zipline's storage folder and the
+// site's own folders are touched.
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fclose, WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+
 /**
  * Walks the site's content folders and writes one JSON line per file or
  * empty folder to a list file:
@@ -125,7 +134,7 @@ final class Scanner {
 	 * @phpstan-return Cursor
 	 */
 	public static function start( string $list_file, array $roots, Exclusions $exclusions ): array {
-		if ( false === file_put_contents( $list_file, '' ) ) {
+		if ( false === file_put_contents( $list_file, '' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Starts a file list that is then appended to line by line.
 			throw new FilesystemException(
 				sprintf(
 					/* translators: %s: file path. */

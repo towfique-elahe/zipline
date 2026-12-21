@@ -50,7 +50,7 @@
       "@phpstan",
       "@test"
     ],
-    "i18n": "wp i18n make-pot . languages/zipline.pot --exclude=app,bin,tests,vendor,node_modules"
+    "i18n": "php -d memory_limit=1G \"$(command -v wp)\" i18n make-pot . languages/zipline.pot --exclude=app,bin,tests,vendor,node_modules,dist"
   },
   "scripts-descriptions": {
     "lint": "Check PHP against WordPress coding standards and PHP 8.1+ compatibility.",

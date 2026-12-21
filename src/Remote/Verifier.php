@@ -12,6 +12,10 @@ namespace Zipline\Remote;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * Lets a request in only when it is signed with this site's connection key,
  * is fresh, has not been seen before, and its sender is within its limits.

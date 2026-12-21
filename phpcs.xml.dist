@@ -49,39 +49,13 @@
 	</rule>
 
 	<!--
-		Zipline streams multi-gigabyte archives and SQL files. WP_Filesystem cannot
-		read or write in chunks or seek to offsets, so src/ uses PHP's file functions
-		directly, always inside paths Zipline controls.
+		Direct file functions (streaming multi-gigabyte files at byte offsets) and
+		unescaped exception messages (plain text, never HTML) are allowed per file in
+		src/, with a phpcs:disable comment that gives the reason. Plugin Check reads the
+		same comments, so this ruleset and Plugin Check agree.
 	-->
-	<rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_fopen">
-		<exclude-pattern>/src/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_fclose">
-		<exclude-pattern>/src/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_fread">
-		<exclude-pattern>/src/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_fwrite">
-		<exclude-pattern>/src/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents">
-		<exclude-pattern>/src/*</exclude-pattern>
-	</rule>
-	<rule ref="WordPress.WP.AlternativeFunctions.file_system_operations_rmdir">
-		<exclude-pattern>/src/*</exclude-pattern>
-	</rule>
 	<rule ref="WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents">
 		<exclude-pattern>/tests/*</exclude-pattern>
-	</rule>
-
-	<!--
-		Exception messages are data, not output: the REST layer JSON-encodes them,
-		the admin app renders them as text, and WP-CLI prints them to a terminal.
-		Escaping HTML when throwing would corrupt them in logs and the CLI.
-	-->
-	<rule ref="WordPress.Security.EscapeOutput.ExceptionNotEscaped">
-		<exclude-pattern>/src/*</exclude-pattern>
 	</rule>
 
 	<!-- Tests are not shipped and run outside WordPress, so they may define WordPress's own constants. -->

@@ -35,7 +35,6 @@ final class Plugin {
 	 * Runs on `plugins_loaded`.
 	 */
 	public static function boot(): void {
-		add_action( 'init', array( self::class, 'load_textdomain' ) );
 		add_action( 'rest_api_init', array( self::class, 'register_routes' ) );
 		Auth::register();
 
@@ -69,13 +68,6 @@ final class Plugin {
 	 */
 	public static function activate(): void {
 		Storage::ensure();
-	}
-
-	/**
-	 * Loads translations for self-hosted installs (wordpress.org installs load them automatically).
-	 */
-	public static function load_textdomain(): void {
-		load_plugin_textdomain( 'zipline', false, dirname( ZIPLINE_BASENAME ) . '/languages' );
 	}
 
 	/**

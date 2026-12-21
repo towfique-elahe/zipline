@@ -24,6 +24,10 @@ use Zipline\Support\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * Opens the archive given in the job's "archive" option, reads its manifest,
  * finds where the database starts, and compares source and destination.

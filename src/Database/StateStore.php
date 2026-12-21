@@ -14,6 +14,10 @@ use Zipline\Database\Target\TargetInterface;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * A small key-value table (zlt_xxxxxx__zl_state) holding the progress of each
  * database stage as JSON.

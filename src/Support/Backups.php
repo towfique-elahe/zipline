@@ -17,6 +17,10 @@ use Zipline\Jobs\Job;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * An import keeps the site it replaced: the old tables under a zlb_xxxxxx_
  * prefix (TableSwapper), the files it overwrote in backups/<import job>/

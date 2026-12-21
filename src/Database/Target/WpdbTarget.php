@@ -15,6 +15,10 @@ use Zipline\Database\ImportException;
 
 defined( 'ABSPATH' ) || exit;
 
+// Exception messages are plain text, never HTML: REST answers carry them as JSON,
+// the admin app shows them as text, and WP-CLI prints them. Escaping would corrupt them.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * Runs import statements through $wpdb.
  */
@@ -90,7 +94,7 @@ abstract class WpdbTarget implements TargetInterface {
 		global $wpdb;
 
 		$suppress = $wpdb->suppress_errors( true );
-		$result   = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Statements come from a parsed, whitelisted dump.
+		$result   = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Statements come from a parsed, whitelisted dump.
 		$error    = $wpdb->last_error;
 
 		$wpdb->flush();
@@ -120,7 +124,7 @@ abstract class WpdbTarget implements TargetInterface {
 		global $wpdb;
 
 		$suppress = $wpdb->suppress_errors( true );
-		$value    = $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Built by Zipline from escaped parts.
+		$value    = $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Built by Zipline from escaped parts.
 		$error    = $wpdb->last_error;
 
 		$wpdb->suppress_errors( $suppress );
@@ -150,7 +154,7 @@ abstract class WpdbTarget implements TargetInterface {
 		global $wpdb;
 
 		$suppress = $wpdb->suppress_errors( true );
-		$rows     = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Built by Zipline from escaped parts.
+		$rows     = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Built by Zipline from escaped parts.
 		$error    = $wpdb->last_error;
 
 		$wpdb->flush();
