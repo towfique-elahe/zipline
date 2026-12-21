@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
  * Shape (keys added by later tasks are kept as they are):
  *
  *     format     int     archive format version (FORMAT_VERSION)
- *     generator  string  "Zipline 0.1.0"
+ *     generator  string  "Zipline 1.0.0"
  *     created    string  ISO 8601 time
  *     site       object  home, siteurl, path, uploads_path, table_prefix,
  *                        wp_version, php_version, engine, theme, plugins

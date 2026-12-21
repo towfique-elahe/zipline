@@ -25,7 +25,7 @@ The same information appears everywhere it is declared, so that WordPress, wordp
  * Plugin Name:       Zipline
  * Plugin URI:        https://towfiqueelahe.com/zipline
  * Description:       Move your WordPress site to any host, fast and smooth, in just a few clicks.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Towfique Elahe

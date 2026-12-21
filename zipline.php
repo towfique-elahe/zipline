@@ -3,7 +3,7 @@
  * Plugin Name:       Zipline
  * Plugin URI:        https://towfiqueelahe.com/zipline
  * Description:       Move your WordPress site to any host, fast and smooth, in just a few clicks.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Towfique Elahe
@@ -24,7 +24,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZIPLINE_VERSION', '0.1.0' );
+define( 'ZIPLINE_VERSION', '1.0.0' );
 define( 'ZIPLINE_FILE', __FILE__ );
 define( 'ZIPLINE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'ZIPLINE_URL', plugin_dir_url( __FILE__ ) );

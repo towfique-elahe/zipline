@@ -2,7 +2,7 @@
 
 All notable changes to Zipline. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The same list, shorter, is in `readme.txt` for wordpress.org.
 
-## [1.0.0] — Unreleased
+## [1.0.0] — 2026-12-21
 
 First public release.
 
