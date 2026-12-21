@@ -228,6 +228,16 @@ A Studio site usually sits behind NAT, so **the local side always starts the tra
     - Job tokens are never returned: the key already authorizes the other site, and over plain HTTP a token could be read on the way.
     - The connection key survives the import's table swap, so the other site keeps ticking after it.
 - **Fallback:** if the handshake fails (firewall, Basic Auth or WAF), the UI offers "Download archive instead" to use the file workflow.
+- **Security review (done in 5.4).** Rules the code now keeps:
+  - The verifier checks the signature before the clock. A clock refusal is signed, and the client only adjusts its clock from a signed one, so no one on the way can get requests signed for later and replay them.
+  - The failure lockout per address refuses only requests that fail; correctly signed ones still get in (behind a proxy, every client shares one address).
+  - Chunks are capped at 8 MB whatever the other site says, and answers at 16 MB.
+  - Exports leave out every `zipline_*` option, including the storage folder's name. Export and pull archive names end in a random part.
+  - A rollback keeps the current `zipline_*` options, so a key revoked after an import stays revoked.
+  - Imports run only `INSERT … VALUES` with literal rows (`Database\InsertValues`). A table outside the archive's prefix may not take a name with this site's prefix, `zlt_` or `zlb_`.
+  - Extraction compares protected paths without case, never replaces a folder with a file, and stops decompressing as soon as an entry is bigger than it says. Manifests are capped at 16 MB.
+  - Uninstall drops the `zlb_` backups and leftover `zlt_` tables.
+  - Accepted: column definitions in `CREATE TABLE` pass through (they can only affect their own table), and symlinks the site owner made are followed when extracting.
 
 ## 8. Internal REST API (for the admin UI)
 

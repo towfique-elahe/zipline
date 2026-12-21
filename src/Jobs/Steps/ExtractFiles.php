@@ -115,6 +115,21 @@ final class ExtractFiles extends AbstractStep {
 				continue;
 			}
 
+			// A file where this site has a folder (wp-content/plugins, say) would
+			// move the whole folder aside, Zipline and the database driver with it.
+			if ( ! $entry->is_directory() && is_dir( $target ) && ! is_link( $target ) ) {
+				if ( 0 === $entry->part_offset ) {
+					$log->warning(
+						sprintf(
+							/* translators: %s: file path in the archive. */
+							__( 'Skipped %s: this site has a folder there.', 'zipline' ),
+							$entry->path
+						)
+					);
+				}
+				continue;
+			}
+
 			if ( 0 === $entry->part_offset ) {
 				[ $kind, $kept ] = $snapshot->before_write( $target, $entry->path, $entry->is_directory() );
 
@@ -210,13 +225,19 @@ final class ExtractFiles extends AbstractStep {
 	/**
 	 * Whether a destination path is, or is inside, a protected path.
 	 *
+	 * Compared without case: on macOS and Windows (where WordPress Studio
+	 * runs) wp-content/Plugins/Zipline is the same folder as
+	 * wp-content/plugins/zipline.
+	 *
 	 * @param string   $path  Absolute path.
 	 * @param string[] $paths Protected absolute paths.
 	 */
 	private static function is_protected( string $path, array $paths ): bool {
-		$path = Environment::normalize( $path );
+		$path = strtolower( Environment::normalize( $path ) );
 
 		foreach ( $paths as $item ) {
+			$item = strtolower( Environment::normalize( $item ) );
+
 			if ( $path === $item || str_starts_with( $path, $item . '/' ) ) {
 				return true;
 			}

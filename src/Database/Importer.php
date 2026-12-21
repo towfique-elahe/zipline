@@ -378,6 +378,16 @@ final class Importer {
 			);
 		}
 
+		if ( ! InsertValues::only_literals( $sql, strlen( $matches[0] ) ) ) {
+			throw new ImportException(
+				sprintf(
+					/* translators: %s: database table name. */
+					__( 'The dump has an INSERT into %s that does more than add rows of values. Zipline only runs plain INSERT … VALUES statements, so it stopped.', 'zipline' ),
+					$table
+				)
+			);
+		}
+
 		$statement = 'INSERT INTO ' . RowEscaper::identifier( $cursor['tables'][ $table ]['temp'] ) . substr( $sql, strlen( $matches[0] ) );
 		$limit     = $target->max_statement_bytes();
 
@@ -445,6 +455,23 @@ final class Importer {
 		} else {
 			$final = $source;
 			$temp  = $cursor['temp_prefix'] . '_' . $source;
+
+			// A table outside the source prefix keeps its name. It must not take
+			// the place of one of this site's tables (which would get round
+			// keeping Zipline's options), or of Zipline's staged or backup tables.
+			foreach ( array( $cursor['dest_prefix'], 'zlt_', 'zlb_' ) as $reserved ) {
+				if ( '' !== $reserved && str_starts_with( strtolower( $source ), strtolower( $reserved ) ) ) {
+					throw new ImportException(
+						sprintf(
+							/* translators: 1: database table name, 2: the archive's table prefix, such as wp_, 3: a table name prefix, such as wp_ or zlb_. */
+							__( 'The archive has a table %1$s outside its table prefix %2$s, and its name starts with %3$s, which belongs to this site’s own tables or to Zipline’s. Zipline stopped: the archive does not match its own manifest.', 'zipline' ),
+							$source,
+							$prefix,
+							$reserved
+						)
+					);
+				}
+			}
 		}
 
 		if ( strlen( $temp ) > self::MAX_IDENTIFIER_LENGTH || self::state_table( $cursor['temp_prefix'] ) === $temp ) {

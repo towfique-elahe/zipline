@@ -131,6 +131,49 @@ final class TableSwapperTest extends TestCase {
 	}
 
 	/**
+	 * Rolling back keeps Zipline's options as they are now: a connection key
+	 * revoked or replaced after the import must not come back with the backup.
+	 *
+	 * @param string $engine Engine type.
+	 */
+	#[DataProvider( 'engines' )]
+	public function test_rollback_keeps_current_zipline_options( string $engine ): void {
+		$this->build( $engine );
+		$this->target->pdo->exec( "INSERT INTO wp_options (option_name, option_value, autoload) VALUES ('zipline_remote_key', 'old-key', 'no')" );
+
+		$swap = TableSwapper::swap( $this->import(), $this->target, self::PLUGIN, self::BACKUP );
+		$this->assertSame( 'old-key', $this->option( 'zipline_remote_key' ) );
+
+		// After the import, the admin revokes the key and moves storage.
+		$this->target->pdo->exec( "DELETE FROM wp_options WHERE option_name = 'zipline_remote_key'" );
+		$this->target->pdo->exec( "UPDATE wp_options SET option_value = 'zipline-newfolder' WHERE option_name = 'zipline_storage'" );
+
+		TableSwapper::rollback( $swap, $this->target, 'wp_options' );
+
+		$this->assertSame( 'http://live.test', $this->option( 'siteurl' ), 'The rest of the options are the backup’s.' );
+		$this->assertNull( $this->option( 'zipline_remote_key' ), 'The revoked key stays revoked.' );
+		$this->assertSame( 'zipline-newfolder', $this->option( 'zipline_storage' ) );
+	}
+
+	/**
+	 * The zipline_* options are kept by the name the options table goes live
+	 * under, even when the manifest's prefix does not match the dump's tables.
+	 *
+	 * @param string $engine Engine type.
+	 */
+	#[DataProvider( 'engines' )]
+	public function test_options_found_by_live_name( string $engine ): void {
+		$this->build( $engine );
+		$import                  = $this->import();
+		$import['source_prefix'] = 'other_';
+
+		TableSwapper::swap( $import, $this->target, self::PLUGIN, self::BACKUP );
+
+		$this->assertSame( 'zipline-livefolder', $this->option( 'zipline_storage' ) );
+		$this->assertNull( $this->option( 'zipline_source_only' ) );
+	}
+
+	/**
 	 * A failed swap leaves the live site exactly as it was; retrying completes it.
 	 *
 	 * @param string $engine Engine type.

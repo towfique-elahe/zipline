@@ -31,6 +31,11 @@ defined( 'ABSPATH' ) || exit;
 final class Client {
 
 	/**
+	 * Largest answer read from the other site.
+	 */
+	public const MAX_ANSWER_BYTES = 16777216;
+
+	/**
 	 * REST namespace every remote route lives under.
 	 */
 	public const NAMESPACE_ROUTE = '/zipline/v1';
@@ -151,8 +156,11 @@ final class Client {
 			} catch ( RemoteException $e ) {
 				$server_time = $e->data['server_time'] ?? null;
 
-				// One more try with the other site's time, if it is believable.
-				if ( 1 === $attempt && 'zipline_remote_clock' === $e->error && is_int( $server_time ) && abs( $server_time - time() ) < 7 * 86400 ) {
+				// One more try with the other site's time, if it is believable:
+				// signed by that site (an unsigned one could come from anyone on
+				// the way, to have requests signed for later and replayed then)
+				// and less than a week off.
+				if ( 1 === $attempt && 'zipline_remote_clock' === $e->error && empty( $e->data['unverified'] ) && is_int( $server_time ) && abs( $server_time - time() ) < 7 * 86400 ) {
 					$this->offset = $server_time - time();
 					continue;
 				}
@@ -368,12 +376,16 @@ final class Client {
 		$response = wp_remote_request(
 			$url,
 			array(
-				'method'      => $method,
-				'headers'     => $headers,
-				'body'        => '' === $body ? null : $body,
-				'timeout'     => $timeout,
-				'redirection' => 0,
-				'user-agent'  => 'Zipline/' . ( defined( 'ZIPLINE_VERSION' ) ? ZIPLINE_VERSION : 'dev' ),
+				'method'              => $method,
+				'headers'             => $headers,
+				'body'                => '' === $body ? null : $body,
+				'timeout'             => $timeout,
+				'redirection'         => 0,
+				// Answers are JSON or one archive chunk (8 MB at most): a bigger
+				// one is cut short, fails its signature and is refused, rather
+				// than filling this server's memory.
+				'limit_response_size' => self::MAX_ANSWER_BYTES,
+				'user-agent'          => 'Zipline/' . ( defined( 'ZIPLINE_VERSION' ) ? ZIPLINE_VERSION : 'dev' ),
 			)
 		);
 

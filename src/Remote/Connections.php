@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
  * a short random id. Each holds the other site's connection key and what
  * its last handshake said about it.
  *
- * Exports leave this option out (Exporter::PRIVATE_OPTIONS): the keys are
+ * Exports leave this option out (Exporter::OWN_OPTION_PREFIX): the keys are
  * secrets, and an archive must not carry them.
  *
  * @phpstan-type Connection array{id: string, label: string, key: array{api: string, id: string, secret: string, expires: int|null, created: int}, added: int, checked: int, site: array<string, mixed>}

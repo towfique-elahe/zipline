@@ -151,7 +151,7 @@ final class ExporterTest extends TestCase {
 		$options = array_values( array_filter( $this->wpdb->queries, static fn( string $q ): bool => str_contains( $q, 'FROM `wp_options`' ) && str_starts_with( $q, 'SELECT' ) ) );
 		$this->assertGreaterThan( 2, count( $options ), 'Large rows force several adaptive batches.' );
 		$this->assertStringNotContainsString( 'OFFSET', implode( "\n", $options ) );
-		$this->assertMatchesRegularExpression( "/WHERE \\(`option_name` NOT IN \\('zipline_remote_key', 'zipline_connections', 'zipline_link_secret'\\)\\) AND \\(\\(`option_id` > \\d+\\)\\) ORDER BY `option_id` LIMIT \\d+$/", $options[1] );
+		$this->assertMatchesRegularExpression( "/WHERE \\(SUBSTRING\\(`option_name`, 1, 8\\) <> 'zipline_'\\) AND \\(\\(`option_id` > \\d+\\)\\) ORDER BY `option_id` LIMIT \\d+$/", $options[1] );
 
 		$terms = array_values( array_filter( $this->wpdb->queries, static fn( string $q ): bool => str_starts_with( $q, 'SELECT' ) && str_contains( $q, 'FROM `wp_term_relationships` WHERE' ) ) );
 		$this->assertMatchesRegularExpression( '/\(\(`object_id` > \d+\) OR \(`object_id` = \d+ AND `term_taxonomy_id` > \d+\)\)/', $terms[0] ?? '' );
@@ -237,7 +237,7 @@ final class ExporterTest extends TestCase {
 
 	/**
 	 * Include, exclude, structure-only and row conditions are honoured, and
-	 * options holding secrets are never exported.
+	 * Zipline's own options (secrets, the storage folder's name) are never exported.
 	 */
 	public function test_options(): void {
 		foreach ( array( 'zipline_remote_key', 'zipline_connections', 'zipline_link_secret', 'zipline_settings' ) as $i => $name ) {
@@ -258,9 +258,9 @@ final class ExporterTest extends TestCase {
 		$this->assertArrayNotHasKey( 'wp_sessions', $dump['rows'] );
 
 		$names = array_column( $dump['rows']['wp_options'], 1 );
-		$this->assertCount( 1235 - 123 + 1, $names );
+		$this->assertCount( 1235 - 123, $names );
 		$this->assertSame( array(), preg_grep( '/^_transient_/', array_map( 'strval', $names ) ) );
-		$this->assertSame( array( 'zipline_settings' ), array_values( (array) preg_grep( '/^zipline_/', array_map( 'strval', $names ) ) ) );
+		$this->assertSame( array(), preg_grep( '/^zipline_/', array_map( 'strval', $names ) ), 'None of Zipline’s own options travel.' );
 	}
 
 	/**

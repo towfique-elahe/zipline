@@ -245,13 +245,17 @@ final class Preflight extends AbstractStep {
 	}
 
 	/**
-	 * Archive file name, such as localhost-8886-20261220-013000.zipline.
+	 * Archive file name, such as localhost-8886-20261220-013000-3f9a1c.zipline.
+	 *
+	 * The random end keeps the name from being guessed from the time of an
+	 * export, on servers where the storage folder is reachable by URL
+	 * (nginx ignores its .htaccess) and its name has leaked.
 	 */
 	private static function archive_name(): string {
 		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 		$port = wp_parse_url( home_url(), PHP_URL_PORT );
 		$slug = trim( (string) preg_replace( '/[^a-z0-9]+/', '-', strtolower( $host . ( $port ? '-' . $port : '' ) ) ), '-' );
 
-		return ( '' !== $slug ? $slug : 'site' ) . '-' . gmdate( 'Ymd-His' ) . '.zipline';
+		return ( '' !== $slug ? $slug : 'site' ) . '-' . gmdate( 'Ymd-His' ) . '-' . bin2hex( random_bytes( 3 ) ) . '.zipline';
 	}
 }

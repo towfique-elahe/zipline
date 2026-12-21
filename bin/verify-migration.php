@@ -33,6 +33,11 @@ use Zipline\Replace\ReplacePairs;
 use Zipline\Replace\SerializedReplacer;
 use Zipline\Tests\Support\SqlInsert;
 
+// A development tool: never run it through a web server.
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';
 
 global $wpdb;

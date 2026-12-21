@@ -23,6 +23,16 @@ defined( 'ABSPATH' ) || exit;
 final class Reader {
 
 	/**
+	 * Largest manifest read, stored or unpacked.
+	 */
+	private const MAX_MANIFEST_BYTES = 16777216;
+
+	/**
+	 * Compressed bytes inflated at a time.
+	 */
+	private const INFLATE_PIECE_BYTES = 16384;
+
+	/**
 	 * Archive file handle.
 	 *
 	 * @var resource
@@ -118,6 +128,11 @@ final class Reader {
 
 		if ( null === $entry || Format::MANIFEST_PATH !== $entry->path ) {
 			throw new ArchiveException( __( 'The archive is damaged: its manifest is missing.', 'zipline' ) );
+		}
+
+		// Read into memory, so kept to a size no real manifest comes near.
+		if ( $entry->part_length > self::MAX_MANIFEST_BYTES || $entry->stored_size > self::MAX_MANIFEST_BYTES ) {
+			throw new ArchiveException( __( 'The archive is damaged: its manifest is far too large.', 'zipline' ) );
 		}
 
 		return Manifest::from_json( $this->read( $entry ) );
@@ -287,6 +302,9 @@ final class Reader {
 		$remaining = $entry->stored_size;
 		$length    = 0;
 		$inflate   = $entry->is_compressed() ? inflate_init( ZLIB_ENCODING_RAW ) : null;
+		// Compressed data is read in small pieces: deflate can grow about a
+		// thousandfold, and one piece is inflated in memory at once.
+		$piece = null === $inflate ? Format::CHUNK_BYTES : self::INFLATE_PIECE_BYTES;
 
 		if ( false === $inflate ) {
 			throw new ArchiveException( __( 'Cannot start decompression.', 'zipline' ) );
@@ -295,7 +313,7 @@ final class Reader {
 		fseek( $this->handle, $entry->data_offset );
 
 		while ( $remaining > 0 ) {
-			$chunk = fread( $this->handle, min( Format::CHUNK_BYTES, $remaining ) );
+			$chunk = fread( $this->handle, min( $piece, $remaining ) );
 
 			if ( false === $chunk || '' === $chunk ) {
 				throw new ArchiveException(
@@ -324,6 +342,19 @@ final class Reader {
 			}
 
 			$length += strlen( $chunk );
+
+			// Stop as soon as there is more than the entry says, before writing it:
+			// a small archive must not fill the disk on its way to failing its checksum.
+			if ( $length > $entry->part_length ) {
+				throw new ArchiveException(
+					sprintf(
+						/* translators: %s: path of a file inside the archive. */
+						__( 'The archive is damaged: %s does not match its checksum.', 'zipline' ),
+						$entry->path
+					)
+				);
+			}
+
 			hash_update( $crc, $chunk );
 			$sink( $chunk );
 		}

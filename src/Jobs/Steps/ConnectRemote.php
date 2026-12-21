@@ -28,6 +28,12 @@ defined( 'ABSPATH' ) || exit;
  */
 final class ConnectRemote extends RemoteStep {
 
+	/**
+	 * Largest chunk to send or fetch in one request, whatever the other site
+	 * says (Zipline sites never ask for more than 8 MB).
+	 */
+	public const MAX_CHUNK = 8388608;
+
 	public const NAME = 'connect';
 
 	/**
@@ -131,8 +137,10 @@ final class ConnectRemote extends RemoteStep {
 				'name'           => (string) ( $site['name'] ?? '' ),
 				'engine'         => (string) ( $engine['label'] ?? '' ),
 				'zipline'        => (string) ( $hello['zipline'] ?? '' ),
-				'upload_chunk'   => max( 65536, (int) ( $limits['upload_chunk'] ?? 1048576 ) ),
-				'download_chunk' => max( 65536, (int) ( $limits['download_chunk'] ?? 1048576 ) ),
+				// Within what any Zipline site asks for: a site that claimed more
+				// could make this one read a whole archive into memory at once.
+				'upload_chunk'   => min( self::MAX_CHUNK, max( 65536, (int) ( $limits['upload_chunk'] ?? 1048576 ) ) ),
+				'download_chunk' => min( self::MAX_CHUNK, max( 65536, (int) ( $limits['download_chunk'] ?? 1048576 ) ) ),
 				'slice_seconds'  => max( 1, (int) ( $limits['slice_seconds'] ?? 15 ) ),
 				'free'           => isset( $hello['storage']['free'] ) ? (int) $hello['storage']['free'] : null,
 				'offset'         => $client->offset(),

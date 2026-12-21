@@ -18,21 +18,28 @@ defined( 'ABSPATH' ) || exit;
  *
  * In order:
  *
- * 1. A client address with too many failed attempts is refused (429) until
- *    its window ends, before any other work.
- * 2. The five X-Zipline-* headers must be present and well-formed (401).
- * 3. This site must have a key, and the request must name it and it must
+ * 1. The five X-Zipline-* headers must be present and well-formed (401).
+ * 2. This site must have a key, and the request must name it and it must
  *    not have expired (401). A request for a replaced key says so, so the
  *    other site can tell the user to paste the new key.
+ * 3. The body must match its hash (400) and the signature must match (401).
+ *    The signature covers the timestamp, so everything after this point is
+ *    known to come from the key's holder.
  * 4. The timestamp must be within MAX_SKEW seconds of this site's clock
- *    (401, with this site's time, so the client can correct for it).
- * 5. The body must match its hash (400) and the signature must match (401).
- * 6. The key's request rate must be within its limit (429).
- * 7. The nonce must be new (401).
+ *    (401, with this site's time, so the client can correct for it). This
+ *    answer is signed (RemoteException::$authenticated): a client only
+ *    believes a clock it got from the real site, so no one on the way can
+ *    make it sign requests for a time days ahead and replay them then.
+ * 5. The nonce must be new (401).
+ * 6. The key's request rate must be within its limit (429, signed).
  *
- * Failures after the site's key is found count against the client address
- * (rule 1). Requests without the headers, and any request to a site without
- * a key, do not, so crawlers and scanners leave nothing behind.
+ * Failures in 2 and 3, and replays, count against the client address. An
+ * address with too many of them gets 429 instead of the reason, until its
+ * window ends; a correctly signed request is still let in, because behind
+ * a proxy or CDN every client shares one address and anyone could
+ * otherwise lock the real sender out. Requests without the headers, and
+ * any request to a site without a key, do not count, so crawlers and
+ * scanners leave nothing behind.
  */
 final class Verifier {
 
@@ -81,14 +88,7 @@ final class Verifier {
 	 * @throws RemoteException When the request is refused.
 	 */
 	public function verify( string $method, string $route, array $query, array $headers, string $body, string $client, ?int $now = null ): ConnectionKey {
-		$now     = $now ?? time();
-		$failure = 'fail:' . $client;
-		$wait    = $this->limiter->wait( $failure, self::FAILURE_LIMIT, self::FAILURE_WINDOW, $now );
-
-		if ( $wait > 0 ) {
-			throw new RemoteException( 'zipline_remote_locked', __( 'Too many failed attempts from this address. Try again later.', 'zipline' ), 429, array( 'retry_after' => $wait ) );
-		}
-
+		$now    = $now ?? time();
 		$signed = self::signed_headers( $headers );
 		$key    = $this->key;
 
@@ -99,26 +99,55 @@ final class Verifier {
 		try {
 			$this->check( $key, $signed, $method, $route, $query, $body, $now );
 		} catch ( RemoteException $e ) {
-			$this->limiter->hit( $failure, self::FAILURE_LIMIT, self::FAILURE_WINDOW, $now );
-			throw $e;
+			$this->failed( $client, $now, $e );
+		}
+
+		if ( abs( $now - (int) $signed['timestamp'] ) > self::MAX_SKEW ) {
+			throw new RemoteException(
+				'zipline_remote_clock',
+				__( 'The two sites’ clocks differ by more than five minutes. Check the date and time on both computers.', 'zipline' ),
+				401,
+				array( 'server_time' => $now ),
+				true
+			);
+		}
+
+		if ( ! $this->nonces->remember( $signed['nonce'], (int) $signed['timestamp'], $now ) ) {
+			$this->failed( $client, $now, new RemoteException( 'zipline_remote_replay', __( 'This request was already received once. Sign every request afresh.', 'zipline' ), 401 ) );
 		}
 
 		$wait = $this->limiter->hit( 'key:' . $key->id, self::REQUEST_LIMIT, self::REQUEST_WINDOW, $now );
 
 		if ( $wait > 0 ) {
-			throw new RemoteException( 'zipline_remote_busy', __( 'Too many requests. Slow down and try again shortly.', 'zipline' ), 429, array( 'retry_after' => $wait ) );
-		}
-
-		if ( ! $this->nonces->remember( $signed['nonce'], (int) $signed['timestamp'], $now ) ) {
-			$this->limiter->hit( $failure, self::FAILURE_LIMIT, self::FAILURE_WINDOW, $now );
-			throw new RemoteException( 'zipline_remote_replay', __( 'This request was already received once. Sign every request afresh.', 'zipline' ), 401 );
+			throw new RemoteException( 'zipline_remote_busy', __( 'Too many requests. Slow down and try again shortly.', 'zipline' ), 429, array( 'retry_after' => $wait ), true );
 		}
 
 		return $key;
 	}
 
 	/**
-	 * Checks the key, clock, body and signature.
+	 * Counts a failed attempt against the client address and throws: the
+	 * reason, or "locked" once the address has too many failures.
+	 *
+	 * @param string          $client Client address.
+	 * @param int             $now    Current time.
+	 * @param RemoteException $reason Why the request was refused.
+	 * @throws RemoteException Always.
+	 */
+	private function failed( string $client, int $now, RemoteException $reason ): never {
+		$failure = 'fail:' . $client;
+		$wait    = $this->limiter->wait( $failure, self::FAILURE_LIMIT, self::FAILURE_WINDOW, $now );
+
+		if ( 0 === $wait ) {
+			$this->limiter->hit( $failure, self::FAILURE_LIMIT, self::FAILURE_WINDOW, $now );
+			throw $reason;
+		}
+
+		throw new RemoteException( 'zipline_remote_locked', __( 'Too many failed attempts from this address. Try again later.', 'zipline' ), 429, array( 'retry_after' => $wait ) );
+	}
+
+	/**
+	 * Checks the key, body and signature.
 	 *
 	 * @param ConnectionKey                                                                         $key    This site's key.
 	 * @param array{key: string, timestamp: string, nonce: string, body: string, signature: string} $signed Signature headers.
@@ -136,15 +165,6 @@ final class Verifier {
 
 		if ( $key->expired( $now ) ) {
 			throw new RemoteException( 'zipline_remote_key_expired', __( 'This site’s connection key has expired. Create a new one on its Connections screen.', 'zipline' ), 401 );
-		}
-
-		if ( abs( $now - (int) $signed['timestamp'] ) > self::MAX_SKEW ) {
-			throw new RemoteException(
-				'zipline_remote_clock',
-				__( 'The two sites’ clocks differ by more than five minutes. Check the date and time on both computers.', 'zipline' ),
-				401,
-				array( 'server_time' => $now )
-			);
 		}
 
 		if ( ! hash_equals( hash( 'sha256', $body ), $signed['body'] ) ) {

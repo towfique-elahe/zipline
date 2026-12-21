@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace Zipline\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Zipline\Database\Engine;
 use Zipline\Database\ImportException;
@@ -227,6 +228,72 @@ final class ImporterTest extends TestCase {
 		$this->expectException( ImportException::class );
 		$this->expectExceptionMessage( 'The dump inserts into wp_users before defining it.' );
 		$this->import_all();
+	}
+
+	/**
+	 * An INSERT that would do more than add literal rows is refused, before
+	 * anything runs: it could read live tables or files into the site.
+	 *
+	 * @param string $values What follows the column list.
+	 */
+	#[DataProvider( 'reaching_inserts' )]
+	public function test_insert_must_be_literal_rows( string $values ): void {
+		$create = "CREATE TABLE `wp_options` (`option_id` int NOT NULL, `option_name` varchar(191), `option_value` longtext, PRIMARY KEY (`option_id`));\n";
+		file_put_contents( $this->path, $create . "INSERT INTO `wp_options` (`option_id`,`option_name`,`option_value`) {$values};\n" );
+
+		try {
+			$this->import_all();
+			$this->fail( 'Expected the INSERT to be refused.' );
+		} catch ( ImportException $e ) {
+			$this->assertStringContainsString( 'does more than add rows of values', $e->getMessage() );
+		}
+
+		$this->assertEmpty( preg_grep( '/^INSERT INTO `zlt_test01_options`/', $this->target->log ), 'Nothing was inserted.' );
+	}
+
+	/**
+	 * INSERTs that reach beyond their own rows.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function reaching_inserts(): array {
+		return array(
+			'INSERT … SELECT'    => array( 'SELECT 1, `user_pass`, \'\' FROM `wp_users`' ),
+			'function call'      => array( "VALUES (1, LOAD_FILE('/etc/passwd'), '')" ),
+			'subquery'           => array( "VALUES (1, 'a', ''), (2, (SELECT `user_pass` FROM `wp_users` LIMIT 1), '')" ),
+			'other database'     => array( "VALUES (1, 'a', '') ON DUPLICATE KEY UPDATE `option_value` = (SELECT 1 FROM `other`.`t`)" ),
+			'executable comment' => array( "VALUES (1, 'a', /*!50000 (SELECT 1) */ '')" ),
+			'expression'         => array( "VALUES (1, 'a', 1 + 1)" ),
+		);
+	}
+
+	/**
+	 * A table outside the archive's prefix keeps its name, but never one of
+	 * this site's own table names, or Zipline's staged or backup tables.
+	 *
+	 * @param string $table Table name in the dump.
+	 */
+	#[DataProvider( 'reserved_tables' )]
+	public function test_unprefixed_table_cannot_take_reserved_names( string $table ): void {
+		file_put_contents( $this->path, "CREATE TABLE `{$table}` (`id` int);\n" );
+
+		$this->expectException( ImportException::class );
+		$this->expectExceptionMessageMatches( '/outside its table prefix/' );
+		$this->import_all();
+	}
+
+	/**
+	 * Names an archive may not give an unprefixed table (this site's prefix is wpx_).
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function reserved_tables(): array {
+		return array(
+			'this site’s options' => array( 'wpx_options' ),
+			'any case'            => array( 'WPX_users' ),
+			'a staged table'      => array( 'zlt_abc123_options' ),
+			'a backup table'      => array( 'zlb_abc123_options' ),
+		);
 	}
 
 	/**

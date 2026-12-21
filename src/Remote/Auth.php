@@ -109,16 +109,36 @@ final class Auth {
 				self::client()
 			);
 		} catch ( RemoteException $e ) {
+			// A refusal of a correctly signed request (its clock, its rate) is
+			// signed too, so the other site can believe the time it carries.
+			if ( $e->authenticated ) {
+				$key = SiteKey::get();
+
+				if ( null !== $key ) {
+					self::prepare_signature( $request, $key );
+				}
+			}
+
 			return new \WP_Error( $e->error, $e->getMessage(), array( 'status' => $e->status ) + $e->data );
 		}
 
+		self::prepare_signature( $request, $key );
+
+		return true;
+	}
+
+	/**
+	 * Remembers a request whose answer serve() will sign.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @param ConnectionKey    $key     This site's key, which signed it.
+	 */
+	private static function prepare_signature( \WP_REST_Request $request, ConnectionKey $key ): void {
 		self::$verified = array(
 			'request' => $request,
 			'signer'  => Signer::for_key( $key ),
 			'nonce'   => trim( (string) $request->get_header( 'x_zipline_nonce' ) ),
 		);
-
-		return true;
 	}
 
 	/**

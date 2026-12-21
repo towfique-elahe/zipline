@@ -26,12 +26,15 @@ final class RemoteException extends \RuntimeException {
 	 * @param string               $message Message for people.
 	 * @param int                  $status  HTTP status.
 	 * @param array<string, mixed> $data    Extra data for the response.
+	 * @param bool                 $authenticated Whether the refused request was correctly signed, so
+	 *                                            the refusal may be signed too (see Verifier).
 	 */
 	public function __construct(
 		public readonly string $error,
 		string $message,
 		public readonly int $status = 400,
-		public readonly array $data = array()
+		public readonly array $data = array(),
+		public readonly bool $authenticated = false
 	) {
 		parent::__construct( $message );
 	}

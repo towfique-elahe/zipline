@@ -15,6 +15,11 @@ use Zipline\Jobs\Lock;
 use Zipline\Jobs\Runner;
 use Zipline\Tests\Support\HogStep;
 
+// A development tool: never run it through a web server.
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
 require dirname( __DIR__ ) . '/bootstrap.php';
 
 [ , $zipline_dir, $zipline_id, $zipline_mode ] = array_map( 'strval', (array) $_SERVER['argv'] );

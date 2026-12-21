@@ -263,6 +263,11 @@ final class RemoteAuthTest extends TestCase {
 
 		$late = $this->assertRefused( 'zipline_remote_clock', 401, fn() => $verify( $this->sign( 'POST', array( 'offset' => '0' ), 'chunk', self::NOW - Verifier::MAX_SKEW - 1 ) ) );
 		$this->assertSame( array( 'server_time' => self::NOW ), $late->data );
+		$this->assertTrue( $late->authenticated, 'A clock refusal of a signed request may be signed.' );
+
+		// The signature is checked before the clock: a forged request learns nothing about it.
+		$stale = array( 'X-Zipline-Signature' => str_repeat( 'b', 64 ) ) + $this->sign( 'POST', array( 'offset' => '0' ), 'chunk', self::NOW - Verifier::MAX_SKEW - 1 );
+		$this->assertFalse( $this->assertRefused( 'zipline_remote_signature', 401, fn() => $verify( $stale ) )->authenticated );
 		$this->assertRefused( 'zipline_remote_clock', 401, fn() => $verify( $this->sign( 'POST', array( 'offset' => '0' ), 'chunk', self::NOW + Verifier::MAX_SKEW + 1 ) ) );
 
 		$this->assertRefused( 'zipline_remote_body', 400, fn() => $verify( $headers, body: 'chunk, changed' ) );
@@ -281,7 +286,9 @@ final class RemoteAuthTest extends TestCase {
 
 	/**
 	 * Failed attempts lock an address out for the rest of the window; requests
-	 * without signatures do not count, and other addresses are not affected.
+	 * without signatures do not count, other addresses are not affected, and
+	 * correctly signed requests still get in (behind a proxy every client
+	 * shares one address).
 	 */
 	public function test_failure_lockout(): void {
 		$verify = fn( array $headers, string $client, int $now ): ConnectionKey => $this->verifier()->verify( 'GET', self::ROUTE, array(), $headers, '', $client, $now );
@@ -295,11 +302,16 @@ final class RemoteAuthTest extends TestCase {
 			$this->assertRefused( 'zipline_remote_signature', 401, fn() => $verify( $forged, '198.51.100.1', self::NOW + $i ) );
 		}
 
-		$locked = $this->assertRefused( 'zipline_remote_locked', 429, fn() => $verify( $this->sign( 'GET', array(), '', self::NOW + 20 ), '198.51.100.1', self::NOW + 20 ) );
+		$locked = $this->assertRefused( 'zipline_remote_locked', 429, fn() => $verify( $forged, '198.51.100.1', self::NOW + 20 ) );
 		$this->assertSame( array( 'retry_after' => Verifier::FAILURE_WINDOW - 20 ), $locked->data );
 
+		// A correctly signed request from the locked address gets in; replaying it does not.
+		$genuine = $this->sign( 'GET', array(), '', self::NOW + 20 );
+		$verify( $genuine, '198.51.100.1', self::NOW + 20 );
+		$this->assertRefused( 'zipline_remote_locked', 429, fn() => $verify( $genuine, '198.51.100.1', self::NOW + 21 ) );
+
 		$verify( $this->sign( 'GET', array(), '', self::NOW + 20 ), '198.51.100.2', self::NOW + 20 );
-		$verify( $this->sign( 'GET', array(), '', self::NOW + Verifier::FAILURE_WINDOW ), '198.51.100.1', self::NOW + Verifier::FAILURE_WINDOW );
+		$this->assertRefused( 'zipline_remote_signature', 401, fn() => $verify( $forged, '198.51.100.1', self::NOW + Verifier::FAILURE_WINDOW ) );
 	}
 
 	/**

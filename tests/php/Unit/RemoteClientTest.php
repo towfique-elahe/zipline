@@ -238,6 +238,21 @@ final class RemoteClientTest extends TestCase {
 	}
 
 	/**
+	 * A clock refusal that is not signed could come from anyone on the way,
+	 * to have requests signed for a later time and replayed then: the
+	 * client reports it and keeps its own clock.
+	 */
+	public function test_unsigned_clock_is_not_believed(): void {
+		$this->site->skew              = 3600;
+		$this->site->unsigned_refusals = true;
+		$client                        = new Client( $this->key, 0, $this->site );
+
+		$this->assertSame( 'zipline_remote_clock', $this->refused( fn() => $client->handshake() )->error );
+		$this->assertSame( 0, $client->offset() );
+		$this->assertCount( 1, $this->site->requests, 'No second request with the forged time.' );
+	}
+
+	/**
 	 * Which failures are worth waiting out.
 	 */
 	public function test_retryable(): void {

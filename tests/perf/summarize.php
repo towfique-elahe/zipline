@@ -13,6 +13,11 @@
 
 declare( strict_types=1 );
 
+// A development tool: never run it through a web server.
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
 $zipline_file  = $argv[1] ?? '';
 $zipline_since = (int) ( $argv[2] ?? 0 );
 

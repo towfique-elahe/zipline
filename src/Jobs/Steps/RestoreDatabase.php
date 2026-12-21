@@ -52,6 +52,8 @@ final class RestoreDatabase extends AbstractStep implements EndsRequest {
 	 * @throws FatalStepException When the backup has no record.
 	 */
 	public function run( Job $job, float $deadline, Logger $log ): StepResult {
+		global $wpdb;
+
 		/**
 		 * Swap record.
 		 *
@@ -63,7 +65,7 @@ final class RestoreDatabase extends AbstractStep implements EndsRequest {
 		$target->open( $swap['backup_prefix'] );
 
 		if ( array() !== $target->tables_with_prefix( $swap['backup_prefix'] ) ) {
-			TableSwapper::rollback( $swap, $target );
+			TableSwapper::rollback( $swap, $target, $wpdb->options );
 		} else {
 			// Swapped back already by a request that died: drop what is left of the import.
 			foreach ( $target->tables_with_prefix( $swap['temp_prefix'] ) as $table ) {

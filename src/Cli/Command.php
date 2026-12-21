@@ -458,7 +458,7 @@ final class Command {
 	 */
 	private function export_database( array $args, array $assoc_args ): void {
 
-		$path    = $args[0] ?? Storage::path( 'archives/' . self::site_slug() . '-' . gmdate( 'Ymd-His' ) . '.sql' );
+		$path    = $args[0] ?? Storage::path( 'archives/' . self::site_slug() . '-' . gmdate( 'Ymd-His' ) . '-' . bin2hex( random_bytes( 3 ) ) . '.sql' );
 		$started = microtime( true );
 		$uploads = wp_upload_dir( null, false );
 

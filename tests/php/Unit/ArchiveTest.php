@@ -207,6 +207,42 @@ final class ArchiveTest extends TestCase {
 	}
 
 	/**
+	 * Data that unpacks to more than its entry says (a decompression bomb) is
+	 * refused before any of it is written: a small archive cannot fill the disk.
+	 */
+	public function test_stops_at_declared_size(): void {
+		$archive = $this->dir . '/bomb.zipline';
+		file_put_contents( $this->dir . '/zeros.txt', str_repeat( "\0", 8 * 1048576 ) );
+
+		$writer = Writer::create( $archive, 64 * 1048576 );
+		$writer->add_file( $this->dir . '/zeros.txt', 'wp-content/uploads/zeros.txt' );
+		$writer->finish( $this->manifest() );
+		$writer->close();
+
+		$reader = new Reader( $archive );
+		$entry  = null;
+		foreach ( $reader->entries() as $item ) {
+			$entry = 'wp-content/uploads/zeros.txt' === $item->path ? $item : $entry;
+		}
+		$this->assertInstanceOf( Entry::class, $entry );
+		$this->assertTrue( $entry->is_compressed() );
+		$this->assertLessThan( 100000, $entry->stored_size, 'Zeros compress a thousandfold.' );
+
+		// The same data, claiming to unpack to 1,000 bytes.
+		$bomb   = new Entry( $entry->path, $entry->flags, 0, 1000, $entry->stored_size, 1000, $entry->mtime, $entry->mode, $entry->crc32, $entry->data_offset );
+		$target = $this->dir . '/out/zeros.txt';
+
+		try {
+			$reader->extract( $bomb, $target );
+			$this->fail( 'Expected the entry to be refused.' );
+		} catch ( ArchiveException $e ) {
+			$this->assertStringContainsString( 'does not match its checksum', $e->getMessage() );
+		}
+
+		$this->assertSame( 0, (int) filesize( $target ), 'Nothing was written.' );
+	}
+
+	/**
 	 * An archive cut off before its footer is reported as incomplete.
 	 */
 	public function test_incomplete_archive(): void {

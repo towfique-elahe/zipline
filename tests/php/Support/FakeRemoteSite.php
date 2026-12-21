@@ -52,6 +52,13 @@ final class FakeRemoteSite {
 	public ?array $intercept = null;
 
 	/**
+	 * Send even signed refusals unsigned, as someone on the way could forge them.
+	 *
+	 * @var bool
+	 */
+	public bool $unsigned_refusals = false;
+
+	/**
 	 * Creates the site.
 	 *
 	 * @param ConnectionKey $key Its connection key.
@@ -84,17 +91,21 @@ final class FakeRemoteSite {
 			( new Verifier( $this->key, new ReplayCache( $this->dir . '/nonces', Verifier::MAX_SKEW ), new RateLimiter( $this->dir . '/limits' ) ) )
 				->verify( $method, $route, $query, $headers, $body, '127.0.0.1', time() + $this->skew );
 		} catch ( RemoteException $e ) {
-			// Refusals are not signed, as in Remote\Auth.
+			// Refusals are not signed, as in Remote\Auth, unless the request was.
+			$out = (string) json_encode(
+				array(
+					'code'    => $e->error,
+					'message' => $e->getMessage(),
+					'data'    => array( 'status' => $e->status ) + $e->data,
+				)
+			);
+
 			return array(
 				'status'  => $e->status,
-				'body'    => (string) json_encode(
-					array(
-						'code'    => $e->error,
-						'message' => $e->getMessage(),
-						'data'    => array( 'status' => $e->status ) + $e->data,
-					)
-				),
-				'headers' => array(),
+				'body'    => $out,
+				'headers' => $e->authenticated && ! $this->unsigned_refusals
+					? array( 'x-zipline-signature' => Signer::for_key( $this->key )->response_signature( $headers[ Signer::HEADER_NONCE ], $e->status, $out ) )
+					: array(),
 			);
 		}
 

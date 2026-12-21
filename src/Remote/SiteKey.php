@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  * The secret is stored as is, because checking a signature needs it (unlike
  * a password, it cannot be stored hashed). It is shown to the administrator
  * only in the answer that creates it, and exports leave the option out
- * (Exporter::PRIVATE_OPTIONS), so an archive never carries it. An import
+ * (Exporter::OWN_OPTION_PREFIX), so an archive never carries it. An import
  * keeps the destination's own key (TableSwapper keeps every zipline_*
  * option), so the connection still works after a push.
  */

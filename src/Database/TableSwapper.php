@@ -112,19 +112,32 @@ final class TableSwapper {
 	/**
 	 * Puts the backed-up tables back and removes the imported ones.
 	 *
-	 * @param array           $swap   Record returned by swap().
-	 * @param TargetInterface $target Destination database.
+	 * Zipline's own options (zipline_*) stay as they are now, as they do on
+	 * import: the backup still holds the connection key, connections and
+	 * link secret from before the import, and bringing those back would
+	 * revive a key the admin has since revoked or replaced.
+	 *
+	 * @param array           $swap          Record returned by swap().
+	 * @param TargetInterface $target        Destination database.
+	 * @param string          $options_table The live options table (such as wp_options), whose
+	 *                                       zipline_* rows are kept; '' to restore the backup as is.
 	 * @return array
 	 * @throws ImportException When the rollback fails.
 	 * @phpstan-param Swap $swap
 	 * @phpstan-return Swap
 	 */
-	public static function rollback( array $swap, TargetInterface $target ): array {
+	public static function rollback( array $swap, TargetInterface $target, string $options_table = '' ): array {
 		if ( ! $swap['swapped'] || $swap['rolled_back'] ) {
 			return $swap;
 		}
 
 		$target->open( $swap['temp_prefix'] );
+
+		foreach ( $swap['tables'] as $entry ) {
+			if ( '' !== $options_table && $options_table === $entry['final'] && null !== $entry['backup'] ) {
+				self::carry_options( $target, $options_table, $entry['backup'] );
+			}
+		}
 
 		$swap['rolled_back'] = true;
 
@@ -236,31 +249,55 @@ final class TableSwapper {
 	 * @phpstan-param array{source_prefix: string, dest_prefix: string, tables: array<string, array{temp: string, final: string}>} $import
 	 */
 	private static function preserve_options( array $import, TargetInterface $target, string $plugin_file ): int {
-		$staged = $import['tables'][ $import['source_prefix'] . 'options' ]['temp'] ?? null;
+		// By the name it will go live under, not the source's name for it: the
+		// manifest's prefix could disagree with the dump's tables.
+		$live   = $import['dest_prefix'] . 'options';
+		$staged = null;
+
+		foreach ( $import['tables'] as $names ) {
+			if ( $live === $names['final'] ) {
+				$staged = $names['temp'];
+				break;
+			}
+		}
 
 		if ( null === $staged ) {
 			return 0;
 		}
 
-		$staged = RowEscaper::identifier( $staged );
-		$live   = $import['dest_prefix'] . 'options';
-		$count  = 0;
-
-		if ( in_array( $live, $target->tables_with_prefix( $live ), true ) ) {
-			// SUBSTRING rather than LIKE: the SQLite driver has no LIKE ... ESCAPE, and "_" is a wildcard.
-			$ours = "SUBSTRING(`option_name`, 1, 8) = 'zipline_'";
-			$target->execute( "DELETE FROM {$staged} WHERE {$ours}" );
-			$count = $target->execute(
-				"INSERT INTO {$staged} (`option_name`, `option_value`, `autoload`) SELECT `option_name`, `option_value`, `autoload` FROM "
-				. RowEscaper::identifier( $live ) . " WHERE {$ours}"
-			);
-		}
+		$count = self::carry_options( $target, $live, $staged );
 
 		if ( '' !== $plugin_file ) {
-			self::keep_plugin_active( $target, $staged, $plugin_file );
+			self::keep_plugin_active( $target, RowEscaper::identifier( $staged ), $plugin_file );
 		}
 
 		return $count;
+	}
+
+	/**
+	 * Replaces the zipline_* options in one options table with those of another.
+	 *
+	 * @param TargetInterface $target Database.
+	 * @param string          $from   Table to copy from (the live options).
+	 * @param string          $into   Table to copy into.
+	 * @return int Options copied.
+	 * @throws ImportException When a query fails.
+	 */
+	private static function carry_options( TargetInterface $target, string $from, string $into ): int {
+		if ( ! in_array( $from, $target->tables_with_prefix( $from ), true ) ) {
+			return 0;
+		}
+
+		// SUBSTRING rather than LIKE: the SQLite driver has no LIKE ... ESCAPE, and "_" is a wildcard.
+		$ours = "SUBSTRING(`option_name`, 1, 8) = 'zipline_'";
+		$into = RowEscaper::identifier( $into );
+
+		$target->execute( "DELETE FROM {$into} WHERE {$ours}" );
+
+		return $target->execute(
+			"INSERT INTO {$into} (`option_name`, `option_value`, `autoload`) SELECT `option_name`, `option_value`, `autoload` FROM "
+			. RowEscaper::identifier( $from ) . " WHERE {$ours}"
+		);
 	}
 
 	/**

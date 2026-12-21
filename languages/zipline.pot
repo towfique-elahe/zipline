@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T04:27:09+00:00\n"
+"POT-Creation-Date: 2026-12-21T05:23:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: zipline\n"
@@ -83,66 +83,71 @@ msgid "Cannot encode the manifest."
 msgstr ""
 
 #. translators: %s: archive file path.
-#: src/Archive/Reader.php:59
+#: src/Archive/Reader.php:69
 #, php-format
 msgid "Cannot open the archive %s."
 msgstr ""
 
-#: src/Archive/Reader.php:69
+#: src/Archive/Reader.php:79
 msgid "This is not a Zipline archive, or it was changed in transfer (for example by an FTP client in text mode)."
 msgstr ""
 
-#: src/Archive/Reader.php:114
+#: src/Archive/Reader.php:124
 msgid "The archive is incomplete: it has no manifest. The export or upload may have been cut off."
 msgstr ""
 
-#: src/Archive/Reader.php:120
+#: src/Archive/Reader.php:130
 msgid "The archive is damaged: its manifest is missing."
 msgstr ""
 
+#: src/Archive/Reader.php:135
+msgid "The archive is damaged: its manifest is far too large."
+msgstr ""
+
 #. translators: %s: path of a file inside the archive.
-#: src/Archive/Reader.php:172
+#: src/Archive/Reader.php:187
 #, php-format
 msgid "The archive is damaged or incomplete: %s is cut off."
 msgstr ""
 
 #. translators: %s: folder path.
-#: src/Archive/Reader.php:216
-#: src/Archive/Reader.php:229
+#: src/Archive/Reader.php:231
+#: src/Archive/Reader.php:244
 #, php-format
 msgid "Cannot create the folder %s."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Archive/Reader.php:241
+#: src/Archive/Reader.php:256
 #, php-format
 msgid "Cannot write %s."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Archive/Reader.php:257
+#: src/Archive/Reader.php:272
 #, php-format
 msgid "Writing %s failed. The disk may be full."
 msgstr ""
 
-#: src/Archive/Reader.php:292
+#: src/Archive/Reader.php:310
 msgid "Cannot start decompression."
 msgstr ""
 
 #. translators: %s: path of a file inside the archive.
-#: src/Archive/Reader.php:304
+#: src/Archive/Reader.php:322
 #, php-format
 msgid "The archive is cut off inside %s."
 msgstr ""
 
 #. translators: %s: path of a file inside the archive.
-#: src/Archive/Reader.php:319
+#: src/Archive/Reader.php:337
 #, php-format
 msgid "The archive is damaged: %s cannot be decompressed."
 msgstr ""
 
 #. translators: %s: path of a file inside the archive.
-#: src/Archive/Reader.php:335
+#: src/Archive/Reader.php:352
+#: src/Archive/Reader.php:366
 #, php-format
 msgid "The archive is damaged: %s does not match its checksum."
 msgstr ""
@@ -681,7 +686,7 @@ msgstr ""
 
 #. translators: 1: the other site's address, 2: a message from or about that site, a full sentence.
 #: src/Cli/Command.php:1796
-#: src/Jobs/Steps/ConnectRemote.php:109
+#: src/Jobs/Steps/ConnectRemote.php:115
 #: src/Jobs/Steps/RemoteExport.php:102
 #: src/Jobs/Steps/RemoteImport.php:105
 #: src/Jobs/Steps/RemoteRollback.php:95
@@ -988,56 +993,56 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: file path.
-#: src/Database/Exporter.php:132
+#: src/Database/Exporter.php:134
 #, php-format
 msgid "Cannot write the export file %s."
 msgstr ""
 
 #. translators: %s: file path.
-#: src/Database/Exporter.php:198
+#: src/Database/Exporter.php:201
 #, php-format
 msgid "Cannot open the export file %s."
 msgstr ""
 
-#: src/Database/Exporter.php:207
+#: src/Database/Exporter.php:210
 msgid "Cannot rewind the export file to the last completed batch."
 msgstr ""
 
 #. translators: 1: database table name, 2: database error message.
-#: src/Database/Exporter.php:337
+#: src/Database/Exporter.php:340
 #, php-format
 msgid "Reading rows of %1$s failed: %2$s"
 msgstr ""
 
 #. translators: %s: database error message.
-#: src/Database/Exporter.php:448
+#: src/Database/Exporter.php:451
 #, php-format
 msgid "Listing the database tables failed: %s"
 msgstr ""
 
 #. translators: 1: database table name, 2: its type as the database reports it, such as "view".
-#: src/Database/Exporter.php:475
+#: src/Database/Exporter.php:478
 #, php-format
 msgid "%1$s is a %2$s, not a table; Zipline 1.0 does not export views."
 msgstr ""
 
 #. translators: 1: database table name, 2: database error message.
-#: src/Database/Exporter.php:505
+#: src/Database/Exporter.php:508
 #, php-format
 msgid "Reading the structure of %1$s failed: %2$s"
 msgstr ""
 
 #. translators: 1: database table name, 2: database error message.
-#: src/Database/Exporter.php:533
+#: src/Database/Exporter.php:536
 #, php-format
 msgid "Describing %1$s failed: %2$s"
 msgstr ""
 
-#: src/Database/Exporter.php:600
+#: src/Database/Exporter.php:603
 msgid "Writing the export file failed. The disk may be full."
 msgstr ""
 
-#: src/Database/Exporter.php:617
+#: src/Database/Exporter.php:620
 msgid "Cannot read the export file position."
 msgstr ""
 
@@ -1070,29 +1075,41 @@ msgstr ""
 msgid "The dump inserts into %s before defining it."
 msgstr ""
 
+#. translators: %s: database table name.
+#: src/Database/Importer.php:385
+#, php-format
+msgid "The dump has an INSERT into %s that does more than add rows of values. Zipline only runs plain INSERT … VALUES statements, so it stopped."
+msgstr ""
+
 #. translators: 1: database table name, 2: size of the statement in megabytes, 3: largest size the server accepts, in megabytes.
-#: src/Database/Importer.php:388
+#: src/Database/Importer.php:398
 #, php-format
 msgid "A row group for %1$s is %2$.1f MB, more than this database server accepts in one statement (max_allowed_packet, %3$.1f MB). Ask your host to raise max_allowed_packet above %2$.0f MB."
 msgstr ""
 
 #. translators: %s: the start of the SQL statement.
-#: src/Database/Importer.php:417
+#: src/Database/Importer.php:427
 #, php-format
 msgid "Skipped a statement Zipline does not run: %s"
 msgstr ""
 
+#. translators: 1: database table name, 2: the archive's table prefix, such as wp_, 3: a table name prefix, such as wp_ or zlb_.
+#: src/Database/Importer.php:467
+#, php-format
+msgid "The archive has a table %1$s outside its table prefix %2$s, and its name starts with %3$s, which belongs to this site’s own tables or to Zipline’s. Zipline stopped: the archive does not match its own manifest."
+msgstr ""
+
 #. translators: 1: database table prefix, such as wp_, 2: database table name.
-#: src/Database/Importer.php:458
+#: src/Database/Importer.php:485
 #, php-format
 msgid "With the table prefix %1$s, the table %2$s would get a name longer than databases allow (64 characters). Use a shorter table prefix on the destination."
 msgstr ""
 
-#: src/Database/Importer.php:490
+#: src/Database/Importer.php:517
 msgid "The import’s temporary tables are gone. Start the import again."
 msgstr ""
 
-#: src/Database/Importer.php:494
+#: src/Database/Importer.php:521
 msgid "The import’s saved progress is unreadable. Start the import again."
 msgstr ""
 
@@ -1211,19 +1228,19 @@ msgstr ""
 
 #. translators: %s: database table prefix of a backup.
 #: src/Database/TableSwapper.php:88
-#: src/Database/TableSwapper.php:160
+#: src/Database/TableSwapper.php:173
 #, php-format
 msgid "Invalid backup prefix %s."
 msgstr ""
 
 #. translators: %s: database table name.
-#: src/Database/TableSwapper.php:196
+#: src/Database/TableSwapper.php:209
 #, php-format
 msgid "The imported table %s is missing, so nothing was swapped. Run the import again."
 msgstr ""
 
 #. translators: %s: database table name.
-#: src/Database/TableSwapper.php:406
+#: src/Database/TableSwapper.php:443
 #, php-format
 msgid "Cannot read the structure of %s."
 msgstr ""
@@ -1557,48 +1574,48 @@ msgstr ""
 msgid "Skipped %s: it was deleted or became unreadable after the scan."
 msgstr ""
 
-#: src/Jobs/Steps/ConnectRemote.php:58
+#: src/Jobs/Steps/ConnectRemote.php:64
 msgid "This connection points at this site itself. Add the key of the other site."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/ConnectRemote.php:65
+#: src/Jobs/Steps/ConnectRemote.php:71
 #, php-format
 msgid "%s is a multisite network; Zipline 1.0 moves single sites only."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/ConnectRemote.php:75
+#: src/Jobs/Steps/ConnectRemote.php:81
 #, php-format
 msgid "Zipline on %s cannot create its storage folder. Make wp-content writable there."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: job type, such as export or import, 3: job ID.
-#: src/Jobs/Steps/ConnectRemote.php:88
+#: src/Jobs/Steps/ConnectRemote.php:94
 #, php-format
 msgid "%1$s is busy with another %2$s (%3$s). Wait for it to finish, or cancel it there."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: job ID.
-#: src/Jobs/Steps/ConnectRemote.php:95
+#: src/Jobs/Steps/ConnectRemote.php:101
 #, php-format
 msgid "%1$s is busy with another job (%2$s). Wait for it to finish, or cancel it there."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/ConnectRemote.php:121
+#: src/Jobs/Steps/ConnectRemote.php:127
 #, php-format
 msgid "The connection to %s is not encrypted (http). Requests are signed, so they cannot be changed or replayed, but the site’s data can be read on the way."
 msgstr ""
 
 #. translators: 1: the other site's address, 2: database engine and version, such as MySQL 8.0, 3: WordPress version, 4: Zipline version.
-#: src/Jobs/Steps/ConnectRemote.php:145
+#: src/Jobs/Steps/ConnectRemote.php:153
 #, php-format
 msgid "Connected to %1$s (%2$s, WordPress %3$s, Zipline %4$s)."
 msgstr ""
 
 #. translators: %s: the other site's address.
-#: src/Jobs/Steps/ConnectRemote.php:156
+#: src/Jobs/Steps/ConnectRemote.php:164
 #, php-format
 msgid "Connected to %s."
 msgstr ""
@@ -1701,14 +1718,20 @@ msgstr[1] ""
 msgid "Skipped %s: it is outside wp-content."
 msgstr ""
 
+#. translators: %s: file path in the archive.
+#: src/Jobs/Steps/ExtractFiles.php:125
+#, php-format
+msgid "Skipped %s: this site has a folder there."
+msgstr ""
+
 #. translators: 1: size written so far, such as 12.3 MB, 2: total size.
-#: src/Jobs/Steps/ExtractFiles.php:142
+#: src/Jobs/Steps/ExtractFiles.php:157
 #, php-format
 msgid "Writing files: %1$s of %2$s"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/Jobs/Steps/ExtractFiles.php:153
+#: src/Jobs/Steps/ExtractFiles.php:168
 #, php-format
 msgid "Kept %s of this site’s own environment files."
 msgid_plural "Kept %s of this site’s own environment files."
@@ -1716,7 +1739,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files replaced, 2: their size, such as 12.3 MB, 3: number of files added.
-#: src/Jobs/Steps/ExtractFiles.php:163
+#: src/Jobs/Steps/ExtractFiles.php:178
 #, php-format
 msgid "Kept the %1$s file this import replaced (%2$s) and noted the %3$s it added, for rollback."
 msgid_plural "Kept the %1$s files this import replaced (%2$s) and noted the %3$s it added, for rollback."
@@ -1724,7 +1747,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: their size, such as 53.0 MB.
-#: src/Jobs/Steps/ExtractFiles.php:173
+#: src/Jobs/Steps/ExtractFiles.php:188
 #, php-format
 msgid "Wrote %1$s file (%2$s)."
 msgid_plural "Wrote %1$s files (%2$s)."
@@ -1732,7 +1755,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files put back, 2: number of files removed.
-#: src/Jobs/Steps/ExtractFiles.php:203
+#: src/Jobs/Steps/ExtractFiles.php:218
 #, php-format
 msgid "Put back %1$s file the import had replaced and removed %2$s it had added."
 msgid_plural "Put back %1$s files the import had replaced and removed %2$s it had added."
@@ -2056,12 +2079,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: backup table prefix, such as zlb_1a2b3c_.
-#: src/Jobs/Steps/RestoreDatabase.php:78
+#: src/Jobs/Steps/RestoreDatabase.php:80
 #, php-format
 msgid "Restored the database from %s*."
 msgstr ""
 
-#: src/Jobs/Steps/RestoreDatabase.php:83
+#: src/Jobs/Steps/RestoreDatabase.php:85
 msgid "The database from before the import is live again."
 msgstr ""
 
@@ -2338,101 +2361,101 @@ msgid "The request was larger than this server accepts. Send smaller pieces."
 msgstr ""
 
 #. translators: %s: Zipline version number on the other site.
-#: src/Remote/Client.php:93
+#: src/Remote/Client.php:98
 #, php-format
 msgid "The other site runs Zipline %s, which cannot talk to this version. Update Zipline on both sites to the same version."
 msgstr ""
 
-#: src/Remote/Client.php:96
+#: src/Remote/Client.php:101
 msgid "The other site runs Zipline (unknown), which cannot talk to this version. Update Zipline on both sites to the same version."
 msgstr ""
 
 #. translators: 1: the other site's host, 2: the address it redirects to.
-#: src/Remote/Client.php:232
+#: src/Remote/Client.php:240
 #, php-format
 msgid "%1$s redirects to %2$s. If the site has moved (or now uses https), create a new connection key there and paste it here."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:238
+#: src/Remote/Client.php:246
 #, php-format
 msgid "%s redirects to another address. If the site has moved (or now uses https), create a new connection key there and paste it here."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:252
+#: src/Remote/Client.php:260
 #, php-format
 msgid "Zipline is not active on %s, or is too old to accept connections. Install or update it there."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:267
+#: src/Remote/Client.php:275
 #, php-format
 msgid "The answer from %s was not signed with the connection key. Something between the two sites (a proxy or security plugin) may be changing it."
 msgstr ""
 
 #. translators: 1: the other site's host, 2: HTTP status code.
-#: src/Remote/Client.php:278
+#: src/Remote/Client.php:286
 #, php-format
 msgid "%1$s answered with HTTP %2$d instead of Zipline. A firewall, password protection, a security plugin or maintenance mode may be blocking it."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:302
+#: src/Remote/Client.php:310
 #, php-format
 msgid "%s no longer accepts connections: its connection key was revoked. Create a new key on its Connections screen and add it here again."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:306
+#: src/Remote/Client.php:314
 #, php-format
 msgid "%s has a new connection key. Copy it from its Connections screen and add it here again."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:310
+#: src/Remote/Client.php:318
 #, php-format
 msgid "The connection key for %s has expired. Create a new one on its Connections screen and add it here again."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:314
+#: src/Remote/Client.php:322
 #, php-format
 msgid "%s did not accept this site’s signature. Add its current connection key here again."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:318
+#: src/Remote/Client.php:326
 #, php-format
 msgid "The clocks of this computer and %s differ by more than five minutes. Check the date and time on both."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:323
+#: src/Remote/Client.php:331
 #, php-format
 msgid "%s refuses this address for a while after too many failed attempts."
 msgstr ""
 
 #. translators: 1: the other site's host, 2: number of seconds.
-#: src/Remote/Client.php:327
+#: src/Remote/Client.php:335
 #, php-format
 msgid "%1$s refuses this address for a while after too many failed attempts. Try again in %2$d s."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:331
+#: src/Remote/Client.php:339
 #, php-format
 msgid "%s asks this site to slow down."
 msgstr ""
 
 #. translators: %s: the other site's host.
-#: src/Remote/Client.php:335
+#: src/Remote/Client.php:343
 #, php-format
 msgid "%s refused a request as too large."
 msgstr ""
 
 #. translators: 1: the other site's host, 2: what went wrong, from the WordPress HTTP API.
-#: src/Remote/Client.php:385
+#: src/Remote/Client.php:397
 #, php-format
 msgid "Could not reach %1$s: %2$s."
 msgstr ""
@@ -2465,43 +2488,43 @@ msgstr ""
 msgid "Signed requests cannot carry lists in the query."
 msgstr ""
 
-#: src/Remote/Verifier.php:89
-msgid "Too many failed attempts from this address. Try again later."
-msgstr ""
-
 #: src/Remote/Verifier.php:96
 msgid "This site does not accept connections: create a connection key on its Zipline Connections screen first."
 msgstr ""
 
-#: src/Remote/Verifier.php:109
-msgid "Too many requests. Slow down and try again shortly."
-msgstr ""
-
-#: src/Remote/Verifier.php:114
-msgid "This request was already received once. Sign every request afresh."
-msgstr ""
-
-#: src/Remote/Verifier.php:134
-msgid "This site’s connection key has been replaced or revoked. Paste its current key on the other site."
-msgstr ""
-
-#: src/Remote/Verifier.php:138
-msgid "This site’s connection key has expired. Create a new one on its Connections screen."
-msgstr ""
-
-#: src/Remote/Verifier.php:144
+#: src/Remote/Verifier.php:108
 msgid "The two sites’ clocks differ by more than five minutes. Check the date and time on both computers."
 msgstr ""
 
-#: src/Remote/Verifier.php:151
+#: src/Remote/Verifier.php:116
+msgid "This request was already received once. Sign every request afresh."
+msgstr ""
+
+#: src/Remote/Verifier.php:122
+msgid "Too many requests. Slow down and try again shortly."
+msgstr ""
+
+#: src/Remote/Verifier.php:146
+msgid "Too many failed attempts from this address. Try again later."
+msgstr ""
+
+#: src/Remote/Verifier.php:163
+msgid "This site’s connection key has been replaced or revoked. Paste its current key on the other site."
+msgstr ""
+
+#: src/Remote/Verifier.php:167
+msgid "This site’s connection key has expired. Create a new one on its Connections screen."
+msgstr ""
+
+#: src/Remote/Verifier.php:171
 msgid "The request body was changed or cut short on the way."
 msgstr ""
 
-#: src/Remote/Verifier.php:157
+#: src/Remote/Verifier.php:177
 msgid "The request signature does not match this site’s connection key."
 msgstr ""
 
-#: src/Remote/Verifier.php:190
+#: src/Remote/Verifier.php:210
 msgid "This request is not signed with a Zipline connection key."
 msgstr ""
 

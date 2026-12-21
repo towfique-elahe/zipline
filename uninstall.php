@@ -1,9 +1,12 @@
 <?php
 /**
- * Uninstall: removes Zipline's options and its storage folder.
+ * Uninstall: removes Zipline's database backups, its options and its storage folder.
  *
  * The storage folder holds exported archives and job logs. Deleting the
  * plugin from the Plugins screen deletes them too, as WordPress warns.
+ * The backup tables (zlb_*) go as well: each holds a copy of the site from
+ * before an import, including its users and the connection keys of other
+ * sites, and without Zipline nothing could restore or remove them.
  *
  * @package Zipline
  * @author  Towfique Elahe <https://towfiqueelahe.com>
@@ -17,6 +20,29 @@ if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
 }
 
 require_once __DIR__ . '/src/autoload.php';
+
+// Before the storage folder goes: it holds the records of each backup's replaced files.
+try {
+	$zipline_target = \Zipline\Database\Target\Targets::current();
+
+	foreach ( \Zipline\Support\Backups::all( $zipline_target ) as $zipline_backup ) {
+		if ( 1 === preg_match( \Zipline\Database\TableSwapper::BACKUP_PREFIX_PATTERN, $zipline_backup['backup'] ) ) {
+			\Zipline\Support\Backups::delete( $zipline_target, $zipline_backup['backup'] );
+		}
+	}
+
+	// Tables left by an import that never finished.
+	foreach ( $zipline_target->tables_with_prefix( 'zlt_' ) as $zipline_table ) {
+		$zipline_prefix = substr( $zipline_table, 0, 11 );
+
+		if ( 1 === preg_match( \Zipline\Database\Importer::TEMP_PREFIX_PATTERN, $zipline_prefix ) ) {
+			\Zipline\Database\Importer::discard_prefix( $zipline_prefix, $zipline_target );
+		}
+	}
+} catch ( \Throwable $zipline_error ) {
+	// Carry on: the options and files should still go.
+	unset( $zipline_error );
+}
 
 \Zipline\Support\Storage::remove();
 
